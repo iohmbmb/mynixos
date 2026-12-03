@@ -287,7 +287,6 @@ in
                 linuxKernel.packages.linux_zen.xpadneo
                 readest
                 stremio-linux-shell
-                unstable.protonmail-desktop
                 unstable.pureref
             ];# ++ lib.optional (hostname == mainHost);
         };
