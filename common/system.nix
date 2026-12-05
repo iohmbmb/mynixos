@@ -288,6 +288,7 @@ in
                 readest
                 stremio-linux-shell
                 unstable.pureref
+                heroic
             ];# ++ lib.optional (hostname == mainHost);
         };
 
