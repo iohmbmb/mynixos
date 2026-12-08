@@ -185,8 +185,10 @@ in
         blueman.enable = true;
         gnome.gnome-keyring.enable = true;
         picom.enable = true;
-        mullvad-vpn.enable = true;
-        mullvad-vpn.package = pkgs.mullvad-vpn;
+        mullvad-vpn = {
+            enable = true;
+            gui.enable = true;
+        };
         openssh = {
             enable = true;
             ports = [22];
