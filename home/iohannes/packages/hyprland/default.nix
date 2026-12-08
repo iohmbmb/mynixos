@@ -14,7 +14,9 @@
 
   wayland.windowManager.hyprland = {
     enable = true;
-    package = pkgs.hyprland;
+    package = null;
+    portalPackage = null;
+    configType = "lua";
     xwayland.enable = true;
     systemd.enable = false;
   };

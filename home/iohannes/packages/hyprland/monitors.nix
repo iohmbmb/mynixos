@@ -1,14 +1,25 @@
-{osConfig, ...}:
+{osConfig, lib, ...}:
 {
   wayland.windowManager.hyprland.settings = {
     monitor = (
       if (osConfig.networking.hostName == "aegis") then [
-        "HDMI-A-1, 2560x1440@60, 2560x0, 1"
-        "HDMI-A-2, 2560x1440@60, auto, 1"
+                {
+                    _args = [
+                        (lib.generators.mkLuaInline "{output = \"HDMI-A-1\", mode = \"2560x1440@60Hz\", position = \"2560x0\", scale = 1}")
+                    ];
+                }
+                {
+                    _args = [
+                        (lib.generators.mkLuaInline "{output = \"HDMI-A-2\", mode = \"2560x1440@60Hz\", position = \"auto\", scale = 1}")
+                    ];
+                }
       ] else if (osConfig.networking.hostName == "sybils") then [
-          "eDP-1,preferred, auto, 1.25"
-          ",preferred, auto, 1, mirror, eDP-1"
-        ] else [",preferred,auto,auto"]
+                {
+                    _args = [
+                        (lib.generators.mkLuaInline "{output = \"eDP-1\", mode = \"preferred\", position = \"auto\", scale = 1.25}")
+                    ];
+                }
+        ] else []
     );
   };
 }
