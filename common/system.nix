@@ -274,7 +274,7 @@ in
                 godot-custom
                 aseprite
                 ytmdesktop
-                unstable.blender
+                blender
                 obsidian
                 bruno
                 tmux
