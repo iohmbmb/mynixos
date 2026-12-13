@@ -46,6 +46,12 @@
             }
             {
                 _args = [
+                    (lib.generators.mkLuaInline "mod .. \" + T\"")
+                    (lib.generators.mkLuaInline "hl.dsp.exec_cmd(\"ticktick\")")
+                ];
+            }
+            {
+                _args = [
                     (lib.generators.mkLuaInline "mod .. \" + SHIFT + W\"")
                     (lib.generators.mkLuaInline "hl.dsp.exec_cmd(\"~/.config/wallpaper/random_wallpaper_multi.sh\")")
                 ];
