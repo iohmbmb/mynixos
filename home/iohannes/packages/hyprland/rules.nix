@@ -39,12 +39,12 @@
             }
             {
                 _args = [
-                    (lib.generators.mkLuaInline "{match = {class = \"kiwix\"}, float = true}")
+                    (lib.generators.mkLuaInline "{match = {class = \"org.kiwix.desktop\"}, float = true}")
                 ];
             }
             {
                 _args = [
-                    (lib.generators.mkLuaInline "{match = {class = \"kiwix\"}, center = true}")
+                    (lib.generators.mkLuaInline "{match = {class = \"org.kiwix.desktop\"}, center = true}")
                 ];
             }
             {
