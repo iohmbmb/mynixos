@@ -87,6 +87,11 @@
                     (lib.generators.mkLuaInline "{match = {class = \"PureRef\"}, float = true}")
                 ];
             }
+            {
+                _args = [
+                    (lib.generators.mkLuaInline "{match = {class = \"steam\", title = \"Friends List\"}, float = true}")
+                ];
+            }
     ];
   };
 }

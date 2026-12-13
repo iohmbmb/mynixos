@@ -275,7 +275,7 @@ in
                 aseprite
                 ytmdesktop
                 blender
-                obsidian
+                unstable.obsidian
                 bruno
                 tmux
                 krita
@@ -291,6 +291,7 @@ in
                 stremio-linux-shell
                 unstable.pureref
                 heroic
+                rider
             ];# ++ lib.optional (hostname == mainHost);
         };
 
