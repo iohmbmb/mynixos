@@ -288,10 +288,11 @@ in
                 vscode-langservers-extracted
                 linuxKernel.packages.linux_zen.xpadneo
                 readest
+                kiwix
                 stremio-linux-shell
                 unstable.pureref
                 heroic
-                rider
+                vscode
             ];# ++ lib.optional (hostname == mainHost);
         };
 
