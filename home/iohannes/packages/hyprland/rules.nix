@@ -39,6 +39,16 @@
             }
             {
                 _args = [
+                    (lib.generators.mkLuaInline "{match = {class = \"ticktick\"}, float = true}")
+                ];
+            }
+            {
+                _args = [
+                    (lib.generators.mkLuaInline "{match = {class = \"ticktick\"}, center = true}")
+                ];
+            }
+            {
+                _args = [
                     (lib.generators.mkLuaInline "{match = {class = \"org.kiwix.desktop\"}, float = true}")
                 ];
             }
