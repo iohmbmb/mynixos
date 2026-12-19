@@ -74,6 +74,21 @@
             }
             {
                 _args = [
+                    (lib.generators.mkLuaInline "{match = {class = \"org.gnome.Calendar\"}, workspace = 1}")
+                ];
+            }
+            {
+                _args = [
+                    (lib.generators.mkLuaInline "{match = {class = \"org.gnome.Calendar\"}, float = true}")
+                ];
+            }
+            {
+                _args = [
+                    (lib.generators.mkLuaInline "{match = {class = \"org.gnome.Calendar\"}, center = true}")
+                ];
+            }
+            {
+                _args = [
                     (lib.generators.mkLuaInline "{match = {class = \"Aseprite\"}, tile = true}")
                 ];
             }
