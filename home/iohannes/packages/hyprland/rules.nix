@@ -89,6 +89,11 @@
             }
             {
                 _args = [
+                    (lib.generators.mkLuaInline "{match = {class = \"org.gnome.Calendar\"}, size = {1375, 868}}")
+                ];
+            }
+            {
+                _args = [
                     (lib.generators.mkLuaInline "{match = {class = \"Aseprite\"}, tile = true}")
                 ];
             }
