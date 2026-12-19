@@ -183,7 +183,10 @@ in
         };
 
         blueman.enable = true;
-        gnome.gnome-keyring.enable = true;
+        gnome.evolution-data-server.enable = true;
+        gnome.gnome-online-accounts.enable = true;
+        gnome.gnome-eyring.enable = true;
+        geoclue2.enable = true;
         picom.enable = true;
         mullvad-vpn = {
             enable = true;
