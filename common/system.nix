@@ -268,6 +268,7 @@ in
             extraGroups = [ "wheel" "adbusers"]; # Enable ‘sudo’ for the user.
             packages = with pkgs; [
                 keepassxc
+                gnome-calendar
                 android-studio
                 discord 
                 unityhub 
