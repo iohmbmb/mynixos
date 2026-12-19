@@ -130,6 +130,12 @@
             }
             {
                 _args = [
+                    (lib.generators.mkLuaInline "mod .. \" + C\"")
+                    (lib.generators.mkLuaInline "hl.dsp.exec_cmd(\"gnome-calendar\")")
+                ];
+            }
+            {
+                _args = [
                     (lib.generators.mkLuaInline "mod .. \" + left\"")
                     (lib.generators.mkLuaInline "hl.dsp.focus({direction = \"l\"})")
                 ];
