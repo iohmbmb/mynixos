@@ -374,6 +374,9 @@ in
             docker
             scons
             zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
+            adwaita-icon-theme
+            gnome-themes-extra
+            hicolor-icon-theme
         ];
     };      
 
