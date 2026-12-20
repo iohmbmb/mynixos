@@ -299,6 +299,7 @@ in
                 heroic
                 vscode
                 claude-code
+                opencode
             ];# ++ lib.optional (hostname == mainHost);
         };
 
