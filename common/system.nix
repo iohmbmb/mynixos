@@ -298,7 +298,6 @@ in
                 unstable.pureref
                 heroic
                 vscode
-                spotify
             ];# ++ lib.optional (hostname == mainHost);
         };
 
