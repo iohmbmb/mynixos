@@ -298,6 +298,7 @@ in
                 unstable.pureref
                 heroic
                 vscode
+                claude-code
             ];# ++ lib.optional (hostname == mainHost);
         };
 
