@@ -233,6 +233,7 @@ in
     };
 
     programs = {
+        dconf.enable = true;
         virt-manager.enable = true;
         gnome-disks.enable = true;
         zsh.enable = true;
@@ -297,6 +298,7 @@ in
                 unstable.pureref
                 heroic
                 vscode
+                spotify
             ];# ++ lib.optional (hostname == mainHost);
         };
 
