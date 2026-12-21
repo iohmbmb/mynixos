@@ -314,6 +314,7 @@ in
         sessionVariables = {
             HYPRSHOT_DIR = "/home/iohannes/Pictures/Screenshots";
         };
+        localBinInPath = true;
         systemPackages = with pkgs; [
             wget
             curl

@@ -13,7 +13,6 @@
       edit = "sudo -e";
       update = "sudo nixos-rebuild switch --flake /home/iohannes/.config/nixos/ --no-reexec";
       clean-old = "sudo nix-collect-garbage --delete-old";
-        unity = "$HOME/.local/bin/unity";
     };
 
     initContent = ''
