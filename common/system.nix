@@ -294,6 +294,7 @@ in
                 quickshell.packages."${stdenv.hostPlatform.system}".default
                 vscode-langservers-extracted
                 linuxKernel.packages.linux_zen.xpadneo
+                chromium
                 readest
                 kiwix
                 stremio-linux-shell
