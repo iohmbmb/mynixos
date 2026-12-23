@@ -12,7 +12,7 @@ in
     {
     
     imports = [./halfmoon/halfmoon.nix];
-    halfmoon.usr = "iohannes";
+    halfmoon.user = "iohannes";
     halfmoon.greeter = {
         enable = true;
         videos = "/home/iohannes/Videos/Wallpaper";
