@@ -16,7 +16,7 @@ in
     halfmoon.greeter = {
         enable = true;
         videos = "/home/iohannes/Videos/Wallpaper";
-        keyboard = "en";
+        keyboard = "us";
     };
 
     nix = {
