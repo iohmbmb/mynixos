@@ -128,6 +128,7 @@ Item {
         enabled: !root.login.opening
         x: root.margin + shake.offset
         anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenterOffset: root.login.tablet ? -160 : 0
         spacing: Math.round(14 * root.k)
 
         GreetText {
@@ -278,11 +279,19 @@ Item {
         }
     }
 
+    LockKeys {
+        visible: root.login.tablet && root.main && !root.login.opening
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: root.height - implicitHeight - 24
+        width: Math.min(root.width - 48, 980)
+        lock: root.login
+    }
+
     // Out of the way until you move the mouse.
     Item {
         id: extras
         anchors.fill: parent
-        visible: root.main && opacity > 0
+        visible: root.main && opacity > 0 && !root.login.tablet
         enabled: root.awake
         opacity: root.awake ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 200 } }

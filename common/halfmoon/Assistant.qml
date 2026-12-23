@@ -401,7 +401,7 @@ Item {
                                             height: 30
                                             size: 13
                                             active: true
-                                            text: Writer.allowed.length === 0 ? "Choose the folders" : "Your folders"
+                                            text: Writer.allowed.length + Writer.readable.length === 0 ? "Choose the folders" : "Your folders"
                                             onClicked: root.show("folders")
                                         }
                                         Repeater {
@@ -432,9 +432,9 @@ Item {
                 width: 388
                 height: ask.y - y - 12
                 visible: root.view === "folders"
-                Heading { height: 26; text: "Where it may write" }
+                Heading { height: 26; text: "Its folders" }
                 Flickable {
-                    y: 36
+                    y: 34
                     width: parent.width
                     height: parent.height - y - 50
                     clip: true
@@ -445,62 +445,48 @@ Item {
                         id: folderLists
                         width: 388
                         spacing: 6
-                        Label {
-                            width: parent.width
-                            wrapMode: Text.WordWrap
-                            bottomPadding: 6
-                            font.pixelSize: Theme.px(13)
-                            text: Writer.allowed.length === 0 ? "Nowhere yet. Choose a folder to begin." : "In these folders and the ones inside them. It still asks you for every file."
-                            color: Theme.dim
-                        }
                         Repeater {
-                            model: Writer.allowed
-                            Rectangle {
-                                id: mayIn
-                                required property string modelData
+                            model: [
+                                { from: "read", title: "May read", none: "Nothing yet.", note: "Here it can look at names and read files, without asking.", icon: "note" },
+                                { from: "write", title: "May write", none: "Nowhere yet.", note: "Here it can write, and still asks you for every file.", icon: "file" },
+                                { from: "never", title: "Never here", none: "", note: "Closed for both, even inside an allowed folder. Hidden folders and your system always are.", icon: "lock" }
+                            ]
+                            Column {
+                                id: part
+                                required property var modelData
+                                readonly property var folders: modelData.from === "read" ? Writer.readable : modelData.from === "write" ? Writer.allowed : Writer.keptOut
                                 width: 388
-                                height: 44
-                                radius: 14
-                                color: Theme.deep
-                                Icon { x: 14; anchors.verticalCenter: parent.verticalCenter; name: "file"; size: 16; color: Theme.accent }
-                                Label { x: 40; width: parent.width - 86; height: parent.height; text: Writer.nice(mayIn.modelData) + (Writer.covered(mayIn.modelData) ? " (kept out below)" : ""); elide: Text.ElideMiddle }
-                                IconButton {
-                                    anchors.right: parent.right
-                                    anchors.rightMargin: 6
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    icon: "x"
-                                    iconSize: 13
-                                    onClicked: Writer.forget(mayIn.modelData)
+                                spacing: 6
+                                Heading { height: 34; text: part.modelData.title }
+                                Label {
+                                    width: parent.width
+                                    wrapMode: Text.WordWrap
+                                    bottomPadding: 4
+                                    font.pixelSize: Theme.px(13)
+                                    text: part.folders.length === 0 && part.modelData.none !== "" ? part.modelData.none : part.modelData.note
+                                    color: Theme.dim
                                 }
-                            }
-                        }
-                        Heading { height: 40; text: "Never here" }
-                        Label {
-                            width: parent.width
-                            wrapMode: Text.WordWrap
-                            bottomPadding: 6
-                            font.pixelSize: Theme.px(13)
-                            text: "Folders to keep it out of, even inside an allowed one. Hidden folders, your system and everything not on the first list are always closed."
-                            color: Theme.dim
-                        }
-                        Repeater {
-                            model: Writer.keptOut
-                            Rectangle {
-                                id: mayNot
-                                required property string modelData
-                                width: 388
-                                height: 44
-                                radius: 14
-                                color: Theme.deep
-                                Icon { x: 14; anchors.verticalCenter: parent.verticalCenter; name: "lock"; size: 16; color: Theme.warn }
-                                Label { x: 40; width: parent.width - 86; height: parent.height; text: Writer.nice(mayNot.modelData); elide: Text.ElideMiddle }
-                                IconButton {
-                                    anchors.right: parent.right
-                                    anchors.rightMargin: 6
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    icon: "x"
-                                    iconSize: 13
-                                    onClicked: Writer.forget(mayNot.modelData)
+                                Repeater {
+                                    model: part.folders
+                                    Rectangle {
+                                        id: place
+                                        required property string modelData
+                                        readonly property bool shut: part.modelData.from === "never"
+                                        width: 388
+                                        height: 44
+                                        radius: 14
+                                        color: Theme.deep
+                                        Icon { x: 14; anchors.verticalCenter: parent.verticalCenter; name: part.modelData.icon; size: 16; color: place.shut ? Theme.warn : Theme.accent }
+                                        Label { x: 40; width: parent.width - 86; height: parent.height; text: Writer.nice(place.modelData) + (!place.shut && Writer.covered(place.modelData) ? " (kept out below)" : ""); elide: Text.ElideMiddle }
+                                        IconButton {
+                                            anchors.right: parent.right
+                                            anchors.rightMargin: 6
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            icon: "x"
+                                            iconSize: 13
+                                            onClicked: Writer.forget(place.modelData, part.modelData.from)
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -562,8 +548,9 @@ Item {
                 Row {
                     anchors.bottom: parent.bottom
                     spacing: 8
-                    TextButton { width: 190; height: 38; active: true; text: "Let it write here"; onClicked: Writer.choose(browser.path, false) }
-                    TextButton { width: 190; height: 38; text: "Never here"; onClicked: Writer.choose(browser.path, true) }
+                    TextButton { width: 124; height: 38; active: true; text: "May read"; onClicked: Writer.choose(browser.path, "read") }
+                    TextButton { width: 124; height: 38; active: true; text: "May write"; onClicked: Writer.choose(browser.path, "write") }
+                    TextButton { width: 124; height: 38; text: "Never here"; onClicked: Writer.choose(browser.path, "never") }
                 }
             }
 

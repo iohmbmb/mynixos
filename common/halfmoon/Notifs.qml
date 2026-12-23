@@ -19,17 +19,18 @@ Singleton {
     property string rival: ""          // another notification program that is in the way
     property int rivalId: 0
 
-    function urgent(n) { return !n.run && n.urgency === NotificationUrgency.Critical; }
+    function urgent(n) { return n.run ? !!n.stay : n.urgency === NotificationUrgency.Critical; }
     function clear() {
         for (const n of server.trackedNotifications.values.slice())
             n.dismiss();
     }
     // A message from the shell itself. "run" is what a click does.
     // A small one is shorter, and never gets in the way of a real notification.
-    function say(icon, title, body, run, small) {
-        if (Settings.silent || (small && toast && !toast.small && !urgent(toast)))
+    // One that stays is up until you click it, and comes even in silent mode.
+    function say(icon, title, body, run, small, stay) {
+        if ((Settings.silent && !stay) || (small && toast && !toast.small && !urgent(toast)))
             return;
-        waiting = waiting.filter(n => !n.small).concat([{ icon: icon, summary: title, body: body, run: run ?? (() => {}), small: !!small }]);
+        waiting = waiting.filter(n => !n.small).concat([{ icon: icon, summary: title, body: body, run: run ?? (() => {}), small: !!small, stay: !!stay }]);
     }
     function show(n) {
         if (Settings.silent && !urgent(n))

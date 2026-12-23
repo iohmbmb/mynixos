@@ -120,11 +120,14 @@ function parseIcs(text, from, to) {
     const out = [];
     function emit(e, d) {
         // All-day events may span several days. DTEND is exclusive.
-        const days = e.allDay && e.end ? Math.max(1, Math.round((e.end - e.start) / 864e5)) : 1;
-        for (let i = 0; i < Math.min(days, 60); i++) {
+        // One with times that lasts a day or more counts as all day too.
+        const long = !e.allDay && e.end && e.end - e.start >= 864e5;
+        const whole = e.allDay || long;
+        const days = whole && e.end ? Math.max(1, Math.round((e.end - e.start) / 864e5)) : 1;
+        for (let i = 0; i < Math.min(days, 75); i++) {
             const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + i, d.getHours(), d.getMinutes());
             if (x >= from && x < to)
-                out.push({ day: key(x), minutes: e.allDay ? -1 : x.getHours() * 60 + x.getMinutes(), title: e.title || "Untitled" });
+                out.push({ day: key(x), minutes: whole ? -1 : x.getHours() * 60 + x.getMinutes(), title: e.title || "Untitled" });
         }
     }
     for (const e of events) {
@@ -333,11 +336,14 @@ function pageText(html) {
 
 // Where the assistant wants to write, or why it may not. scripts/write.sh checks
 // the same again, and its sandbox makes sure.
-function place(path, home, allowed, keptOut) {
+// With "whole" the folder itself is fine too, to list what is in it.
+function place(path, home, allowed, keptOut, whole) {
     const no = why => ({ error: why });
     if (typeof path !== "string" || path.trim() === "")
         return no("the path is missing");
     let p = path.trim().normalize("NFC");
+    if (whole && p !== "/")
+        p = p.replace(/\/$/, "");
     if (p.startsWith("~/"))
         p = home + p.slice(1);
     if (!p.startsWith("/"))
@@ -349,15 +355,17 @@ function place(path, home, allowed, keptOut) {
     if (parts.some(x => x === "" || x === "." || x === ".." || x !== x.trim() || x.length > 120))
         return no("this path is not allowed");
     const under = (x, folder) => (x + "/").startsWith(folder + "/");
-    const root = allowed.filter(f => under(p, f) && p !== f).sort((a, b) => b.length - a.length)[0];
+    const root = allowed.filter(f => under(p, f) && (whole || p !== f)).sort((a, b) => b.length - a.length)[0];
     if (!root)
         return no("this folder is not one the user chose. Allowed: " + (allowed.join(", ") || "none yet"));
     const same = x => x.normalize("NFC").toLowerCase();
     if (keptOut.some(f => under(same(p), same(f))))
         return no("the user keeps you out of this folder");
     const rest = p.slice(root.length + 1);
+    if (rest === "")
+        return { root: root, rest: "", path: p };
     if (rest.split("/").some(x => x.startsWith(".")))
-        return no("hidden files and folders are never written");
+        return no("hidden files and folders are always closed");
     if (/\.desktop$/i.test(rest))
         return no("this kind of file is never written");
     return { root: root, rest: rest, path: p };
@@ -383,4 +391,118 @@ function turned(gesture, transform) {
         return gesture;
     words[words.length - 1] = ring[(at + (transform % 4)) % 4];
     return words.join(" ");
+}
+
+// Public holidays, worked out here, so they need no connection.
+function holidays(year, country) {
+    // Easter Sunday, by the usual Gregorian rule.
+    const a = year % 19, b = Math.floor(year / 100), c = year % 100;
+    const h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
+    const l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - c % 4) % 7;
+    const m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const n = h + l - 7 * m + 114;
+    const month = Math.floor(n / 31), day = n % 31 + 1;
+    const on = (mo, d, title) => ({ day: year * 10000 + mo * 100 + d, title: title });
+    const easter = (by, title) => ({ day: key(new Date(year, month - 1, day + by)), title: title });
+    const shared = [on(1, 1, "New Year's Day"), easter(1, "Easter Monday"), on(5, 1, "Labour Day"), easter(39, "Ascension Day"),
+        easter(50, "Whit Monday"), on(12, 25, "Christmas Day")];
+    const france = shared.concat([on(5, 8, "Victory Day"), on(7, 14, "Bastille Day"), on(8, 15, "Assumption Day"),
+        on(11, 1, "All Saints' Day"), on(11, 11, "Armistice Day")]);
+    const own = {
+        "FR": france,
+        "FR-ALSACE": france.concat([easter(-2, "Good Friday"), on(12, 26, "St Stephen's Day")]),
+        "BE": shared.concat([on(7, 21, "Belgian National Day"), on(8, 15, "Assumption Day"), on(11, 1, "All Saints' Day"), on(11, 11, "Armistice Day")]),
+        "LU": shared.concat([on(5, 9, "Europe Day"), on(6, 23, "National Day"), on(8, 15, "Assumption Day"), on(11, 1, "All Saints' Day"), on(12, 26, "St Stephen's Day")]),
+        "DE": shared.concat([easter(-2, "Good Friday"), on(10, 3, "German Unity Day"), on(12, 26, "Second Christmas Day")])
+    };
+    return own[String(country).toUpperCase()] || [];
+}
+
+// Several computers each keep their own file. Together: for each item, the
+// newest version wins, and a removed one stays removed.
+function together(files) {
+    const best = {};
+    for (const name in files)
+        for (const x of files[name]) {
+            const old = best[x.id];
+            if (!old || x.stamp > old.stamp || (x.stamp === old.stamp && x.gone && !old.gone))
+                best[x.id] = x;
+        }
+    return best;
+}
+// Only what looks right gets in: the file comes from another computer.
+function readShared(text) {
+    const data = JSON.parse(text);
+    if (!data || !Array.isArray(data.items))
+        throw new Error("not a calendar file");
+    return data.items.filter(x => x && typeof x.id === "string" && x.id.length < 80 && typeof x.stamp === "number"
+        && (x.gone === true
+            || (x.kind === "event" && Number.isInteger(x.day) && typeof x.title === "string")
+            || (x.kind === "feed" && typeof x.name === "string" && /^(https?|webcal):\/\/\S+$/i.test(x.url))));
+}
+
+// Shortcuts, from what "hyprctl binds" prints and the text of your Lua files.
+function keyName(key) {
+    const names = { "return": "Enter", space: "Space", escape: "Esc", left: "Left", right: "Right", up: "Up", down: "Down", tab: "Tab", backspace: "Backspace",
+        "mouse:272": "Left click", "mouse:273": "Right click", "mouse:274": "Middle click", mouse_down: "Scroll down", mouse_up: "Scroll up", print: "Print Screen",
+        xf86audioraisevolume: "Volume up", xf86audiolowervolume: "Volume down", xf86audiomute: "Mute", xf86audiomicmute: "Mute microphone",
+        xf86monbrightnessup: "Brightness up", xf86monbrightnessdown: "Brightness down", xf86audioplay: "Play", xf86audionext: "Next", xf86audioprev: "Previous" };
+    return names[key.toLowerCase()] || (key.length === 1 ? key.toUpperCase() : key.replace(/^xf86/i, ""));
+}
+function plainAction(code) {
+    let m;
+    if ((m = code.match(/exec_cmd\(\s*(["'])(.*?)\1/)))
+        return "Run " + m[2];
+    if ((m = code.match(/focus\(\s*\{\s*workspace\s*=\s*["']?([^"'}\s,]+)/)))
+        return "Go to workspace " + m[1];
+    if ((m = code.match(/window\.move\(\s*\{\s*workspace\s*=\s*["']?([^"'}\s,]+)/)))
+        return "Move the window to workspace " + m[1];
+    if ((m = code.match(/hl\.dsp\.([a-z_.]+)\(\s*(.*?)\)/)))
+        return (m[1].replace(/[._]/g, " ") + " " + m[2].replace(/[{}"']/g, "").replace(/\w+\s*=\s*/g, "")).replace(/\s+/g, " ").trim().replace(/^./, c => c.toUpperCase());
+    return "";
+}
+function every(text, pattern) {
+    const out = [];
+    let m;
+    while ((m = pattern.exec(text)) !== null)
+        out.push(m);
+    return out;
+}
+function shortcuts(binds, files) {
+    const mods = [[64, "Super"], [4, "Ctrl"], [8, "Alt"], [1, "Shift"]];
+    const order = { SUPER: "Super", MOD4: "Super", WIN: "Super", LOGO: "Super", CTRL: "Ctrl", CONTROL: "Ctrl", ALT: "Alt", SHIFT: "Shift" };
+    // What your files say, by keys. Simple names such as mainMod are filled in.
+    const values = {};
+    for (const m of every(files, /^\s*(?:local\s+)?(\w+)\s*=\s*(["'])([^"'\n]*)\2/gm))
+        values[m[1]] = m[3];
+    const known = {};
+    for (const m of every(files, /^\s*hl\.bind\(\s*((?:["'][^"'\n]*["']|\w+)(?:\s*\.\.\s*(?:["'][^"'\n]*["']|\w+))*)\s*,\s*(.+)$/gm)) {
+        const keys = m[1].split("..").map(p => p.trim()).map(p => /^["']/.test(p) ? p.slice(1, -1) : values[p] || "").join("");
+        const parts = keys.split("+").map(p => p.trim()).filter(p => p !== "");
+        const key = parts.filter(p => !order[p.toUpperCase()]).join(" ");
+        const held = parts.map(p => order[p.toUpperCase()]).filter(p => p);
+        known[mods.map(x => x[1]).filter(x => held.includes(x)).concat([keyName(key)]).join(" + ")] = plainAction(m[2]);
+    }
+    const out = [];
+    const seen = {};
+    for (const block of binds.split(/\n(?=bind)/)) {
+        const f = {};
+        for (const line of block.split("\n").slice(1)) {
+            const m = line.match(/^\s*([a-z_ ]+):\s?(.*)$/i);
+            if (m)
+                f[m[1].trim().toLowerCase()] = m[2].trim();
+        }
+        const key = f.key || (Number(f.keycode) > 0 ? "Key " + f.keycode : "");
+        if (key === "")
+            continue;
+        const mask = Number(f.modmask || 0);
+        const keys = mods.filter(m => mask & m[0]).map(m => m[1]).concat([keyName(key)]).join(" + ");
+        const lua = /^__lua$|^HL\./.test(f.dispatcher || "") || !f.dispatcher;
+        const does = f.description || (lua ? known[keys] : f.dispatcher === "exec" ? "Run " + f.arg : (f.dispatcher + " " + (f.arg || "")).trim()) || "No description";
+        const where = f.submap ? " (in " + f.submap + ")" : "";
+        if (!seen[keys + does + where])
+            out.push({ keys: keys, does: does + where });
+        seen[keys + does + where] = true;
+    }
+    return out;
 }

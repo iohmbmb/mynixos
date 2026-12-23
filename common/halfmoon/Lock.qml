@@ -29,6 +29,7 @@ Scope {
         opening = false;
         message = "";
         Ui.close();
+        Ui.overview = "";
         session.locked = true;
     }
     function edit(text) {

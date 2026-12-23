@@ -26,6 +26,23 @@ Column {
         Tile { width: 91; icon: "rec"; text: Tools.recording ? "Stop" : "Record"; active: Tools.recording; onClicked: Tools.toggleRecording() }
     }
 
+    // Timers that are running
+    Repeater {
+        model: Reminders.timers.slice(0, 4)
+        Rectangle {
+            id: timer
+            required property var modelData
+            width: root.width
+            height: 42
+            radius: 12
+            color: Theme.deep
+            Icon { x: 14; anchors.verticalCenter: parent.verticalCenter; name: "bell"; size: 16; color: Theme.accent }
+            Label { x: 42; width: parent.width - 190; height: parent.height; text: timer.modelData.text || "Timer"; elide: Text.ElideRight }
+            Label { anchors.right: parent.right; anchors.rightMargin: 46; height: parent.height; mono: true; font.pixelSize: Theme.px(13); text: Reminders.left(timer.modelData); color: Theme.dim }
+            IconButton { anchors.right: parent.right; anchors.rightMargin: 5; anchors.verticalCenter: parent.verticalCenter; icon: "x"; iconSize: 13; onClicked: Reminders.cancel(timer.modelData.id) }
+        }
+    }
+
     Rectangle {
         visible: root.player !== null
         width: parent.width

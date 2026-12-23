@@ -40,7 +40,7 @@ Singleton {
     readonly property var usual: ({
         "edge bottom": "keyboard", "edge top": "calendar", "edge left": "assistant", "edge right": "center",
         "swipe 2 down": "close",
-        "swipe 3 left": "next", "swipe 3 right": "previous", "swipe 3 up": "launcher", "swipe 3 down": "back"
+        "swipe 4 up": "overview", "swipe 3 left": "next", "swipe 3 right": "previous", "swipe 3 up": "launcher", "swipe 3 down": "back"
     })
     readonly property var actions: [
         { id: "", name: "Nothing" },
@@ -48,6 +48,7 @@ Singleton {
         { id: "next", name: "Next workspace" },
         { id: "previous", name: "Previous workspace" },
         { id: "launcher", name: "Launcher" },
+        { id: "overview", name: "All windows" },
         { id: "assistant", name: "Assistant" },
         { id: "center", name: "Control centre" },
         { id: "calendar", name: "Calendar" },
@@ -57,6 +58,7 @@ Singleton {
         { id: "fullscreen", name: "Full screen" },
         { id: "close", name: "Close" },
         { id: "play", name: "Play or pause" },
+        { id: "rotation", name: "Hold the rotation" },
         { id: "lock", name: "Lock" }
     ]
     function actionOf(gesture) { return Settings.gestures[gesture] ?? usual[gesture] ?? ""; }
@@ -104,6 +106,7 @@ Singleton {
         else if (action === "files") Ui.filesWindow = !Ui.filesWindow;
         else if (action === "back") {
             Ui.close();
+            Ui.overview = "";
             Ui.assistant = false;
             hideKeyboard();
         } else if (action === "fullscreen") {
@@ -112,7 +115,9 @@ Singleton {
                 w.fullscreen = !w.fullscreen;
         } else if (action === "close") {
             // What is on top goes first, so a panel never costs you an app.
-            if (Ui.panel !== "")
+            if (Ui.overview !== "")
+                Ui.overview = "";
+            else if (Ui.panel !== "")
                 Ui.close();
             else if (Ui.assistant)
                 Ui.assistant = false;
@@ -122,7 +127,11 @@ Singleton {
                 Hyprland.activeToplevel?.wayland?.close();
         }
         else if (action === "play") Skills.playPause();
-        else if (action === "lock") Ui.lockRequested();
+        else if (action === "overview") Ui.toggleOverview(screen);
+        else if (action === "rotation") {
+            Settings.rotate = !Settings.rotate;
+            Notifs.say("screen", Settings.rotate ? "The screen turns with you" : "The screen stays as it is", "", null, true);
+        } else if (action === "lock") Ui.lockRequested();
         else if (action.startsWith("app:")) {
             const entry = DesktopEntries.applications.values.find(e => e.id === action.slice(4));
             if (entry)
@@ -141,6 +150,34 @@ Singleton {
         id: fade
         interval: 1500
         onTriggered: root.last = ""
+    }
+
+    // In tablet mode the picture turns with you. Back in laptop mode it is upright.
+    readonly property bool turning: installed && tablet && Settings.rotate
+    property int held: 0               // how it is turned now
+    property int wanted: 0
+    onTabletChanged: if (!tablet) wanted = 0
+    onWantedChanged: settle.restart()
+    Timer {
+        id: settle
+        interval: 350                  // passing through is not turning
+        onTriggered: {
+            if (root.wanted === root.held)
+                return;
+            root.held = root.wanted;
+            Hypr.turn(root.screen, root.held);
+        }
+    }
+    Process {
+        running: root.turning
+        command: ["monitor-sensor", "--accel"]
+        stdout: SplitParser {
+            onRead: line => {
+                const way = line.match(/orientation(?: changed)?: (normal|left-up|bottom-up|right-up)/);
+                if (way && root.tablet)
+                    root.wanted = ({ "normal": 0, "left-up": 1, "bottom-up": 2, "right-up": 3 })[way[1]];
+            }
+        }
     }
 
     // Longer swipes when set low, shorter when set high.

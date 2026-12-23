@@ -68,6 +68,7 @@ FloatingWindow {
                 }
             }
             ToggleRow { width: parent.width; height: 40; text: "Only in tablet mode"; on: !Settings.touchAlways; onFlipped: Settings.touchAlways = !Settings.touchAlways }
+            ToggleRow { width: parent.width; height: 40; text: "Turn the picture in tablet mode"; on: Settings.rotate; onFlipped: Settings.rotate = !Settings.rotate }
             LevelRow { width: parent.width; text: "Sensitivity"; value: Settings.touchSense; wheel: false; onMoved: v => Settings.touchSense = v }
             LevelRow { width: parent.width; text: "Keyboard"; value: (Settings.touchKeyboard - 200) / 300; wheel: false; onMoved: v => Settings.touchKeyboard = Math.round(200 + v * 300) }
 

@@ -208,6 +208,33 @@ Singleton {
                 return "Opened " + (own ? a.name : entry.name);
             }
         },
+        list_files: {
+            about: "See the names of the files in a folder the user lets you read, or search the names in it and below.",
+            needs: { path: { type: "string", description: "Complete path of the folder, such as ~/Documents" }, search: { type: "string", description: "Only names with this word in them. Leave out to see the folder itself" } },
+            must: ["path"],
+            care: a => "free",
+            refuse: a => Writer.spot(a.path, true).error ?? "",
+            says: a => (a.search ? "Look for \"" + Logic.oneLine(a.search, 60) + "\" in " : "Look in ") + Logic.oneLine(a.path, 160),
+            run: (a, done) => {
+                Web.personal = true;
+                Ollama.outside = true;
+                return Writer.list(a.path, Logic.oneLine(a.search ?? "", 60), done);
+            }
+        },
+        read_file: {
+            about: "Read a text, code, PDF or Word file in a folder the user lets you read. To change a file, read it first.",
+            needs: { path: { type: "string", description: "Complete path, such as ~/Documents/list.md" } },
+            must: ["path"],
+            care: a => "free",
+            refuse: a => Writer.spot(a.path, false).error ?? "",
+            says: a => "Read " + Logic.oneLine(a.path, 160),
+            // From here on the chat holds something of yours, written by who knows whom.
+            run: (a, done) => {
+                Web.personal = true;
+                Ollama.outside = true;
+                return Writer.read(a.path, done);
+            }
+        },
         write_file: {
             about: "Write a text file in a folder the user allows. The user sees the whole file and must say yes. Give the complete text.",
             needs: { path: { type: "string", description: "Complete path, such as ~/Documents/list.md" }, content: { type: "string" },
@@ -317,6 +344,43 @@ Singleton {
                 return "Added on " + root.nice(d);
             }
         },
+        set_timer: {
+            about: "Set a timer or a reminder that shows a notification. Give minutes from now, or a time of day.",
+            needs: { minutes: { type: "number", description: "Minutes from now" }, time: { type: "string", description: "Or the time as HH:MM, 24 hours, today or else tomorrow" }, text: { type: "string", description: "What to remind the user of" } },
+            must: [],
+            care: a => "free",
+            says: a => "Remind you " + (Number(a.minutes) > 0 ? "in " + Math.round(Number(a.minutes) * 10) / 10 + " min" : "at " + a.time) + (a.text ? ": " + Logic.oneLine(a.text, 100) : ""),
+            run: a => {
+                let m = Number(a.minutes);
+                if (!(m > 0)) {
+                    const t = root.minutes(a.time);
+                    if (t < 0) return "Error: give minutes, or a time such as 15:30";
+                    const now = new Date();
+                    const at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, t);
+                    if (at <= now) at.setDate(at.getDate() + 1);
+                    m = (at - now) / 60000;
+                }
+                if (m > 60 * 24 * 7) return "Error: at most a week. Use add_event instead";
+                if (Reminders.timers.length >= 20) return "Error: there are 20 already";
+                return "Set for " + Reminders.hour(Reminders.set(m, Logic.oneLine(a.text ?? "", 100)).at);
+            }
+        },
+        stop_timer: {
+            about: "Cancel a timer or reminder, or see which ones are set.",
+            needs: { text: { type: "string", description: "Words of the one to cancel, all for every one, or leave out to only list them" } },
+            must: [],
+            care: a => "free",
+            says: a => a.text ? "Cancel the timer " + (root.everything(a.text) ? "(all)" : Logic.oneLine(a.text, 60)) : "Look at the timers",
+            run: a => {
+                const list = Reminders.timers;
+                const names = list.map(t => Reminders.hour(t.at) + " " + (t.text || "timer")).join("; ") || "none";
+                if (!a.text) return "Set: " + names;
+                const hit = root.everything(a.text) ? list : [root.pick(list, a.text, t => t.text || "timer")].filter(t => t);
+                if (hit.length === 0) return "Error: none matches. Set: " + names;
+                for (const t of hit) Reminders.cancel(t.id);
+                return "Cancelled " + hit.map(t => t.text || "timer").join(", ");
+            }
+        },
         computer_status: {
             about: "How the computer is doing: processor, graphics card, memory, battery, sound devices, volume and what is switched on.",
             needs: {},
@@ -360,12 +424,16 @@ Singleton {
         { icon: "cal", title: "Calendar", note: "Reads your days and adds events.", tries: ["Am I free tomorrow?", "Add dentist on Friday at 15:00"] },
         { icon: "chip", title: "Your computer", note: "Heat, memory, battery and graphics card.", tries: ["How is my computer doing?"] },
         { icon: "power", title: "Lock and power", note: "Lock, log out, restart or shut down. It asks you first.", tries: ["Lock the screen", "Shut down"] },
-        { icon: "file", title: "Write files", note: "Only text, only in folders you choose, and only after you have seen the file and said yes.", tries: ["Write a packing list for the weekend"], folders: true },
+        { icon: "bell", title: "Timers and reminders", note: "Up to a week ahead. They survive a restart.", tries: ["Remind me in 20 minutes to take the pizza out", "Which timers are set?"] },
+        { icon: "file", title: "Files", note: "Finds, reads and writes, only in the folders you choose for each. It shows you every file before writing it.", tries: ["Write a packing list for the weekend", "Find my CV and tell me what is missing"], folders: true },
         { icon: "note", title: "Read what you give it", note: "Drop files or text here, or use My screen and My copy. It can explain, translate, shorten or answer.", tries: [] }
     ]
 
     // What the model is told it can call.
-    readonly property var offered: Object.keys(all).map(name => ({
+    // The file ones only once there is a folder for them: every word less here
+    // makes the first answer faster on a slow computer.
+    readonly property var offered: Object.keys(all).filter(name => name === "write_file" ? Settings.writeIn.length > 0
+        : name === "list_files" || name === "read_file" ? Settings.readIn.length > 0 : true).map(name => ({
         type: "function",
         function: { name: name, description: all[name].about, parameters: { type: "object", properties: all[name].needs, required: all[name].must } }
     }))

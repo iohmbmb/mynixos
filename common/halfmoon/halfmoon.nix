@@ -5,6 +5,9 @@
 let
   on = lib.mkDefault true;
   touch = config.halfmoon.touch;
+  sync = config.halfmoon.sync;
+  me = config.halfmoon.user;
+  home = config.users.users.${me}.home;
 in
 {
   imports = [ ./greeter.nix ];
@@ -19,6 +22,16 @@ in
     type = lib.types.bool;
     default = true;
     description = "Run SearXNG on this computer, so the assistant can search the web.";
+  };
+
+  options.halfmoon.sync = {
+    enable = lib.mkEnableOption "sharing your calendar between your computers, through Syncthing";
+    devices = lib.mkOption {
+      type = lib.types.attrsOf lib.types.str;
+      default = { };
+      example = { desktop = "ABCDEFG-..."; laptop = "HIJKLMN-..."; };
+      description = "The code of each computer. The Calendar shows it under Connect a calendar. Use the same list on all of them.";
+    };
   };
 
   options.halfmoon.touch = {
@@ -59,11 +72,39 @@ in
       unzip # and Word files
     ] ++ lib.optionals touch.enable [
       wvkbd # the on-screen keyboard
+      iio-sensor-proxy # which way up it is
       (runCommandCC "halfmoon-touch" { meta.mainProgram = "halfmoon-touch"; } ''
         mkdir -p $out/bin
         $CC -O2 -Wall -o $out/bin/halfmoon-touch ${./scripts/touch.c} -lm
       '')
     ];
+
+    assertions = [{
+      assertion = !sync.enable || me != null;
+      message = "halfmoon.sync needs halfmoon.user.";
+    }];
+    # Only the calendar folder travels, directly between your computers and
+    # encrypted. Devices or folders you added to Syncthing yourself stay.
+    services.syncthing = lib.mkIf (sync.enable && me != null) {
+      enable = true;
+      user = lib.mkDefault me;
+      group = lib.mkDefault config.users.users.${me}.group;
+      dataDir = lib.mkDefault home;
+      configDir = lib.mkDefault "${home}/.config/syncthing";
+      openDefaultPorts = on;
+      overrideDevices = lib.mkDefault false;
+      overrideFolders = lib.mkDefault false;
+      settings.options.urAccepted = lib.mkDefault (-1);
+      settings.devices = lib.mapAttrs (_: id: { inherit id; }) sync.devices;
+      settings.folders = lib.mkIf (sync.devices != { }) {
+        halfmoon-calendar = {
+          path = "${home}/.local/share/halfmoon/shared";
+          devices = lib.attrNames sync.devices;
+        };
+      };
+    };
+    # Asks for admin rights, see Prompt.qml.
+    security.polkit.enable = on;
 
     # Lets the person at the screen read the touchscreen and the tablet switch,
     # and nothing you type on. The "input" group would open every keyboard.
@@ -73,11 +114,13 @@ in
         KERNEL=="event*", SUBSYSTEM=="input", ENV{ID_INPUT_KEYBOARD}!="1", ENV{ID_INPUT_SWITCH}=="1", TAG+="uaccess"
       '')
     ];
+    hardware.sensor.iio.enable = lib.mkIf touch.enable on;
     boot.initrd.kernelModules = lib.mkIf (touch.enable && touch.module != null) [ touch.module ];
     boot.extraModprobeConfig = lib.mkIf (touch.enable && touch.module != null) "softdep soc_button_array pre: ${touch.module}";
 
     fonts.packages = [
       (pkgs.google-fonts.override { fonts = [ "Figtree" "IBMPlexMono" ]; })
+      (pkgs.noto-fonts-color-emoji or pkgs.noto-fonts-emoji)
     ];
 
     # Lets ddcutil talk to desktop monitors.

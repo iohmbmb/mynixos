@@ -41,6 +41,11 @@ Copy `config.example.json` to `~/.config/halfmoon/config.json` and change what y
 | `calendars` | `[{ "name": "Work", "url": "https://....ics" }]`. Easier: "Connect a calendar" in the Calendar window |
 | `hotEdge` | `false` stops the bottom edge from opening the launcher |
 | `searchUrl` | Where the assistant searches. `http://127.0.0.1:8899` by default, the SearXNG that `halfmoon.nix` starts |
+| `holidays` | Public holidays: `FR`, `FR-ALSACE`, `BE`, `LU`, `DE`, or empty for none |
+| `remindBefore` | Minutes before an event you are told, `0` for never |
+| `lockAfter`, `screenOffAfter`, `sleepAfter` | Minutes without touching anything: 10, 12 and 20. `0` for never. Sleep is for battery only |
+| `passwordPrompts` | `false` keeps another program for admin passwords |
+| `sharedFolder` | Where your events are kept, `~/.local/share/halfmoon/shared` by default |
 | `privateApps` | What you copy while one of these apps is in front is never saved. `["keepassxc", "bitwarden", "1password"]` by default |
 | `font`, `mono` | Figtree and IBM Plex Mono by default |
 | `textScale` | Size of all text. 1.1 by default, 1 is smaller, 1.2 is bigger |
@@ -115,6 +120,33 @@ If it does not start, a plain text login takes its place. If the screen stays bl
 - If no video shows, a line at the bottom says why. The details are in the log: `/tmp/halfmoon-try.log` for the preview.
 - Colours follow the video, like Match does with a wallpaper.
 
+## One calendar on two computers
+
+Each computer writes its own file and reads both, so they never overwrite each other. Syncthing carries the folder directly between them, encrypted, without an account. In the configuration both share:
+
+```nix
+halfmoon.sync.enable = true;
+```
+
+Rebuild both. On each, open Calendar, Connect a calendar, and copy this computer's code. Then add both and rebuild both again:
+
+```nix
+halfmoon.sync.devices = {
+  desktop = "CODE-OF-THE-DESKTOP";
+  laptop = "CODE-OF-THE-LAPTOP";
+};
+```
+
+Changes travel when both are on. Nextcloud or another tool works too: point `sharedFolder` at a folder it already syncs. French school holidays are under Connect a calendar, School.
+
+## When you are away
+
+The screen locks after 10 minutes, and before the computer sleeps, also when you close the lid. Videos, calls, recording and "Stay awake" hold the timer back. Until your password has opened the lock once, it lets go by itself after 30 seconds. If you use hypridle, remove it.
+
+## Shortcuts
+
+Super+Tab shows all windows, Super+F1 lists every shortcut, Super+. finds an emoji. `timer 10 pizza` in the launcher sets a timer.
+
 ## Touch and tablet mode
 
 For a laptop that folds, such as the Framework Laptop 12. Only in that computer's configuration:
@@ -129,9 +161,10 @@ Then rebuild and restart the computer. Open "Gestures" in the launcher to choose
 
 - From the edge with one finger: up for the keyboard (again to hide it), down for the calendar, in from the left for the assistant, in from the right for the control centre.
 - With two fingers, long and quick: down closes what is on top, a panel first and the app otherwise. A slow one still scrolls.
-- With three fingers: left and right change workspace, up opens the launcher, down closes panels. Four fingers are free for you.
+- With three fingers: left and right change workspace, up opens the launcher, down closes panels. Four fingers up shows all windows, the others are free for you.
 - A small helper, `scripts/touch.c`, reads the touchscreen and the tablet switch. It has no access to your keyboards. It does not hold touches back, so the app under your fingers sees them too.
-- The keyboard is wvkbd. The lock screen has its own. The login screen has none, so log in before you fold it.
+- The picture turns with the tablet. Turn that off in Gestures.
+- The keyboard is wvkbd. The lock and login screens have their own.
 - To check the switch: `sudo libinput debug-events`, fold the screen, and look for `SWITCH_TOGGLE`.
 
 ## The assistant
@@ -142,13 +175,14 @@ It needs a model that can use tools to act, and one that can see for pictures. T
 - **Skills**, at the top of the panel, lists all of it with examples to click.
 - **Web search** goes through SearXNG, which runs on your computer and is reachable only from it. The search words still go to the search engines it asks. It reads only pages it found or links you typed, shows its sources, and asks first in a chat that holds your files, your calendar or something you copied. `halfmoon.search = false;` turns the service off.
 - **The keyboard** goes to the assistant when it opens and stays there until you click elsewhere.
-- **It can write text files**, only in folders you choose under Skills, Write files, Choose the folders.
+- **It can write text files**, only in folders you choose under Skills, Files, Choose the folders.
   - Every file is shown to you in full first, and is written only if you say yes.
   - "Never here" keeps it out of a folder, even inside an allowed one. Your whole home, hidden folders, system folders and links to other places can never be used.
   - It never overwrites without keeping the old version as `name (old)`, never makes a program, and never touches hidden files.
   - The writing runs in a sandbox (bubblewrap) that holds only the chosen folder. Without the sandbox it refuses.
   - Avoid choosing a folder whose files your system runs or builds, such as a NixOS configuration.
-- **It cannot** run commands, or read, move or delete files by itself. The list is in `Skills.qml`.
+- **It can read files** in the folders you allow for reading, a separate list. It never sees hidden files, links, or a "Never here" folder.
+- **It cannot** run commands, or move or delete files. The list is in `Skills.qml`.
 - **Drop** up to five files or a piece of text into it, then ask. It reads text, code, PDF (40 pages), Word, and pictures if the model sees them. Only the first part of a long file fits. Carrying a file over the star opens the panel.
 - **Closing** asks the app nicely, so it can still offer to save. It asks you first for a terminal, or for more than one window.
 - **It asks first** before restarting, shutting down, logging out or turning Bluetooth off. In a chat that holds copied text, a picture or another calendar's events, it asks before most other actions too.

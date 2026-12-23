@@ -13,8 +13,20 @@ Singleton {
     property var days: ({})       // 20261223 -> [{ title, time, minutes, calendar }]
 
     // From config.json, then those connected in the Calendar window.
-    readonly property var sources: Config.calendars.concat(Settings.feeds)
-    readonly property var calendars: ["Mine"].concat(sources.map(c => c.name))
+    readonly property var feedsOwn: {
+        // Two computers may have connected one of the same name.
+        const seen = Config.calendars.map(c => c.name);
+        return Shared.of("feed").sort((a, b) => a.id < b.id ? -1 : 1).map(f => {
+            let name = f.name;
+            for (let n = 2; seen.includes(name); n++)
+                name = f.name + " " + n;
+            seen.push(name);
+            return { id: f.id, name: name, url: f.url };
+        });
+    }
+    readonly property var sources: Config.calendars.concat(feedsOwn)
+    readonly property bool festive: Config.holidays !== ""
+    readonly property var calendars: ["Mine"].concat(festive ? ["Holidays"] : []).concat(sources.map(c => c.name))
     function colour(name) {
         const i = Math.max(0, calendars.indexOf(name));
         return [Theme.accent, Theme.second, Theme.warn, "#B9C98F", "#B7A6E0"][i % 5];
@@ -26,16 +38,9 @@ Singleton {
     function on(date) { return (days[Logic.key(date)] ?? []).filter(e => visible(e.calendar)); }
     function add(date, title, minutes) {
         if (title.trim() !== "")
-            Settings.events = Settings.events.concat([{ day: Logic.key(date), title: title.trim(), minutes: minutes ?? -1 }]);
+            Shared.put({ kind: "event", day: Logic.key(date), title: title.trim(), minutes: minutes ?? -1 });
     }
-    function remove(event) {
-        let gone = false;
-        Settings.events = Settings.events.filter(e => {
-            const hit = !gone && e.day === event.day && e.title === event.title && (e.minutes ?? -1) === event.minutes;
-            gone = gone || hit;
-            return !hit;
-        });
-    }
+    function remove(event) { Shared.drop(event.id); }
     function clock(minutes) {
         if (minutes < 0)
             return "All day";
@@ -50,10 +55,14 @@ Singleton {
         const to = new Date(now.getFullYear() + 1, now.getMonth() + 1, 1);
         const out = {};
         const put = (e, calendar) => (out[e.day] = out[e.day] ?? []).push({
-            day: e.day, title: e.title, minutes: e.minutes, time: clock(e.minutes), calendar: calendar
+            day: e.day, title: e.title, minutes: e.minutes, time: clock(e.minutes), calendar: calendar, id: e.id ?? ""
         });
-        for (const e of Settings.events)
-            put({ day: e.day, title: e.title, minutes: e.minutes ?? -1 }, "Mine");
+        for (const e of Shared.of("event"))
+            put({ day: e.day, title: e.title, minutes: e.minutes ?? -1, id: e.id }, "Mine");
+        if (festive)
+            for (let y = now.getFullYear() - 1; y <= now.getFullYear() + 2; y++)
+                for (const e of Logic.holidays(y, Config.holidays))
+                    put({ day: e.day, title: e.title, minutes: -1 }, "Holidays");
         for (const name in feeds)
             for (const e of Logic.parseIcs(feeds[name], from, to))
                 put(e, name);
@@ -114,13 +123,14 @@ Singleton {
         }
         fetch(url, (text, problem) => {
             if (problem === "")
-                Settings.feeds = Settings.feeds.concat([{ name: freeName(name), url: url.trim() }]);
+                Shared.put({ kind: "feed", name: freeName(name), url: url.trim() });
             done(problem);
         });
     }
     function disconnect(name) {
         Settings.hiddenCalendars = Settings.hiddenCalendars.filter(n => n !== name);
-        Settings.feeds = Settings.feeds.filter(c => c.name !== name);
+        for (const f of feedsOwn.filter(c => c.name === name))
+            Shared.drop(f.id);
     }
     function restart() {
         const kept = {};
@@ -132,14 +142,17 @@ Singleton {
         load();
     }
 
+    // Only when the connected ones really changed, not at every event.
+    readonly property string connected: JSON.stringify(feedsOwn)
+    onConnectedChanged: Qt.callLater(restart)
     Connections {
-        target: Settings
-        function onEventsChanged() { root.rebuild(); }
-        function onFeedsChanged() { Qt.callLater(root.restart); }
+        target: Shared
+        function onItemsChanged() { Qt.callLater(root.rebuild); }
     }
     Connections {
         target: Config
         function onCalendarsChanged() { Qt.callLater(root.restart); }
+        function onHolidaysChanged() { Qt.callLater(root.rebuild); }
     }
     Timer {
         interval: 15 * 60 * 1000

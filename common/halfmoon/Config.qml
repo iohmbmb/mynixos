@@ -18,6 +18,13 @@ Singleton {
     property alias rebuild: file.rebuild
     property alias ollamaUrl: file.ollamaUrl
     property alias model: file.model
+    property alias holidays: file.holidays
+    property alias passwordPrompts: file.passwordPrompts
+    property alias remindBefore: file.remindBefore
+    property alias sharedFolder: file.sharedFolder
+    property alias lockAfter: file.lockAfter
+    property alias screenOffAfter: file.screenOffAfter
+    property alias sleepAfter: file.sleepAfter
     property alias ollamaFar: file.ollamaFar
     property alias calendars: file.calendars
     property alias hotEdge: file.hotEdge
@@ -50,6 +57,13 @@ Singleton {
             property string terminal: "kitty"
             property string rebuild: "sudo nixos-rebuild switch"
             property string ollamaUrl: "http://127.0.0.1:11434"
+            property bool passwordPrompts: true       // ask for admin rights in the shell's style
+            property string holidays: "FR"            // FR, FR-ALSACE, BE, LU, DE, or "" for none
+            property int remindBefore: 10             // minutes before an event, 0 for never
+            property string sharedFolder: ""          // where your events are, to share them another way
+            property real lockAfter: 10               // minutes without touching anything, 0 for never
+            property real screenOffAfter: 12
+            property real sleepAfter: 20              // on battery only
             property string ollamaFar: ""             // another computer of yours, used whenever it answers
             property string searchUrl: "http://127.0.0.1:8899"   // SearXNG, for web search
             property string model: ""                 // empty: first installed model

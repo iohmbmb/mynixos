@@ -182,6 +182,18 @@ Scope {
         }
     }
 
+    // Folded into a tablet, there are no keys to type with.
+    property bool tablet: false
+    Process {
+        running: true
+        command: ["sh", "-c", "command -v halfmoon-touch >/dev/null || exit 0; exec halfmoon-touch"]
+        stdout: SplitParser {
+            onRead: line => {
+                if (line.startsWith("tablet "))
+                    root.tablet = line.trim() === "tablet 1";
+            }
+        }
+    }
     Process {
         running: (root.info.videos ?? "") !== ""
         command: ["find", "-L", root.info.videos ?? "", "-maxdepth", "2", "-type", "f", "(", "-iname", "*.mp4", "-o", "-iname", "*.webm",

@@ -10,6 +10,11 @@
   "model": "",
   "hotEdge": true,
   "textScale": 1.1,
+  "holidays": "FR",
+  "remindBefore": 10,
+  "lockAfter": 10,
+  "screenOffAfter": 12,
+  "sleepAfter": 20,
   "searchUrl": "http://127.0.0.1:8899",
   "privateApps": ["keepassxc", "bitwarden", "1password"],
   "calendars": []

@@ -14,6 +14,7 @@ Rectangle {
         Outlook: { site: "https://outlook.live.com/calendar", steps: "Settings, Calendar, Shared calendars. Under \"Publish a calendar\", choose yours with all details, then copy the ICS link." },
         Apple: { site: "https://www.icloud.com/calendar", steps: "Open the calendar's sharing options, turn on \"Public Calendar\" and copy the link." },
         Proton: { site: "https://calendar.proton.me", steps: "All settings, Calendars, then your calendar. Under \"Share with anyone\", create a link and copy it. Proton asks for a paid plan." },
+        School: { site: "", steps: "French school holidays, from the ministry of education. Choose your zone." },
         Other: { site: "", steps: "Look for \"ICS\", \"iCal\", \"subscribe\" or \"publish\" in the calendar's settings, and copy the address." }
     })
 
@@ -27,6 +28,7 @@ Rectangle {
         label.text = "";
         visible = true;
         address.forceActiveFocus();
+        Shared.findCode();
     }
     function submit() {
         if (busy)
@@ -76,7 +78,7 @@ Rectangle {
             Row {
                 spacing: 6
                 Repeater {
-                    model: ["Google", "Outlook", "Apple", "Proton", "Other"]
+                    model: ["Google", "Outlook", "Apple", "Proton", "School", "Other"]
                     TextButton {
                         required property string modelData
                         height: 34
@@ -100,6 +102,24 @@ Rectangle {
                 size: 13
                 text: "Open " + root.service + " Calendar"
                 onClicked: Quickshell.execDetached(["xdg-open", root.guides[root.service].site])
+            }
+            Row {
+                visible: root.service === "School"
+                spacing: 8
+                Repeater {
+                    model: ["A", "B", "C"]
+                    TextButton {
+                        required property string modelData
+                        width: 110
+                        height: 40
+                        text: "Zone " + modelData
+                        onClicked: {
+                            address.text = "https://fr.ftp.opendatasoft.com/openscol/fr-en-calendrier-scolaire/Zone-" + modelData + ".ics";
+                            label.text = "School " + modelData;
+                            root.submit();
+                        }
+                    }
+                }
             }
             Rectangle {
                 width: parent.width
@@ -151,9 +171,9 @@ Rectangle {
                 color: root.problem !== "" ? Theme.warn : Theme.dim
             }
 
-            Heading { visible: Settings.feeds.length > 0; text: "Connected" }
+            Heading { visible: Agenda.feedsOwn.length > 0; text: "Connected" }
             Repeater {
-                model: Settings.feeds
+                model: Agenda.feedsOwn
                 Rectangle {
                     id: kept
                     required property var modelData
@@ -190,6 +210,27 @@ Rectangle {
                         }
                     }
                 }
+            }
+
+            // The other computer
+            Heading { text: "Your computers" }
+            Label {
+                width: parent.width
+                wrapMode: Text.WordWrap
+                lineHeight: 1.2
+                font.pixelSize: Theme.px(13)
+                color: Shared.problem !== "" ? Theme.warn : Theme.dim
+                text: Shared.problem !== "" ? Shared.problem + "."
+                    : Shared.others.length > 0 ? "Shared with " + (Shared.others.length === 1 ? "your other computer" : Shared.others.length + " other computers") + ". Events travel when both are on."
+                    : Shared.code !== "" ? "Not paired yet. Put the codes of both computers in halfmoon.sync.devices and rebuild both."
+                    : "To share events with your other computer, set halfmoon.sync.enable = true; in NixOS."
+            }
+            TextButton {
+                visible: Shared.code !== "" && Shared.others.length === 0
+                height: 34
+                size: 13
+                text: "Copy this computer's code"
+                onClicked: Tools.copy(Shared.code)
             }
         }
     }

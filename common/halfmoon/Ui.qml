@@ -20,6 +20,8 @@ Singleton {
     property bool gesturesWindow: false
     property bool locked: false
     property string osd: ""
+    property string overview: ""       // the screen that shows all windows
+    property string launcherMode: ""   // where the launcher opens, once
 
     signal lockRequested()
     signal practiceRequested()
@@ -50,6 +52,15 @@ Singleton {
         panel = name;
     }
     function close() { panel = ""; }
+    function toggleOverview(on) {
+        close();
+        overview = overview === "" ? on : "";
+    }
+    function openLauncher(on, mode) {
+        launcherMode = mode;
+        screen = on;
+        panel = "launcher";
+    }
     function openClipboard(on) {
         centerTab = "Clipboard";
         screen = on;

@@ -21,6 +21,7 @@ ShellRoot {
         Overlay {}
     }
 
+    Idle {}
     Lock { id: lockScreen }
     Connections {
         target: Ui
@@ -53,8 +54,18 @@ ShellRoot {
         active: Ui.gesturesWindow
         GesturesWindow {}
     }
-    // Listens for gestures from the start.
+    LazyLoader {
+        active: Ui.overview !== "" && !Ui.locked
+        Overview {}
+    }
+    // By its file name, so a Quickshell without this part still starts.
+    LazyLoader {
+        active: Config.passwordPrompts
+        source: "Prompt.qml"
+    }
+    // These listen from the start.
     readonly property bool touch: Touch.active
+    readonly property int timers: Reminders.timers.length
 
     // qs ipc -c halfmoon call shell toggle launcher
     IpcHandler {
@@ -70,6 +81,9 @@ ShellRoot {
         function files(): void { Ui.filesWindow = !Ui.filesWindow; }
         function gestures(): void { Ui.gesturesWindow = !Ui.gesturesWindow; }
         function keyboard(): void { Touch.perform("keyboard"); }
+        function overview(): void { Ui.toggleOverview(Ui.focusedScreen()); }
+        function keys(): void { Ui.openLauncher(Ui.focusedScreen(), "Keys"); }
+        function emoji(): void { Ui.openLauncher(Ui.focusedScreen(), "Emoji"); }
         function askScreen(): void { Ollama.explainScreen(""); }
         function lock(): void { Ui.lockRequested(); }
         // Opens by itself after 30 seconds, whatever happens.

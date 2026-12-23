@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import "lib/logic.js" as Logic
+import "lib/emoji.js" as Emoji
 
 Item {
     id: root
@@ -17,13 +18,17 @@ Item {
     onOpenChanged: {
         if (!open)
             return;
-        mode = "Apps";
+        mode = Ui.launcherMode || "Apps";
+        Ui.launcherMode = "";
         field.text = "";
         at = 0;
         field.forceActiveFocus();
     }
 
     readonly property string query: field.text
+
+    readonly property var modes: ["Apps", "Windows", "Commands", "Emoji", "Keys", "Power"]
+    onModeChanged: if (mode === "Keys") Shortcuts.load()
 
     readonly property var own: [
         { name: "Calendar", note: "Shell app", icon: "cal", run: () => Ui.calendarWindow = true },
@@ -33,6 +38,7 @@ Item {
         { name: "Files", note: "Shell app", icon: "file", run: () => Ui.filesWindow = true },
         { name: "Gestures", note: "Shell app", icon: "gear", extra: "touch tablet keyboard", run: () => Ui.gesturesWindow = true },
         { name: "Assistant", note: "Side panel", icon: "spark", run: () => { Ui.assistantScreen = Ui.screen; Ui.assistant = true; } },
+        { name: "All windows", note: "Overview", icon: "grid", extra: "workspaces overview", run: () => Ui.toggleOverview(Ui.screen || Ui.focusedScreen()) },
         { name: "Wallpaper", note: "Change the look", icon: "image", stay: true, run: () => Ui.panel = "wallpaper" }
     ]
     readonly property var pool: {
@@ -58,6 +64,10 @@ Item {
                 { name: Settings.silent ? "Allow notifications" : "Silence notifications", note: "", icon: "mute", run: () => Settings.silent = !Settings.silent },
                 { name: "Practise the lock screen", note: "Opens by itself in 30 s", icon: "unlock", run: () => Ui.practiceRequested() }
             ];
+        if (mode === "Emoji")
+            return Emoji.all().map(e => ({ name: e.name, note: "Copy", extra: e.extra, glyph: e.emoji, icon: "", run: () => Tools.copy(e.emoji) }));
+        if (mode === "Keys")
+            return Shortcuts.list.map(k => ({ name: k.does, note: k.keys, extra: k.keys, icon: "key", run: () => {} }));
         return [
             { name: "Lock", note: "", icon: "lock", run: () => Tools.power("lock") },
             { name: "Log out", note: "", icon: "out", run: () => Tools.power("logout") },
@@ -74,6 +84,12 @@ Item {
             const answer = Logic.sum(query);
             if (answer !== "")
                 return [{ name: answer, note: "Copy result", icon: "calc", run: () => Tools.copy(answer) }];
+        }
+        const timer = mode === "Apps" && query.match(/^(?:timer|remind|minuteur|rappel)\s+(\d+(?:[.,]\d+)?)\s*(h|m|min|minutes?|heures?|hours?)?\s*(.*)$/i);
+        if (timer) {
+            const m = Number(timer[1].replace(",", ".")) * (/^h/i.test(timer[2] ?? "") ? 60 : 1);
+            if (m > 0 && m <= 10080)
+                return [{ name: timer[3] || "Timer", note: "In " + (m >= 60 ? Math.floor(m / 60) + " h " + Math.round(m % 60) + " min" : m + " min"), icon: "bell", run: () => Reminders.set(m, timer[3]) }];
         }
         return pool.map((r, i) => ({ r: r, i: i, s: Logic.score(r.name, r.extra ?? r.note, query) }))
             .filter(x => x.s > 0).sort((a, b) => (b.s - a.s) || (a.i - b.i)).map(x => x.r);
@@ -167,6 +183,12 @@ Item {
                         name: row.modelData.icon
                         color: row.ink
                     }
+                    Text {
+                        anchors.centerIn: parent
+                        visible: text !== ""
+                        text: row.modelData.glyph ?? ""
+                        font.pixelSize: 21
+                    }
                 }
                 Image {
                     x: 9
@@ -195,7 +217,7 @@ Item {
                     anchors.right: parent.right
                     anchors.rightMargin: 14
                     anchors.verticalCenter: parent.verticalCenter
-                    width: Math.min(implicitWidth, 220)
+                    width: Math.min(implicitWidth, 260)
                     text: row.modelData.note ?? ""
                     font.pixelSize: Theme.px(13)
                     color: row.active ? Theme.ink : Theme.dim
@@ -218,7 +240,7 @@ Item {
         y: root.implicitHeight - 14 - 54 - 42
         spacing: 6
         Repeater {
-            model: ["Apps", "Windows", "Commands", "Power"]
+            model: root.modes
             TextButton {
                 required property string modelData
                 height: 32
@@ -249,20 +271,25 @@ Item {
             height: parent.height
             font.pixelSize: Theme.px(17)
             hint: ({
-                Apps: "Open an app, type a sum, or > for commands",
+                Apps: "Open an app, type a sum, : for emoji, > for commands",
                 Windows: "Jump to a window",
                 Commands: "Run a command",
+                Emoji: "Search an emoji, Enter copies it",
+                Keys: "Search your shortcuts",
                 Power: "Lock, log out, restart"
             })[root.mode]
             onTextEdited: {
                 if (text.startsWith(">")) {
                     root.mode = "Commands";
                     text = text.slice(1).trimStart();
+                } else if (text.startsWith(":")) {
+                    root.mode = "Emoji";
+                    text = text.slice(1).trimStart();
                 }
             }
             onAccepted: root.run(root.results[root.at])
             Keys.onPressed: event => {
-                const modes = ["Apps", "Windows", "Commands", "Power"];
+                const modes = root.modes;
                 if (event.key === Qt.Key_Down)
                     root.step(1);
                 else if (event.key === Qt.Key_Up)

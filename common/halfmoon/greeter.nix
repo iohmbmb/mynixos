@@ -41,6 +41,7 @@ let
   # Leaves a mark only when the login went through, then closes Hyprland.
   start = pkgs.writeShellScript "halfmoon-greeter-start" ''
     export HALFMOON_GREETER="$(cat ${info})"
+    export PATH="$PATH:/run/current-system/sw/bin"
     export XDG_CONFIG_HOME=${settings} XDG_STATE_HOME=${state} XDG_CACHE_HOME=${state}/cache
     export NIXPKGS_QT6_QML_IMPORT_PATH="${pkgs.qt6.qtmultimedia}/${pkgs.qt6.qtbase.qtQmlPrefix}"
     export QT_PLUGIN_PATH="${pkgs.qt6.qtmultimedia}/${pkgs.qt6.qtbase.qtPluginPrefix}"
