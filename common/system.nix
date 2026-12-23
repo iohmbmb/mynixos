@@ -10,6 +10,14 @@ let
     secondaryHost = "sybils";
 in
     {
+    
+    imports = [./halfmoon/halfmoon.nix];
+    halfmoon.usr = "iohannes";
+    halfmoon.greeter = {
+        enable = true;
+        videos = "/home/iohannes/Videos/Wallpaper";
+        keyboard = "en";
+    };
 
     nix = {
         gc = {

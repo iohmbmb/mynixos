@@ -4,16 +4,9 @@
   imports = [
     ./dotfiles
     ./packages
-    ./halfmoon/halfmoon.nix
   ];
 
   programs.home-manager.enable = true;
-  halfmoon.user = "Iohannes";
-    halfmoon.greeter = {
-        enable = true;
-        videos = "/home/iohannes/Videos/Wallpaper";
-        keyboard = "en";
-    };
     services.wlsunset = {
       enable = true;
       sunrise = "06:00";

@@ -52,18 +52,6 @@
             }
             {
                 _args = [
-                    (lib.generators.mkLuaInline "mod .. \" + SHIFT + W\"")
-                    (lib.generators.mkLuaInline "hl.dsp.exec_cmd(\"~/.config/wallpaper/random_wallpaper_multi.sh\")")
-                ];
-            }
-            {
-                _args = [
-                    (lib.generators.mkLuaInline "mod .. \" + SPACE\"")
-                    (lib.generators.mkLuaInline "hl.dsp.exec_cmd(\"rofi -show drun\")")
-                ];
-            }
-            {
-                _args = [
                     (lib.generators.mkLuaInline "mod .. \" + D\"")
                     (lib.generators.mkLuaInline "hl.dsp.exec_cmd(\"discord\")")
                 ];
