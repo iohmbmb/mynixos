@@ -23,7 +23,8 @@ let
     }) cfg.users;
     videos = if cfg.videos == null then "" else shown;
     sessions = "${sessions}/share/wayland-sessions";
-    session = if config.services.displayManager.defaultSession == null then "" else config.services.displayManager.defaultSession;
+    session = if config.services.displayManager.defaultSession != null then config.services.displayManager.defaultSession
+      else if config.programs.hyprland.withUWSM then "hyprland-uwsm" else "hyprland";
     keyboard = cfg.keyboard + lib.optionalString (cfg.keyboardVariant != "") " (${cfg.keyboardVariant})";
   });
   settings = pkgs.writeTextDir "halfmoon/config.json" (builtins.toJSON cfg.settings);

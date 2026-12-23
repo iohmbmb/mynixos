@@ -150,7 +150,9 @@ Scope {
             if (root.preview)
                 again.start();
             else
-                Greetd.launch(["sh", "-c", "exec " + root.session.command], ["XDG_SESSION_TYPE=wayland"], true);
+                // What the session says is kept in ~/.cache/halfmoon-session.log.
+                Greetd.launch(["sh", "-c", 'mkdir -p "$HOME/.cache"; log=$HOME/.cache/halfmoon-session.log; (: > "$log") 2>/dev/null || log=/dev/null; exec '
+                    + root.session.command + ' > "$log" 2>&1'], ["XDG_SESSION_TYPE=wayland"], true);
         }
     }
     // Forgets a half-typed password after a while.
