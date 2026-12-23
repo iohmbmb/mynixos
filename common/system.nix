@@ -17,6 +17,7 @@ in
         enable = true;
         videos = "/home/iohannes/Videos/Wallpaper";
         keyboard = "us";
+        keyboardVariant = "intl";
     };
 
     nix = {
