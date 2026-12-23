@@ -1,0 +1,77 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+// What the shell remembers by itself, in ~/.local/state/quickshell.
+Singleton {
+    id: root
+
+    property alias wallpaper: file.wallpaper
+    property alias match: file.match
+    property alias palette: file.palette
+    property alias docked: file.docked
+    property alias silent: file.silent
+    property alias nightLight: file.nightLight
+    property alias warmth: file.warmth
+    property alias events: file.events
+    property alias hiddenCalendars: file.hiddenCalendars
+    property alias feeds: file.feeds
+    property alias lockProven: file.lockProven
+    property alias model: file.model
+    property alias farModel: file.farModel
+    property alias think: file.think
+    property alias skills: file.skills
+    property alias writeIn: file.writeIn
+    property alias gestures: file.gestures
+    property alias touchAlways: file.touchAlways
+    property alias touchSense: file.touchSense
+    property alias touchKeyboard: file.touchKeyboard
+    property alias writeNever: file.writeNever
+    property alias filesList: file.filesList
+    property alias filesHidden: file.filesHidden
+    property alias greeterUser: file.greeterUser
+    property alias greeterSession: file.greeterSession
+
+    FileView {
+        id: view
+        path: Quickshell.statePath("settings.json")
+        printErrors: false
+        blockLoading: true
+        onAdapterUpdated: save.restart()
+
+        JsonAdapter {
+            id: file
+            property string wallpaper: ""
+            property bool match: true
+            property string palette: "Graphite"
+            property bool docked: false
+            property bool silent: false
+            property bool nightLight: false
+            property real warmth: 0.4
+            property var events: []            // [{ day: 20261223, title: "..." }]
+            property var hiddenCalendars: []
+            property var feeds: []             // [{ name, url }] connected in the Calendar window
+            property string model: ""          // the one picked in the assistant
+            property string farModel: ""       // and on the other computer, see ollamaFar
+            property bool think: false         // let the model reason before it answers
+            property bool skills: true         // off: it only talks, and starts faster
+            property var gestures: ({})        // the ones you changed: "swipe 3 left" -> what it does
+            property bool touchAlways: false   // gestures in laptop mode too
+            property real touchSense: 0.5
+            property int touchKeyboard: 300    // height of the on-screen keyboard
+            property var writeIn: []           // folders the assistant may write in
+            property var writeNever: []        // and those it is kept out of
+            property bool filesList: false     // rows instead of tiles
+            property bool filesHidden: false
+            property string greeterUser: ""
+            property string greeterSession: ""
+            property bool lockProven: false    // a password has opened the lock once
+        }
+    }
+    Timer {
+        id: save
+        interval: 250
+        onTriggered: view.writeAdapter()
+    }
+}

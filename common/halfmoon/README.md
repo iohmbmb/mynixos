@@ -1,0 +1,165 @@
+# Halfmoon
+
+A Quickshell desktop for NixOS and Hyprland. One folder for both computers.
+
+## Try it first
+
+`sh try.sh` opens the shell in a window, with a small Hyprland of its own. Nothing is installed, and its settings are deleted when you quit with Alt+M.
+
+`sh try.sh here` runs it on your real desktop until Ctrl+C. Close your own bar first.
+
+The buttons are real in both: volume, Wi-Fi, Bluetooth, Restart, Shut down and Rebuild act on your computer. In the window, the lock and Log out only affect the window.
+
+## Install
+
+1. Put this folder next to your NixOS configuration, for example `/etc/nixos/halfmoon`. If your configuration is a flake in git, run `git add halfmoon`, or Nix will not see it.
+2. In `configuration.nix`:
+
+   ```nix
+   imports = [ ./halfmoon/halfmoon.nix ];
+   halfmoon.user = "YOU";
+   ```
+3. Stop what this replaces: your bar, rofi, notification daemon (mako, dunst, swaync), wallpaper daemon (hyprpaper, swww) and hyprsunset. Two notification daemons cannot run together.
+4. Add one line to your Hyprland configuration (see below), rebuild, then log out and in.
+
+After an update of the folder, rebuild and restart the shell: `qs kill -c halfmoon; qs -d -c halfmoon`
+
+## Settings
+
+Copy `config.example.json` to `~/.config/halfmoon/config.json` and change what you want. Every key is optional and changes apply when you save. Each computer keeps its own file.
+
+| Key | Meaning |
+|---|---|
+| `mainScreen` | Name from `hyprctl monitors`. Without it, the first screen is the main one |
+| `workspacesPerScreen` | 3 by default. With one screen you get twice as many |
+| `latitude`, `longitude` | For the weather. Paris by default |
+| `wallpapers` | Folder of pictures |
+| `ollamaUrl`, `model` | On the laptop, this can point to the desktop. An empty model means the first one installed. The one you pick in the assistant wins over this |
+| `ollamaFar` | Another computer of yours with Ollama, such as `http://192.168.1.20:11434`. It is used whenever it answers, and `ollamaUrl` otherwise |
+| `languages` | Translate goes to the first, or from the first to the second. `["English", "French"]` by default |
+| `context` | How much of a chat the model keeps in mind, 8192 by default. More uses more video memory |
+| `calendars` | `[{ "name": "Work", "url": "https://....ics" }]`. Easier: "Connect a calendar" in the Calendar window |
+| `hotEdge` | `false` stops the bottom edge from opening the launcher |
+| `searchUrl` | Where the assistant searches. `http://127.0.0.1:8899` by default, the SearXNG that `halfmoon.nix` starts |
+| `privateApps` | What you copy while one of these apps is in front is never saved. `["keepassxc", "bitwarden", "1password"]` by default |
+| `font`, `mono` | Figtree and IBM Plex Mono by default |
+| `textScale` | Size of all text. 1.1 by default, 1 is smaller, 1.2 is bigger |
+
+A private calendar address works like a password: anyone who has it can read the calendar. Keep it out of a public dotfiles repository.
+
+## Hyprland
+
+One line starts the shell and sets the keys.
+
+- 0.55 and later, in `hyprland.lua`: `dofile("/etc/xdg/quickshell/halfmoon/hyprland.lua")`
+- Older, in `hyprland.conf`: `source = /etc/xdg/quickshell/halfmoon/hyprland.conf`
+
+| Keys | |
+|---|---|
+| Super + Space | Launcher |
+| Super + A | Assistant |
+| Super + N | Control centre |
+| Super + Shift + V | Clipboard |
+| Super + E | Files |
+| Super + Shift + W | Wallpaper |
+| Super + L | Lock |
+
+Remove your own binds for the same keys, or both will run. To change a key, copy the lines you want into your own file instead of using the one-line version.
+
+With two screens, tie the workspaces to them, with your own names from `hyprctl monitors`:
+
+```lua
+for i = 1, 3 do hl.workspace_rule({ workspace = tostring(i), monitor = "DP-1", default = i == 1 }) end
+for i = 4, 6 do hl.workspace_rule({ workspace = tostring(i), monitor = "HDMI-A-1", default = i == 4 }) end
+```
+
+Any part of the shell can have a key: `qs ipc -c halfmoon call shell toggle weather`. Other panels for `shell toggle`: `workspaces`, `weather`, `system`, `sound`, `light`, `bluetooth`, `network`, `battery`, `center`. Also `shell clipboard`, `shell calendar`, `shell monitor`, `shell mixer`, `shell network` `shell files`, `shell gestures` and `shell keyboard`.
+
+## The lock screen
+
+**It is not secure until you have opened it once with your password.** Until then every lock is a practice lock that opens by itself after 30 seconds, and says so at the bottom left. This way a mistake cannot shut you out.
+
+1. Save your work, then run `qs ipc -c halfmoon call shell practiceLock`.
+2. Type your password and press Enter. If it opens before the 30 seconds, the lock is now real.
+3. If it only opened by itself, keep your current locker and look at the messages in the terminal.
+
+To lock when idle, use `qs ipc -c halfmoon call shell lock` as `lock_cmd` in hypridle.
+
+If the shell ever crashes while locked, Hyprland keeps the screen locked on purpose. Press Ctrl+Alt+F3, log in, and run `loginctl terminate-user $USER`. That ends your session, so unsaved work is lost.
+
+## The login screen
+
+Try it first, in a window: `sh try.sh greeter ~/Videos/YourFolder`. Any word works as a password there, and `no` shows the error. Do not type your real one.
+
+`halfmoon.nix` already includes it. To turn it on:
+
+```nix
+halfmoon.greeter = {
+  enable = true;
+  videos = "/home/YOU/Videos/YourFolder";
+  keyboard = "fr";                       # the layout you type your password with
+  settings.mainScreen = "DP-1";          # optional, same keys as config.json
+};
+```
+
+1. Check `keyboard`. With the wrong layout, your password will not match.
+2. Remove your current greeter's own settings (SDDM, GDM, ReGreet, tuigreet).
+3. Use `sudo nixos-rebuild boot`, then restart. This leaves your running session alone.
+
+If it does not start, a plain text login takes its place. If the screen stays black, press Ctrl+Alt+F2 for a console, or pick the previous generation in the boot menu. Its messages are in `/var/lib/halfmoon-greeter/log`.
+
+- If you log in and land back on the login screen, the session itself stopped. `~/.cache/halfmoon-session.log` says why. The button at the bottom left, shown when there is more than one session, changes which one starts.
+- The mouse cursor is the one from home-manager's `home.pointerCursor`. Without it, set `cursor = { package = pkgs.bibata-cursors; name = "Bibata-Modern-Classic"; size = 24; };` with your own theme.
+- The greeter cannot read your home folder. Only the video folder is shown to it, read-only. The files in it must be readable by others (`chmod -R a+rX` on that folder), and other users of the computer could then see them.
+- Videos can be mp4, m4v, webm, mkv or mov. They play without sound.
+- If no video shows, a line at the bottom says why. The details are in the log: `/tmp/halfmoon-try.log` for the preview.
+- Colours follow the video, like Match does with a wallpaper.
+
+## Touch and tablet mode
+
+For a laptop that folds, such as the Framework Laptop 12. Only in that computer's configuration:
+
+```nix
+halfmoon.touch.enable = true;
+# Only for the Framework 12 with Intel Core Series 3:
+# halfmoon.touch.module = "pinctrl_intel_platform";
+```
+
+Then rebuild and restart the computer. Open "Gestures" in the launcher to choose what each one does, to practise them, or to use them in laptop mode too.
+
+- From the edge with one finger: up for the keyboard (again to hide it), down for the calendar, in from the left for the assistant, in from the right for the control centre.
+- With two fingers, long and quick: down closes what is on top, a panel first and the app otherwise. A slow one still scrolls.
+- With three fingers: left and right change workspace, up opens the launcher, down closes panels. Four fingers are free for you.
+- A small helper, `scripts/touch.c`, reads the touchscreen and the tablet switch. It has no access to your keyboards. It does not hold touches back, so the app under your fingers sees them too.
+- The keyboard is wvkbd. The lock screen has its own. The login screen has none, so log in before you fold it.
+- To check the switch: `sudo libinput debug-events`, fold the screen, and look for `SWITCH_TOGGLE`.
+
+## The assistant
+
+It needs a model that can use tools to act, and one that can see for pictures. The list of models says which "Does things" and which "Sees pictures".
+
+- **It can:** switch night light, silent, stay awake, mute, Wi-Fi and Bluetooth; set volume, microphone and brightness; choose the sound device; control music; open and close apps; show workspaces; read and add to your calendar; check the computer; lock, log out, restart and shut down.
+- **Skills**, at the top of the panel, lists all of it with examples to click.
+- **Web search** goes through SearXNG, which runs on your computer and is reachable only from it. The search words still go to the search engines it asks. It reads only pages it found or links you typed, shows its sources, and asks first in a chat that holds your files, your calendar or something you copied. `halfmoon.search = false;` turns the service off.
+- **The keyboard** goes to the assistant when it opens and stays there until you click elsewhere.
+- **It can write text files**, only in folders you choose under Skills, Write files, Choose the folders.
+  - Every file is shown to you in full first, and is written only if you say yes.
+  - "Never here" keeps it out of a folder, even inside an allowed one. Your whole home, hidden folders, system folders and links to other places can never be used.
+  - It never overwrites without keeping the old version as `name (old)`, never makes a program, and never touches hidden files.
+  - The writing runs in a sandbox (bubblewrap) that holds only the chosen folder. Without the sandbox it refuses.
+  - Avoid choosing a folder whose files your system runs or builds, such as a NixOS configuration.
+- **It cannot** run commands, or read, move or delete files by itself. The list is in `Skills.qml`.
+- **Drop** up to five files or a piece of text into it, then ask. It reads text, code, PDF (40 pages), Word, and pictures if the model sees them. Only the first part of a long file fits. Carrying a file over the star opens the panel.
+- **Closing** asks the app nicely, so it can still offer to save. It asks you first for a terminal, or for more than one window.
+- **It asks first** before restarting, shutting down, logging out or turning Bluetooth off. In a chat that holds copied text, a picture or another calendar's events, it asks before most other actions too.
+- **Chats** are saved on this computer, up to 100, in `chats.json` in `~/.local/state/quickshell`. They include text you had it explain. Pictures and the content of files are not kept.
+- To explain part of the screen with a key: `qs ipc -c halfmoon call shell askScreen`
+
+## Good to know
+
+- Files never overwrites: a second `photo.png` becomes `photo (2).png`. Deleting goes to the Trash, and only the Trash can delete for good.
+- Clipboard history is stored on disk by cliphist. Passwords from a password manager are left out, but one you select and copy in a web page is not. "Clear all" empties it. Do not also start `wl-paste --watch cliphist store` yourself: that one could save them.
+- Dragging files moves them. Hold Ctrl before you start to copy. Files from other apps are always copied.
+- Notifications: only one program can receive them. If another one runs, the control centre names it and can take over until the next login. To make it last, remove that program from your configuration.
+- Recordings go to `~/Videos`, without sound.
+- To forget everything the shell remembers, delete `settings.json` in `~/.local/state/quickshell`. This also puts the lock back in practice mode.

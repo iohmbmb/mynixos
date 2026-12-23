@@ -1,0 +1,16 @@
+{
+  "mainScreen": "DP-1",
+  "latitude": 48.8566,
+  "longitude": 2.3522,
+  "clock24": false,
+  "wallpapers": "~/Pictures/Wallpapers",
+  "terminal": "kitty",
+  "rebuild": "sudo nixos-rebuild switch",
+  "ollamaUrl": "http://127.0.0.1:11434",
+  "model": "",
+  "hotEdge": true,
+  "textScale": 1.1,
+  "searchUrl": "http://127.0.0.1:8899",
+  "privateApps": ["keepassxc", "bitwarden", "1password"],
+  "calendars": []
+}

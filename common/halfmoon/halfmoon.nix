@@ -1,0 +1,111 @@
+# The whole desktop: import this one file on both computers, then set
+#   halfmoon.user = "YOU";
+# The login screen is off until you set halfmoon.greeter.enable (see greeter.nix).
+{ config, lib, pkgs, ... }:
+let
+  on = lib.mkDefault true;
+  touch = config.halfmoon.touch;
+in
+{
+  imports = [ ./greeter.nix ];
+
+  options.halfmoon.user = lib.mkOption {
+    type = lib.types.nullOr lib.types.str;
+    default = null;
+    description = "Your user name, so the shell may set the brightness of desktop monitors.";
+  };
+
+  options.halfmoon.search = lib.mkOption {
+    type = lib.types.bool;
+    default = true;
+    description = "Run SearXNG on this computer, so the assistant can search the web.";
+  };
+
+  options.halfmoon.touch = {
+    enable = lib.mkEnableOption "touch gestures and the on-screen keyboard, for a laptop that folds into a tablet";
+    module = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = "pinctrl_tigerlake";
+      description = ''
+        Kernel module the tablet switch needs early. pinctrl_tigerlake is for the
+        Framework Laptop 12 with 13th Gen Intel, pinctrl_intel_platform for the one
+        with Intel Core Series 3, null for a laptop that needs none.
+      '';
+    };
+  };
+
+  config = {
+    # "qs -c halfmoon" finds it here.
+    environment.etc."xdg/quickshell/halfmoon".source = ./.;
+
+    environment.systemPackages = with pkgs; [
+      quickshell
+      brightnessctl # laptop screen
+      ddcutil # desktop monitors
+      wl-clipboard
+      cliphist # clipboard history
+      hyprsunset # night light
+      wf-recorder # recording
+      grim
+      slurp # screenshots
+      hyprpicker # colour picker
+      glib # moves files to the Trash
+      xdg-utils # opens files
+      udisks # USB drives
+      file
+      curl # reads web pages
+      bubblewrap # the sandbox the assistant writes files in
+      (pkgs.poppler-utils or pkgs.poppler_utils) # reads PDFs you give the assistant
+      unzip # and Word files
+    ] ++ lib.optionals touch.enable [
+      wvkbd # the on-screen keyboard
+      (runCommandCC "halfmoon-touch" { meta.mainProgram = "halfmoon-touch"; } ''
+        mkdir -p $out/bin
+        $CC -O2 -Wall -o $out/bin/halfmoon-touch ${./scripts/touch.c} -lm
+      '')
+    ];
+
+    # Lets the person at the screen read the touchscreen and the tablet switch,
+    # and nothing you type on. The "input" group would open every keyboard.
+    services.udev.packages = lib.mkIf touch.enable [
+      (pkgs.writeTextDir "lib/udev/rules.d/70-halfmoon-touch.rules" ''
+        KERNEL=="event*", SUBSYSTEM=="input", ENV{ID_INPUT_KEYBOARD}!="1", ENV{ID_INPUT_TOUCHSCREEN}=="1", TAG+="uaccess"
+        KERNEL=="event*", SUBSYSTEM=="input", ENV{ID_INPUT_KEYBOARD}!="1", ENV{ID_INPUT_SWITCH}=="1", TAG+="uaccess"
+      '')
+    ];
+    boot.initrd.kernelModules = lib.mkIf (touch.enable && touch.module != null) [ touch.module ];
+    boot.extraModprobeConfig = lib.mkIf (touch.enable && touch.module != null) "softdep soc_button_array pre: ${touch.module}";
+
+    fonts.packages = [
+      (pkgs.google-fonts.override { fonts = [ "Figtree" "IBMPlexMono" ]; })
+    ];
+
+    # Lets ddcutil talk to desktop monitors.
+    hardware.i2c.enable = on;
+    users.users = lib.mkIf (config.halfmoon.user != null) {
+      ${config.halfmoon.user}.extraGroups = [ "i2c" "networkmanager" ];
+    };
+
+    # Your own settings win over these.
+    hardware.bluetooth.enable = on;
+    networking.networkmanager.enable = on;
+    security.rtkit.enable = on;
+    services.pipewire.enable = on;
+    services.pipewire.alsa.enable = on;
+    services.pipewire.pulse.enable = on;
+    services.upower.enable = on;
+    services.udisks2.enable = on;
+    # Only this computer can reach it. The key signs nothing of value here.
+    services.searx = lib.mkIf config.halfmoon.search {
+      enable = on;
+      settings.server = {
+        bind_address = lib.mkDefault "127.0.0.1";
+        port = lib.mkDefault 8899;
+        secret_key = lib.mkDefault (builtins.hashString "sha256" "halfmoon ${config.networking.hostName}");
+      };
+      settings.search.formats = lib.mkDefault [ "html" "json" ];
+    };
+    # TLP and this one cannot run together. With TLP, only the power modes stop working.
+    services.power-profiles-daemon.enable = lib.mkDefault (!config.services.tlp.enable);
+  };
+}
