@@ -30,7 +30,7 @@ Column {
         Label {
             x: 50
             mono: true
-            font.pixelSize: 26
+            font.pixelSize: Theme.px(26)
             font.weight: Font.DemiBold
             text: Math.round((root.battery?.percentage ?? 0) * 100) + "%"
         }

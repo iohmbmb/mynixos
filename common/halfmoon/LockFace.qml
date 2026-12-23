@@ -45,7 +45,7 @@ Item {
     ClippingRectangle {
         id: hole
         property real reach: root.lock.opening ? Math.sqrt(root.width * root.width + root.height * root.height) / 2 : 0
-        Behavior on reach { enabled: root.lock.opening; NumberAnimation { duration: 480; easing.type: Easing.InOutCubic } }
+        Behavior on reach { NumberAnimation { duration: 480; easing.type: Easing.InOutCubic } }
         anchors.centerIn: parent
         width: reach * 2
         height: reach * 2

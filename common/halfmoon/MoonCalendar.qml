@@ -43,7 +43,7 @@ Item {
                     height: 22
                     horizontalAlignment: Text.AlignHCenter
                     text: modelData
-                    font.pixelSize: 13
+                    font.pixelSize: Theme.px(13)
                     color: Theme.dim
                 }
             }

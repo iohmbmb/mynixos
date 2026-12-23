@@ -23,7 +23,7 @@ Press {
             anchors.verticalCenter: parent.verticalCenter
             visible: button.text !== ""
             mono: true
-            font.pixelSize: 15
+            font.pixelSize: Theme.px(15)
             text: button.text
             color: button.ink
         }

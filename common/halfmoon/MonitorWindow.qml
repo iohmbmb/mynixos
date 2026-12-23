@@ -104,8 +104,8 @@ FloatingWindow {
                 clip: true
                 color: Theme.deep
                 Label { x: 16; y: 12; text: chart.info.name }
-                Label { anchors.right: parent.right; anchors.rightMargin: 16; y: 12; mono: true; font.pixelSize: 13; text: chart.info.note; color: Theme.dim }
-                Label { x: 16; y: 34; mono: true; font.pixelSize: 24; font.weight: Font.DemiBold; text: Math.round(chart.info.value * 100) + "%" }
+                Label { anchors.right: parent.right; anchors.rightMargin: 16; y: 12; mono: true; font.pixelSize: Theme.px(13); text: chart.info.note; color: Theme.dim }
+                Label { x: 16; y: 34; mono: true; font.pixelSize: Theme.px(24); font.weight: Font.DemiBold; text: Math.round(chart.info.value * 100) + "%" }
                 Graph {
                     y: 66
                     width: parent.width
@@ -123,7 +123,7 @@ FloatingWindow {
         y: 200
         width: tiles.width
         height: 40
-        Label { x: 12; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 13; text: "Process"; color: Theme.dim }
+        Label { x: 12; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: Theme.px(13); text: "Process"; color: Theme.dim }
         TextButton {
             x: parent.width - 330
             y: 4

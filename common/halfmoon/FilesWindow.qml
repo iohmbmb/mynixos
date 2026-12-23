@@ -247,7 +247,7 @@ FloatingWindow {
                         required property var modelData
                         y: 3
                         height: 30
-                        implicitWidth: Math.min(200, modelData.name.length * 8 + 24)
+                        implicitWidth: Math.min(200, modelData.name.length * Theme.px(8) + 24)
                         size: 13
                         idle: "transparent"
                         text: modelData.name.length > 24 ? modelData.name.slice(0, 23) + "…" : modelData.name
@@ -261,7 +261,7 @@ FloatingWindow {
                 x: 14
                 width: parent.width - 28
                 height: parent.height
-                font.pixelSize: 14
+                font.pixelSize: Theme.px(14)
                 onAccepted: {
                     files.goTyped(text);
                     keys.forceActiveFocus();
@@ -286,7 +286,7 @@ FloatingWindow {
                     x: 34
                     width: parent.width - 42
                     height: parent.height
-                    font.pixelSize: 14
+                    font.pixelSize: Theme.px(14)
                     hint: "Search here"
                     onTextChanged: files.filter = text
                     onAccepted: keys.forceActiveFocus()
@@ -333,7 +333,7 @@ FloatingWindow {
                         leftPadding: 12
                         rightPadding: 12
                         horizontalAlignment: column.modelData.key === "name" ? Text.AlignLeft : Text.AlignRight
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.px(13)
                         text: column.modelData.name + (files.order === column.modelData.key ? (files.backwards ? " ↑" : " ↓") : "")
                         color: files.order === column.modelData.key ? Theme.text : Theme.dim
                     }
@@ -408,7 +408,7 @@ FloatingWindow {
             y: parent.height - 34
             width: parent.width - 420
             height: 28
-            font.pixelSize: 13
+            font.pixelSize: Theme.px(13)
             text: FileJobs.busy ? FileJobs.what + "..." : FileJobs.problem !== "" ? FileJobs.problem
                 : files.chosen.length > 0 ? files.chosen.length + " selected" + (files.chosen.some(e => !e.folder) ? ", " + Logic.size(files.chosen.reduce((sum, e) => sum + e.size, 0)) : "")
                 : files.entries.length + (files.entries.length === 1 ? " item" : " items")
@@ -421,7 +421,7 @@ FloatingWindow {
             y: parent.height - 34
             height: 28
             visible: files.free > 0
-            font.pixelSize: 13
+            font.pixelSize: Theme.px(13)
             text: Logic.size(files.free) + " free"
             color: Theme.dim
         }
@@ -494,7 +494,7 @@ FloatingWindow {
                     Label {
                         width: parent.width
                         wrapMode: Text.Wrap
-                        font.pixelSize: 15
+                        font.pixelSize: Theme.px(15)
                         font.weight: Font.Bold
                         text: win.question?.title ?? ""
                     }

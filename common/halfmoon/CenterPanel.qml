@@ -65,7 +65,7 @@ Column {
             y: 32
             width: 190
             text: root.player?.trackArtist || root.player?.identity || ""
-            font.pixelSize: 13
+            font.pixelSize: Theme.px(13)
             color: Theme.dim
             elide: Text.ElideRight
         }
@@ -140,7 +140,7 @@ Column {
             x: 40
             width: parent.width - 52
             height: parent.height
-            font.pixelSize: 14
+            font.pixelSize: Theme.px(14)
             hint: "Search what you copied"
             Keys.onEscapePressed: Ui.close()
         }
@@ -210,7 +210,7 @@ Column {
                         y: 29
                         width: note.width - 100
                         text: Notifs.plain(note.modelData.body) || note.modelData.appName
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.px(13)
                         color: Theme.dim
                         elide: Text.ElideRight
                     }

@@ -62,7 +62,7 @@ FloatingWindow {
                         x: 10
                         y: 27
                         mono: true
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.px(13)
                         text: entry.modelData.time
                         color: Theme.dim
                     }
@@ -95,7 +95,7 @@ FloatingWindow {
             y: 12
             height: 34
             text: grid.title
-            font.pixelSize: 22
+            font.pixelSize: Theme.px(22)
             font.weight: Font.Bold
         }
         Row {
@@ -115,7 +115,7 @@ FloatingWindow {
                     width: month.width / 7
                     height: 26
                     leftPadding: 8
-                    font.pixelSize: 13
+                    font.pixelSize: Theme.px(13)
                     text: modelData
                     color: Theme.dim
                 }
@@ -158,7 +158,7 @@ FloatingWindow {
                         Label {
                             anchors.centerIn: parent
                             text: cell.day.getDate()
-                            font.pixelSize: 13
+                            font.pixelSize: Theme.px(13)
                             font.weight: Font.Bold
                             color: cell.isToday ? Theme.ink : cell.index % 7 > 4 ? Theme.dim : Theme.text
                         }
@@ -181,7 +181,7 @@ FloatingWindow {
                                     x: 7
                                     width: parent.width - 12
                                     height: 20
-                                    font.pixelSize: 12
+                                    font.pixelSize: Theme.px(12)
                                     font.weight: Font.DemiBold
                                     text: tag.modelData.title
                                     color: Theme.ink

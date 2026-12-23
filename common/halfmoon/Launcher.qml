@@ -188,7 +188,7 @@ Item {
                     width: parent.width - x - note.width - 28
                     anchors.verticalCenter: parent.verticalCenter
                     text: row.modelData.name
-                    font.pixelSize: 15
+                    font.pixelSize: Theme.px(15)
                     font.weight: Font.DemiBold
                     color: row.ink
                     elide: Text.ElideRight
@@ -201,7 +201,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     width: Math.min(implicitWidth, 220)
                     text: row.modelData.note ?? ""
-                    font.pixelSize: 13
+                    font.pixelSize: Theme.px(13)
                     color: row.active ? Theme.ink : Theme.dim
                     elide: Text.ElideRight
                 }
@@ -251,7 +251,7 @@ Item {
             x: 50
             width: parent.width - 68
             height: parent.height
-            font.pixelSize: 17
+            font.pixelSize: Theme.px(17)
             hint: ({
                 Apps: "Open an app, type a sum, or > for commands",
                 Windows: "Jump to a window",

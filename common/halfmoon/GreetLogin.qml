@@ -142,7 +142,7 @@ Scope {
         }
     }
 
-    // The screen dissolves first, then the session starts.
+    // The circle closes first, then the session starts.
     Timer {
         id: leave
         interval: 750

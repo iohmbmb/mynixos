@@ -145,82 +145,129 @@ Item {
         }
         Item { width: 1; height: Math.round(20 * root.k) }
 
-        // Moves in hard steps, like an old game.
         SequentialAnimation {
             id: shake
             property real offset: 0
             running: root.login.wrong
-            PropertyAction { target: shake; property: "offset"; value: -12 }
-            PauseAnimation { duration: 60 }
-            PropertyAction { target: shake; property: "offset"; value: 12 }
-            PauseAnimation { duration: 60 }
-            PropertyAction { target: shake; property: "offset"; value: -8 }
-            PauseAnimation { duration: 60 }
-            PropertyAction { target: shake; property: "offset"; value: 8 }
-            PauseAnimation { duration: 60 }
-            PropertyAction { target: shake; property: "offset"; value: 0 }
+            NumberAnimation { target: shake; property: "offset"; to: -14; duration: 70 }
+            NumberAnimation { target: shake; property: "offset"; to: 11; duration: 90 }
+            NumberAnimation { target: shake; property: "offset"; to: -7; duration: 90 }
+            NumberAnimation { target: shake; property: "offset"; to: 0; duration: 90 }
         }
 
-        PixelSlot {
-            icon: "user"
-            k: root.k
-            GreetText {
-                anchors.verticalCenter: parent.verticalCenter
+        // One quiet card: who you are, a hairline, your password.
+        Rectangle {
+            id: card
+            readonly property real line: Math.round(62 * root.k)
+            readonly property real inset: Math.round(24 * root.k)
+            readonly property real text: Math.round(62 * root.k)
+            width: Math.round(420 * root.k)
+            height: line * 2 + 1
+            radius: Math.round(22 * root.k)
+            color: Qt.alpha(Theme.panel, 0.74)
+            border.width: 1
+            property color edge: root.login.wrong ? Theme.warn : Qt.alpha(Theme.text, 0.14)
+            Behavior on edge { ColorAnimation { duration: 180 } }
+            border.color: edge
+
+            Item {
                 width: parent.width
-                elide: Text.ElideRight
-                font.pixelSize: Math.round(21 * root.k)
-                text: root.login.user.title
-                color: Theme.ink
+                height: card.line
+                Icon {
+                    x: card.inset
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: "user"
+                    size: Math.round(20 * root.k)
+                    color: Theme.dim
+                }
+                Label {
+                    x: card.text
+                    width: parent.width - x - card.inset
+                    height: parent.height
+                    font.pixelSize: Math.round(20 * root.k)
+                    font.weight: Font.DemiBold
+                    text: root.login.user.title
+                    elide: Text.ElideRight
+                }
+                // With several people, a click goes to the next one.
+                Icon {
+                    x: parent.width - width - card.inset
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: root.login.users.length > 1
+                    name: "down"
+                    size: Math.round(18 * root.k)
+                    color: Theme.dim
+                }
+                HoverHandler { enabled: root.login.users.length > 1; cursorShape: Qt.PointingHandCursor }
+                TapHandler { onTapped: root.login.nextUser() }
             }
-            // With several people, a click goes to the next one.
-            HoverHandler { enabled: root.login.users.length > 1; cursorShape: Qt.PointingHandCursor }
-            TapHandler { onTapped: root.login.nextUser() }
-        }
-        PixelSlot {
-            icon: "lock"
-            k: root.k
-            alarm: root.login.wrong
-            Row {
-                id: beads
-                readonly property real size: Math.round(12 * root.k)
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: Math.round(8 * root.k)
-                Repeater {
-                    model: Math.min(12, root.login.typed.length)
-                    Rectangle {
-                        id: bead
-                        required property int index
-                        width: beads.size
-                        height: beads.size
-                        color: Theme.ink
-                        // While checking, a wave runs through them.
-                        opacity: root.login.busy && wave.at % 12 !== index ? 0.4 : 1
+            Rectangle {
+                x: card.inset
+                y: card.line
+                width: parent.width - card.inset * 2
+                height: 1
+                color: Qt.alpha(Theme.text, 0.14)
+            }
+            Item {
+                y: card.line + 1
+                width: parent.width
+                height: card.line
+                Icon {
+                    x: card.inset
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: "lock"
+                    size: Math.round(20 * root.k)
+                    color: root.login.wrong ? Theme.warn : root.login.typed !== "" ? Theme.accent : Theme.dim
+                }
+                Row {
+                    id: beads
+                    readonly property real size: Math.round(9 * root.k)
+                    x: card.text
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: Math.round(9 * root.k)
+                    opacity: 1
+                    Repeater {
+                        model: Math.min(14, root.login.typed.length)
+                        Rectangle {
+                            width: beads.size
+                            height: beads.size
+                            radius: width / 2
+                            color: Theme.text
+                            NumberAnimation on scale { from: 0; to: 1; duration: 200; easing.type: Easing.OutBack }
+                        }
+                    }
+                    // Breathes while the password is checked.
+                    SequentialAnimation on opacity {
+                        running: root.login.busy
+                        loops: Animation.Infinite
+                        onStopped: beads.opacity = 1
+                        NumberAnimation { to: 0.35; duration: 420; easing.type: Easing.InOutSine }
+                        NumberAnimation { to: 1; duration: 420; easing.type: Easing.InOutSine }
                     }
                 }
-                Rectangle {
-                    visible: root.login.typed !== "" && !root.login.busy
-                    width: Math.round(4 * root.k)
-                    height: beads.size
-                    color: Theme.ink
-                    opacity: wave.at % 10 < 5 ? 1 : 0
+                Label {
+                    x: card.text
+                    height: parent.height
+                    visible: root.login.typed === ""
+                    font.pixelSize: Math.round(18 * root.k)
+                    text: root.login.hint
+                    color: Theme.dim
                 }
-            }
-            GreetText {
-                anchors.verticalCenter: parent.verticalCenter
-                visible: root.login.typed === ""
-                font.pixelSize: Math.round(20 * root.k)
-                text: root.login.hint
-                color: Theme.ink
-                opacity: 0.6
-            }
-            PixelIcon {
-                x: parent.width + Math.round(16 * root.k)
-                anchors.verticalCenter: parent.verticalCenter
-                visible: root.login.typed !== "" && !root.login.busy
-                name: "go"
-                unit: Math.max(2, Math.round(2 * root.k))
-                HoverHandler { cursorShape: Qt.PointingHandCursor }
-                TapHandler { onTapped: root.login.submit() }
+                IconButton {
+                    anchors.right: parent.right
+                    anchors.rightMargin: Math.round(11 * root.k)
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Math.round(40 * root.k)
+                    height: width
+                    radius: width / 2
+                    visible: opacity > 0
+                    opacity: root.login.typed !== "" && !root.login.busy ? 1 : 0
+                    Behavior on opacity { NumberAnimation { duration: 140 } }
+                    active: true
+                    icon: "send"
+                    iconSize: Math.round(18 * root.k)
+                    onClicked: root.login.submit()
+                }
             }
         }
         GreetText {
@@ -228,14 +275,6 @@ Item {
             text: root.login.message !== "" ? root.login.message : root.login.preview ? "Preview: any word works, \"no\" fails" : " "
             color: root.lettering
             shade: root.shade
-        }
-        Timer {
-            id: wave
-            property int at: 0
-            interval: 100
-            running: root.login.typed !== ""
-            repeat: true
-            onTriggered: at++
         }
     }
 
@@ -249,49 +288,41 @@ Item {
         Behavior on opacity { NumberAnimation { duration: 200 } }
         Row {
             x: root.margin
-            y: root.height - 76
+            y: root.height - 78
             spacing: 10
-            PixelButton {
+            TextButton {
                 visible: root.login.sessions.length > 1
+                height: 46
+                radius: 23
+                idle: Qt.alpha(Theme.panel, 0.74)
                 text: root.login.session.name
                 onClicked: root.login.nextSession()
             }
-            PixelButton {
+            LockChip {
                 visible: (root.login.info.keyboard ?? "") !== ""
-                text: "Keys: " + root.login.info.keyboard
+                icon: "key"
+                text: root.login.info.keyboard ?? ""
             }
-            PixelButton {
+            LockChip {
                 visible: UPower.displayDevice?.isLaptopBattery ?? false
-                text: "Battery " + Math.round((UPower.displayDevice?.percentage ?? 0) * 100) + "%"
+                icon: UPower.onBattery ? "bat" : "plug"
+                text: Math.round((UPower.displayDevice?.percentage ?? 0) * 100) + "%"
             }
         }
         Row {
-            id: power
-            property string asking: ""
             x: root.width - root.margin - width
-            y: root.height - 76
+            y: root.height - 78
             spacing: 10
-            PixelButton {
+            IconButton {
                 visible: root.login.videos.length > 1
-                icon: "next"
+                width: 46
+                height: 46
+                radius: 23
+                idle: Qt.alpha(Theme.panel, 0.74)
+                icon: "fwd"
                 onClicked: root.login.nextVideo()
             }
-            Repeater {
-                model: [{ icon: "restart", action: "reboot" }, { icon: "power", action: "poweroff" }]
-                PixelButton {
-                    required property var modelData
-                    icon: modelData.icon
-                    active: power.asking === modelData.action
-                    text: active ? "Sure?" : ""
-                    onClicked: {
-                        if (active && !root.login.preview)
-                            Quickshell.execDetached(["systemctl", modelData.action]);
-                        else
-                            power.asking = modelData.action;
-                    }
-                }
-            }
-            Timer { running: power.asking !== ""; interval: 4000; onTriggered: power.asking = "" }
+            PowerButtons { dry: root.login.preview }
         }
     }
     GreetText {
@@ -303,34 +334,20 @@ Item {
         shade: root.shade
     }
 
-    // Logging in: the picture falls apart into blocks before the desktop starts.
-    Loader {
-        anchors.fill: parent
-        active: root.login.opening
-        sourceComponent: Component {
-            Item {
-                id: blocks
-                readonly property int across: 24
-                readonly property int down: 14
-                Repeater {
-                    model: blocks.across * blocks.down
-                    Rectangle {
-                        id: block
-                        required property int index
-                        readonly property int wait: Math.floor(Math.random() * 560)
-                        x: Math.floor(index % blocks.across * root.width / blocks.across)
-                        y: Math.floor(Math.floor(index / blocks.across) * root.height / blocks.down)
-                        width: Math.ceil(root.width / blocks.across) + 1
-                        height: Math.ceil(root.height / blocks.down) + 1
-                        color: "#000000"
-                        opacity: 0
-                        SequentialAnimation on opacity {
-                            PauseAnimation { duration: block.wait }
-                            NumberAnimation { to: 1; duration: 90 }
-                        }
-                    }
-                }
-            }
-        }
+    // Logging in: a black circle closes on the centre of the screen. It is one
+    // ring with a very wide edge, so only its opening has to shrink.
+    Rectangle {
+        id: iris
+        readonly property real reach: Math.ceil(Math.sqrt(root.width * root.width + root.height * root.height) / 2) + 2
+        property real opening: root.login.opening ? 0 : reach
+        Behavior on opening { NumberAnimation { duration: 680; easing.type: Easing.InOutCubic } }
+        anchors.centerIn: parent
+        visible: root.login.opening
+        width: (opening + reach) * 2
+        height: width
+        radius: width / 2
+        color: "transparent"
+        border.width: reach
+        border.color: "#000000"
     }
 }

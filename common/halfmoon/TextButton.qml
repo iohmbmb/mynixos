@@ -12,7 +12,7 @@ Press {
         anchors.centerIn: parent
         text: button.text
         color: button.ink
-        font.pixelSize: button.size
+        font.pixelSize: Theme.px(button.size)
         font.weight: Font.DemiBold
     }
 }

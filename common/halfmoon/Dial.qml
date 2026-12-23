@@ -103,7 +103,7 @@ Item {
         Label {
             anchors.centerIn: parent
             visible: root.filled === 0 || root.lock.busy
-            font.pixelSize: 15
+            font.pixelSize: Theme.px(15)
             font.weight: Font.DemiBold
             text: root.lock.busy ? "Checking" : root.lock.message !== "" ? root.lock.message : "Type your password"
             color: root.lock.wrong ? Theme.warn : Theme.dim

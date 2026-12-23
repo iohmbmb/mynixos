@@ -34,10 +34,11 @@ Copy `config.example.json` to `~/.config/halfmoon/config.json` and change what y
 | `workspacesPerScreen` | 3 by default. With one screen you get twice as many |
 | `latitude`, `longitude` | For the weather. Paris by default |
 | `wallpapers` | Folder of pictures |
-| `ollamaUrl`, `model` | On the laptop, this can point to the desktop. An empty model means the first one installed |
+| `ollamaUrl`, `model` | On the laptop, this can point to the desktop. An empty model means the first one installed. The one you pick in the assistant wins over this |
 | `calendars` | `[{ "name": "Work", "url": "https://....ics" }]` |
 | `hotEdge` | `false` stops the bottom edge from opening the launcher |
 | `font`, `mono` | Figtree and IBM Plex Mono by default |
+| `textScale` | Size of all text. 1.1 by default, 1 is smaller, 1.2 is bigger |
 
 A private calendar address works like a password: anyone who has it can read the calendar. Keep it out of a public dotfiles repository.
 
@@ -53,7 +54,7 @@ One line starts the shell and sets the keys.
 | Super + Space | Launcher |
 | Super + A | Assistant |
 | Super + N | Control centre |
-| Super + V | Clipboard |
+| Super + Shift + V | Clipboard |
 | Super + E | Files |
 | Super + Shift + W | Wallpaper |
 | Super + L | Lock |

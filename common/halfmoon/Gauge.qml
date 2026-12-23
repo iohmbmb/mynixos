@@ -35,7 +35,7 @@ Item {
         Label {
             anchors.centerIn: parent
             mono: true
-            font.pixelSize: 15
+            font.pixelSize: Theme.px(15)
             font.weight: Font.DemiBold
             text: Math.round(root.value * 100) + "%"
         }
@@ -43,14 +43,14 @@ Item {
     Label {
         anchors.horizontalCenter: parent.horizontalCenter
         y: 77
-        font.pixelSize: 13
+        font.pixelSize: Theme.px(13)
         text: root.text
     }
     Label {
         anchors.horizontalCenter: parent.horizontalCenter
         y: 96
         mono: true
-        font.pixelSize: 12
+        font.pixelSize: Theme.px(12)
         text: root.note
         color: Theme.dim
     }

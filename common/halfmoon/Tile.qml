@@ -20,7 +20,7 @@ Press {
         Label {
             anchors.horizontalCenter: parent.horizontalCenter
             text: tile.text
-            font.pixelSize: 13
+            font.pixelSize: Theme.px(13)
             color: tile.ink
         }
     }

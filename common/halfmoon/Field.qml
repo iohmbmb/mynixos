@@ -6,7 +6,7 @@ TextInput {
 
     color: Theme.text
     font.family: Config.font
-    font.pixelSize: 15
+    font.pixelSize: Theme.px(15)
     font.weight: Font.Medium
     selectionColor: Theme.accent
     selectedTextColor: Theme.ink

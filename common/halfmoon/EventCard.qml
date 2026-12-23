@@ -11,7 +11,7 @@ Rectangle {
         x: 12
         y: 8
         mono: true
-        font.pixelSize: 13
+        font.pixelSize: Theme.px(13)
         text: root.event.time
         color: Theme.dim
     }
@@ -34,7 +34,7 @@ Rectangle {
     Label {
         x: 108
         y: 27
-        font.pixelSize: 13
+        font.pixelSize: Theme.px(13)
         text: root.event.calendar
     }
 }

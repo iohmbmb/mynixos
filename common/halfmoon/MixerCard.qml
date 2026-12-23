@@ -62,7 +62,7 @@ Rectangle {
                 width: buttons.x - x - 10
                 visible: root.song !== ""
                 text: root.song
-                font.pixelSize: 13
+                font.pixelSize: Theme.px(13)
                 color: Theme.dim
                 elide: Text.ElideRight
             }

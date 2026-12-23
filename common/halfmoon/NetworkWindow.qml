@@ -166,7 +166,7 @@ FloatingWindow {
                                 x: 16
                                 y: 52
                                 width: parent.width - 32
-                                font.pixelSize: 13
+                                font.pixelSize: Theme.px(13)
                                 text: Net.working ? "Connecting..." : Net.problem !== "" ? Net.problem : "Saved for next time"
                                 color: !Net.working && Net.problem !== "" ? Theme.warn : Theme.dim
                                 elide: Text.ElideRight
@@ -211,7 +211,7 @@ FloatingWindow {
                         Label {
                             x: 46
                             y: 30
-                            font.pixelSize: 13
+                            font.pixelSize: Theme.px(13)
                             text: kept.modelData.active ? "Connected" : kept.vpn ? "VPN" : "Not connected"
                             color: Theme.dim
                         }

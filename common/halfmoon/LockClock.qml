@@ -21,7 +21,7 @@ Column {
         Label {
             visible: !Config.clock24
             anchors.baseline: hours.baseline
-            font.pixelSize: 22
+            font.pixelSize: Theme.px(22)
             font.weight: Font.DemiBold
             text: Qt.formatDateTime(clock.date, "AP")
             color: Theme.dim
@@ -29,7 +29,7 @@ Column {
     }
     Label {
         anchors.horizontalCenter: parent.horizontalCenter
-        font.pixelSize: 17
+        font.pixelSize: Theme.px(17)
         text: clock.date.toLocaleDateString(Qt.locale("en_GB"), "dddd d MMMM")
         color: Theme.dim
     }

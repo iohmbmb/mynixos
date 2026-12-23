@@ -31,7 +31,7 @@ Rectangle {
         y: 32
         width: (action.visible ? action.x : root.width) - x - 10
         text: root.note
-        font.pixelSize: 13
+        font.pixelSize: Theme.px(13)
         color: Theme.dim
         elide: Text.ElideRight
     }

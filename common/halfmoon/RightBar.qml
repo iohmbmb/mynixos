@@ -12,8 +12,8 @@ Row {
     property bool main: true
     property real room: 1920
     // On narrow screens the numbers step aside, so nothing meets the half moon.
-    readonly property bool tight: room < 1400
-    readonly property bool tighter: room < 1200
+    readonly property bool tight: room < 1400 * Config.textScale
+    readonly property bool tighter: room < 1200 * Config.textScale
 
     spacing: 10
 

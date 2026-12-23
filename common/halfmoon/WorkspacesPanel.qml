@@ -41,7 +41,7 @@ Column {
                     anchors.centerIn: parent
                     visible: tile.windows.length === 0
                     text: tile.number
-                    font.pixelSize: 15
+                    font.pixelSize: Theme.px(15)
                     color: Theme.dim
                 }
                 Repeater {
@@ -60,7 +60,7 @@ Column {
                         Label {
                             anchors.centerIn: parent
                             width: Math.min(implicitWidth, parent.width - 6)
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.px(11)
                             text: mini.modelData.lastIpcObject?.class ?? mini.modelData.title
                             elide: Text.ElideRight
                         }

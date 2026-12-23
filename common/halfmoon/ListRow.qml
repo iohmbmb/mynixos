@@ -31,7 +31,7 @@ Press {
         anchors.rightMargin: 12
         anchors.verticalCenter: parent.verticalCenter
         text: row.note
-        font.pixelSize: 13
+        font.pixelSize: Theme.px(13)
         color: Theme.dim
     }
 }

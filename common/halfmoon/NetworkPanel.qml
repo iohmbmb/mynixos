@@ -19,7 +19,7 @@ Column {
             x: 34
             y: 1
             width: 190
-            font.pixelSize: 15
+            font.pixelSize: Theme.px(15)
             font.weight: Font.Bold
             text: Net.kind === "offline" ? "Not connected" : Net.kind === "wired" ? "Wired connection" : Net.name
             elide: Text.ElideRight
@@ -28,7 +28,7 @@ Column {
             x: 34
             y: 21
             mono: true
-            font.pixelSize: 13
+            font.pixelSize: Theme.px(13)
             text: Stats.address
             color: Theme.dim
         }
@@ -36,14 +36,14 @@ Column {
             anchors.right: parent.right
             y: 2
             mono: true
-            font.pixelSize: 13
+            font.pixelSize: Theme.px(13)
             text: "↓ " + Stats.down.toFixed(1) + " MB/s"
         }
         Label {
             anchors.right: parent.right
             y: 21
             mono: true
-            font.pixelSize: 13
+            font.pixelSize: Theme.px(13)
             text: "↑ " + Stats.up.toFixed(1) + " MB/s"
             color: Theme.dim
         }

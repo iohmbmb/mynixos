@@ -8,7 +8,14 @@ Item {
     width: open ? 420 : 0
     visible: width > 0.5
     Behavior on width { Spring { duration: 380 } }
-    onOpenChanged: if (open) field.forceActiveFocus()
+    property bool choosing: false     // the list of models is open
+    onOpenChanged: {
+        choosing = false;
+        if (open) {
+            Ollama.find();
+            field.forceActiveFocus();
+        }
+    }
 
     function send() {
         Ollama.ask(field.text);
@@ -39,14 +46,36 @@ Item {
 
             Icon { x: 20; y: 18; name: "spark"; size: 20 }
             Heading { x: 52; y: 10; text: "Assistant" }
-            Label {
-                x: 52
-                y: 30
-                width: 210
-                font.pixelSize: 12
-                text: Ollama.status
-                color: Theme.dim
-                elide: Text.ElideRight
+            // Click the name to pick another model.
+            Press {
+                id: chooser
+                x: 44
+                y: 28
+                width: Math.min(230, current.implicitWidth + 34)
+                height: 24
+                radius: 8
+                idle: root.choosing ? Theme.raised : "transparent"
+                onClicked: {
+                    Ollama.find();
+                    root.choosing = !root.choosing;
+                }
+                Label {
+                    id: current
+                    x: 8
+                    width: parent.width - 34
+                    height: parent.height
+                    font.pixelSize: Theme.px(12)
+                    text: !Ollama.reachable ? "Ollama is not running" : Ollama.model !== "" ? Ollama.model : "No model installed"
+                    color: Theme.dim
+                    elide: Text.ElideRight
+                }
+                Icon {
+                    x: parent.width - 20
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: "down"
+                    size: 12
+                    color: Theme.dim
+                }
             }
             Row {
                 anchors.right: parent.right
@@ -123,7 +152,7 @@ Item {
                                     selectionColor: Theme.accent
                                     selectedTextColor: Theme.ink
                                     font.family: Config.font
-                                    font.pixelSize: 14
+                                    font.pixelSize: Theme.px(14)
                                 }
                             }
                         }
@@ -135,7 +164,7 @@ Item {
                 visible: messages.count === 0
                 text: Ollama.reachable ? "Ask me anything. It stays between you and your model." : "Start Ollama to begin."
                 color: Theme.dim
-                font.pixelSize: 13
+                font.pixelSize: Theme.px(13)
             }
 
             Row {
@@ -164,7 +193,7 @@ Item {
                     height: parent.height
                     hint: "Ask your local model"
                     onAccepted: root.send()
-                    Keys.onEscapePressed: Ui.assistant = false
+                    Keys.onEscapePressed: root.choosing ? root.choosing = false : Ui.assistant = false
                 }
                 IconButton {
                     anchors.right: parent.right
@@ -175,6 +204,55 @@ Item {
                     active: true
                     icon: Ollama.busy ? "stop" : "send"
                     onClicked: Ollama.busy ? Ollama.stop() : root.send()
+                }
+            }
+
+            // The list of models, over the chat.
+            Item {
+                anchors.fill: parent
+                anchors.topMargin: 58
+                visible: root.choosing
+                TapHandler {
+                    gesturePolicy: TapHandler.ReleaseWithinBounds
+                    onTapped: root.choosing = false
+                }
+                Rectangle {
+                    x: 14
+                    y: 4
+                    width: 392
+                    height: Math.min(parent.height - 90, Math.max(1, Ollama.installed.length) * 40 + 12)
+                    radius: 14
+                    color: Theme.deep
+                    border.width: 1
+                    border.color: Theme.raised
+                    ListView {
+                        id: models
+                        anchors.fill: parent
+                        anchors.margins: 6
+                        clip: true
+                        boundsBehavior: Flickable.StopAtBounds
+                        model: Ollama.installed
+                        delegate: ListRow {
+                            required property var modelData
+                            width: ListView.view.width
+                            height: 40
+                            icon: "chip"
+                            text: modelData.name
+                            note: (Ollama.inMemory.includes(modelData.name) ? "Loaded, " : "") + modelData.gb.toFixed(1) + " GB"
+                            chosen: modelData.name === Ollama.model
+                            onClicked: {
+                                Ollama.choose(modelData.name);
+                                root.choosing = false;
+                                field.forceActiveFocus();
+                            }
+                        }
+                    }
+                    Label {
+                        anchors.centerIn: parent
+                        visible: Ollama.installed.length === 0
+                        text: Ollama.reachable ? "No model installed yet." : "Start Ollama to see your models."
+                        color: Theme.dim
+                    }
                 }
             }
         }

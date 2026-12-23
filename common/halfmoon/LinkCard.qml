@@ -35,7 +35,7 @@ Rectangle {
     Label {
         x: 58
         y: 37
-        font.pixelSize: 13
+        font.pixelSize: Theme.px(13)
         text: (root.up ? "Connected" : root.link.state === 20 ? "Unplugged" : root.link.state > 30 && root.link.state < 100 ? "Connecting" : "Not connected") + ", " + root.link.device
         color: Theme.dim
     }
@@ -67,7 +67,7 @@ Rectangle {
                     width: parent.width - x - 10
                     anchors.verticalCenter: parent.verticalCenter
                     mono: true
-                    font.pixelSize: 13
+                    font.pixelSize: Theme.px(13)
                     text: fact.modelData.value
                     elide: Text.ElideRight
                 }

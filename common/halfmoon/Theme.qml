@@ -84,6 +84,9 @@ Singleton {
         rescaleSize: 64
     }
 
+    // Every text size goes through here, so "textScale" changes them all.
+    function px(size) { return Math.round(size * Config.textScale); }
+
     // Shared measurements.
     readonly property int barTop: 8
     readonly property int pillHeight: 35

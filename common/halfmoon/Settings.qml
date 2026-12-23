@@ -17,6 +17,7 @@ Singleton {
     property alias events: file.events
     property alias hiddenCalendars: file.hiddenCalendars
     property alias lockProven: file.lockProven
+    property alias model: file.model
     property alias filesList: file.filesList
     property alias filesHidden: file.filesHidden
     property alias greeterUser: file.greeterUser
@@ -40,6 +41,7 @@ Singleton {
             property real warmth: 0.4
             property var events: []            // [{ day: 20261223, title: "..." }]
             property var hiddenCalendars: []
+            property string model: ""          // the one picked in the assistant
             property bool filesList: false     // rows instead of tiles
             property bool filesHidden: false
             property string greeterUser: ""

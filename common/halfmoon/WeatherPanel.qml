@@ -19,7 +19,7 @@ Column {
         Label {
             x: 50
             mono: true
-            font.pixelSize: 26
+            font.pixelSize: Theme.px(26)
             font.weight: Font.DemiBold
             text: Weather.temperature
         }
@@ -33,7 +33,7 @@ Column {
             visible: Weather.ready
             anchors.right: parent.right
             horizontalAlignment: Text.AlignRight
-            font.pixelSize: 13
+            font.pixelSize: Theme.px(13)
             lineHeight: 1.4
             text: "Rain " + Weather.rain + "%\nWind " + Weather.wind + " km/h"
             color: Theme.dim
@@ -59,7 +59,7 @@ Column {
                         anchors.horizontalCenter: parent.horizontalCenter
                         y: 4
                         mono: true
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.px(12)
                         text: hour.modelData.label
                         color: Theme.dim
                     }
@@ -73,7 +73,7 @@ Column {
                         anchors.horizontalCenter: parent.horizontalCenter
                         y: 49
                         mono: true
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.px(13)
                         text: hour.modelData.value
                     }
                 }
@@ -116,7 +116,7 @@ Column {
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     mono: true
-                    font.pixelSize: 13
+                    font.pixelSize: Theme.px(13)
                     text: Math.round(day.modelData.low) + "° / " + Math.round(day.modelData.high) + "°"
                 }
             }

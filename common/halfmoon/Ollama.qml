@@ -7,10 +7,13 @@ Singleton {
     id: root
 
     property bool reachable: false
-    property var models: []
+    property var installed: []        // [{ name, gb }]
+    readonly property var models: installed.map(m => m.name)
+    property var inMemory: []         // names of the loaded ones
     property var loaded: null         // { name, gb, until }
     property bool busy: false
-    readonly property string model: Config.model !== "" ? Config.model : loaded?.name ?? models[0] ?? ""
+    // The one you picked, as long as it is still installed.
+    readonly property string model: models.includes(Settings.model) ? Settings.model : Config.model !== "" ? Config.model : loaded?.name ?? models[0] ?? ""
     readonly property string status: !reachable ? "Ollama is not running" : loaded ? loaded.name + " is loaded" : model !== "" ? model + ", ready" : "No model installed"
 
     ListModel { id: chat }
@@ -32,11 +35,29 @@ Singleton {
     function refresh() {
         call("GET", "/api/ps", null, text => {
             reachable = text !== null;
-            const m = text ? JSON.parse(text).models?.[0] : null;
+            const running = text ? JSON.parse(text).models ?? [] : [];
+            inMemory = running.map(m => m.name);
+            const m = running.find(m => m.name === model) ?? running[0] ?? null;
             loaded = m ? { name: m.name, gb: (m.size_vram || m.size) / 1e9, until: Date.parse(m.expires_at) } : null;
         });
-        if (models.length === 0)
-            call("GET", "/api/tags", null, text => models = text ? (JSON.parse(text).models ?? []).map(m => m.name) : []);
+        if (installed.length === 0)
+            find();
+    }
+    // Every model on this computer that can chat. Embedding models cannot, and
+    // Ollama's cloud models would send your words elsewhere.
+    function find() {
+        call("GET", "/api/tags", null, text => {
+            if (text !== null)
+                installed = sort(JSON.parse(text).models ?? []);
+        });
+    }
+    function sort(list) {
+        return list.filter(m => !m.remote_host && !m.remote_model && !/embed|minilm|(^|\/)bge-/i.test(m.name) && !/bert/i.test(m.details?.family ?? ""))
+            .map(m => ({ name: m.name, gb: m.size / 1e9 })).sort((a, b) => a.name.localeCompare(b.name));
+    }
+    function choose(name) {
+        Settings.model = name;
+        refresh();
     }
     function unload() {
         if (loaded)

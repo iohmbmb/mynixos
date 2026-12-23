@@ -105,13 +105,13 @@ FocusScope {
             y: 4
             width: 300
             text: root.count > 0 ? Wallpapers.title(Wallpapers.current) : "Wallpaper"
-            font.pixelSize: 18
+            font.pixelSize: Theme.px(18)
             font.weight: Font.Bold
             elide: Text.ElideRight
         }
         Label {
             y: 31
-            font.pixelSize: 13
+            font.pixelSize: Theme.px(13)
             text: Settings.match ? "Colours match this wallpaper" : Settings.palette + " colours"
             color: Theme.dim
         }

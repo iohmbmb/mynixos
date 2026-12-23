@@ -5,6 +5,7 @@ import Quickshell
 Row {
     id: power
     property string asking: ""
+    property bool dry: false      // in a preview, the buttons do nothing
     spacing: 10
     Repeater {
         model: [{ icon: "restart", action: "reboot" }, { icon: "power", action: "poweroff" }]
@@ -17,7 +18,7 @@ Row {
             icon: modelData.icon
             active: power.asking === modelData.action
             onClicked: {
-                if (active)
+                if (active && !power.dry)
                     Quickshell.execDetached(["systemctl", modelData.action]);
                 else
                     power.asking = modelData.action;

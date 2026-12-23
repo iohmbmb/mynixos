@@ -27,7 +27,7 @@ Flow {
                 id: name
                 x: 27
                 anchors.verticalCenter: parent.verticalCenter
-                font.pixelSize: 13
+                font.pixelSize: Theme.px(13)
                 text: chip.modelData + (chip.problem !== "" ? " (offline)" : "")
                 color: chip.on ? Theme.text : Theme.dim
             }

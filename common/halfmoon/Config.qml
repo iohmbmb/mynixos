@@ -22,6 +22,7 @@ Singleton {
     property alias hotEdge: file.hotEdge
     property alias font: file.font
     property alias mono: file.mono
+    property alias textScale: file.textScale
 
     readonly property string home: Quickshell.env("HOME") ?? ""
     readonly property string wallpaperFolder: wallpapers.replace(/^~/, home)
@@ -49,6 +50,7 @@ Singleton {
             property bool hotEdge: true               // bottom edge opens the launcher
             property string font: "Figtree"
             property string mono: "IBM Plex Mono"
+            property real textScale: 1.1              // 1 is the original size
         }
     }
 }

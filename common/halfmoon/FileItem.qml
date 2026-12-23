@@ -51,7 +51,7 @@ Item {
         width: root.row ? parent.width - 330 : parent.width - 16
         height: root.row ? parent.height : 36
         text: root.entry.name.replace(/\n/g, " ")
-        font.pixelSize: root.row ? 14 : 13
+        font.pixelSize: Theme.px(root.row ? 14 : 13)
         horizontalAlignment: root.row ? Text.AlignLeft : Text.AlignHCenter
         verticalAlignment: root.row ? Text.AlignVCenter : Text.AlignTop
         wrapMode: root.row ? Text.NoWrap : Text.Wrap
@@ -66,7 +66,7 @@ Item {
         height: parent.height
         horizontalAlignment: Text.AlignRight
         mono: true
-        font.pixelSize: 13
+        font.pixelSize: Theme.px(13)
         text: root.entry.folder ? "" : Logic.size(root.entry.size)
         color: root.picked ? Theme.ink : Theme.dim
     }
@@ -76,7 +76,7 @@ Item {
         width: 146
         height: parent.height
         horizontalAlignment: Text.AlignRight
-        font.pixelSize: 13
+        font.pixelSize: Theme.px(13)
         text: Qt.formatDateTime(root.entry.date, "d MMM yyyy")
         color: root.picked ? Theme.ink : Theme.dim
     }

@@ -80,7 +80,7 @@ Item {
             Label {
                 anchors.centerIn: parent
                 mono: true
-                font.pixelSize: 17
+                font.pixelSize: Theme.px(17)
                 text: Qt.formatDateTime(clock.date, Config.clock24 ? "HH:mm" : "hh:mm AP")
             }
             // Click to keep the calendar open, click again to let go.
@@ -159,7 +159,7 @@ Item {
                 y: 32
                 width: 330
                 text: Notifs.toast ? Notifs.plain(Notifs.toast.body) : ""
-                font.pixelSize: 13
+                font.pixelSize: Theme.px(13)
                 color: Theme.dim
                 elide: Text.ElideRight
             }
