@@ -1,4 +1,4 @@
-{ config, pkgs, nixpkgs-unstable, quickshell, zen-browser, ... }:
+{ config, pkgs, nixpkgs-unstable, zen-browser, ... }:
 
 let 
     unstable = import nixpkgs-unstable {
@@ -292,7 +292,6 @@ in
                 qbittorrent
                 libreoffice
                 kdePackages.qtdeclarative
-                quickshell.packages."${stdenv.hostPlatform.system}".default
                 vscode-langservers-extracted
                 linuxKernel.packages.linux_zen.xpadneo
                 chromium
