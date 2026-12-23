@@ -188,7 +188,6 @@ in
             };
         };
 
-        blueman.enable = true;
         gnome.evolution-data-server.enable = true;
         gnome.gnome-online-accounts.enable = true;
         gnome.gnome-keyring.enable = true;
