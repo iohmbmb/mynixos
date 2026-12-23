@@ -27,6 +27,7 @@
       url = "github:youwen5/zen-browser-flake";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    self.submodules = true;
   };
 
   outputs = { self, nixpkgs, nixpkgs-unstable, nvf, zen-browser, ... }@inputs: { 
