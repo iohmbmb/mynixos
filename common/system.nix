@@ -89,7 +89,6 @@ in
     };
 
     services = {
-        dunst.enable = true;
         fwupd.enable = hostname == secondaryHost;
         ntp.enable = true;
         libinput.enable = true;
