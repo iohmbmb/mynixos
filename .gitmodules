@@ -1,0 +1,3 @@
+[submodule "common/halfmoon"]
+	path = common/halfmoon
+	url = git@gitlab.com:nerdwerd/halfmoon.git
