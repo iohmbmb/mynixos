@@ -11,7 +11,7 @@
       ls = "lsd";
       ll = "lsd -l";
       edit = "sudo -e";
-      update = "sudo nixos-rebuild switch --flake /home/iohannes/.config/nixos/ --no-reexec";
+      update = "nixos-rebuild switch --flake /home/iohannes/.config/nixos/ --no-reexec --sudo";
       clean-old = "sudo nix-collect-garbage --delete-old";
         unity = "$HOME/.local/bin/unity";
     };
