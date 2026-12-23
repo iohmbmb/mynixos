@@ -280,7 +280,6 @@ in
             extraGroups = [ "wheel" "adbusers"]; # Enable ‘sudo’ for the user.
             packages = with pkgs; [
                 keepassxc
-                gnome-calendar
                 android-studio
                 discord 
                 unityhub 
@@ -328,11 +327,9 @@ in
             xinit
             xmodmap
             xev
-            polybar
             picom
             xwallpaper
             killall
-            rofi
             tree
             gnumake
             cmake
@@ -348,7 +345,6 @@ in
             zathura
             seahorse
             kitty
-            yazi
             mpv
             neovim
             harlequin
@@ -379,7 +375,6 @@ in
             wlsunset
             woeusb
             bat
-            tldr
             git
             zola
             docker

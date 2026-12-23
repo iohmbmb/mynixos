@@ -106,24 +106,6 @@
             }
             {
                 _args = [
-                    (lib.generators.mkLuaInline "mod .. \" + R\"")
-                    (lib.generators.mkLuaInline "hl.dsp.exec_cmd(\"~/.config/screen-record/start-record.sh\")")
-                ];
-            }
-            {
-                _args = [
-                    (lib.generators.mkLuaInline "mod .. \" + X\"")
-                    (lib.generators.mkLuaInline "hl.dsp.exec_cmd(\"~/.config/screen-record/stop-record.sh\")")
-                ];
-            }
-            {
-                _args = [
-                    (lib.generators.mkLuaInline "mod .. \" + C\"")
-                    (lib.generators.mkLuaInline "hl.dsp.exec_cmd(\"gnome-calendar\")")
-                ];
-            }
-            {
-                _args = [
                     (lib.generators.mkLuaInline "mod .. \" + left\"")
                     (lib.generators.mkLuaInline "hl.dsp.focus({direction = \"l\"})")
                 ];
