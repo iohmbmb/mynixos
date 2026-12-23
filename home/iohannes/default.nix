@@ -4,10 +4,16 @@
   imports = [
     ./dotfiles
     ./packages
+    ./halfmoon/halfmoon.nix
   ];
 
   programs.home-manager.enable = true;
-  
+  halfmoon.user = "Iohannes";
+    halfmoon.greeter = {
+        enable = true;
+        videos = "/home/iohannes/Videos/Wallpaper";
+        keyboard = "en";
+    };
     services.wlsunset = {
       enable = true;
       sunrise = "06:00";
@@ -50,12 +56,18 @@
     enable = true;
     mimeApps = {
       enable = true;
+        associations.removed = {
+            "text/html" = [ "chromium-browser.desktop" ];
+            "x-scheme-handler/http" = [ "chromium-browser.desktop" ];
+            "x-scheme-handler/https" = [ "chromium-browser.desktop" ];
+        };
       defaultApplications = {
-        "text/html" = "librewolf.desktop";
-        "x-scheme-handler/http" = "librewolf.desktop";
-        "x-scheme-handler/https" = "librewolf.desktop";
-        "x-scheme-handler/about" = "librewolf.desktop";
-        "x-scheme-handler/unknown" = "librewolf.desktop";
+        "text/html" = "zen-browser.desktop";
+        "x-scheme-handler/http" = "zen-browser.desktop";
+        "x-scheme-handler/https" = "zen-browser.desktop";
+        "x-scheme-handler/about" = "zen-browser.desktop";
+        "x-scheme-handler/unknown" = "zen-browser.desktop";
+
         "application/pdf" = "org.pwmt.zathura.desktop";
         "application/x-pdf" = "org.pwmt.zathura.desktop";
         "application/postscript" = "org.pwmt.zathura.desktop";

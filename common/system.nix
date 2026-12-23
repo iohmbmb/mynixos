@@ -8,14 +8,6 @@ let
     hostname = config.networking.hostName;
     mainHost = "aegis";
     secondaryHost = "sybils";
-    sddm-astronaut = (pkgs.sddm-astronaut.override {
-        embeddedTheme = "jake_the_dog";
-        themeConfig = {
-            FontSize = "12";
-            HourFormat = "hh:mm AP";
-            DateFormat = "dddd, MMMM d";
-        };
-    });
 in
     {
 
@@ -88,16 +80,16 @@ in
         ntp.enable = true;
         libinput.enable = true;
 
-        displayManager = {
-            sddm = {
-                package = pkgs.kdePackages.sddm; # use qt6 version of sddm
-                enable = true;
-                extraPackages = with pkgs; [
-                    kdePackages.qtmultimedia 
-                ];
-                theme = "sddm-astronaut-theme";
-            };
-        };
+            #displayManager = {
+            #    sddm = {
+            #        package = pkgs.kdePackages.sddm; # use qt6 version of sddm
+            #        enable = true;
+            #        extraPackages = with pkgs; [
+            #            kdePackages.qtmultimedia 
+            #        ];
+            #        theme = "sddm-astronaut-theme";
+            #    };
+            #};
 
         xserver = {
             enable = true;
@@ -360,7 +352,6 @@ in
             wvkbd
             exiftool
             cameractrls-gtk3
-            sddm-astronaut
             pkg-config
             lsd
             fzf
