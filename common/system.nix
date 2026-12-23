@@ -18,6 +18,11 @@ in
         videos = "/home/iohannes/Videos/Wallpaper";
         keyboard = "us";
         keyboardVariant = "intl";
+        cursor = {
+            package = pkgs.bibata-cursors;
+            name = "Bibata-Modern-Ice";
+            size = 24;
+        };
     };
 
     nix = {

@@ -16,11 +16,20 @@ let
     paths = config.services.displayManager.sessionPackages;
   };
 
+  # Starts your desktop and keeps what it says in ~/.cache/halfmoon-session.log.
+  session = pkgs.writeShellScript "halfmoon-session" ''
+    mkdir -p "$HOME/.cache"
+    log=$HOME/.cache/halfmoon-session.log
+    (: > "$log") 2>/dev/null || log=/dev/null
+    exec "$@" > "$log" 2>&1
+  '';
+
   info = pkgs.writeText "halfmoon-greeter.json" (builtins.toJSON {
     users = map (name: {
       inherit name;
       title = let d = config.users.users.${name}.description; in if d != "" then d else name;
     }) cfg.users;
+    start = "${session}";
     videos = if cfg.videos == null then "" else shown;
     sessions = "${sessions}/share/wayland-sessions";
     session = if config.services.displayManager.defaultSession != null then config.services.displayManager.defaultSession
@@ -45,6 +54,7 @@ let
     pkgs.writeText "halfmoon-greeter.lua" ''
       hl.config({
         input = { kb_layout = "${cfg.keyboard}", kb_variant = "${cfg.keyboardVariant}" },
+        cursor = { enable_hyprcursor = false },
         misc = { disable_hyprland_logo = true, disable_splash_rendering = true },
         ecosystem = { no_update_news = true, no_donation_nag = true },
       })
@@ -57,6 +67,9 @@ let
       input {
         kb_layout = ${cfg.keyboard}
         kb_variant = ${cfg.keyboardVariant}
+      }
+      cursor {
+        enable_hyprcursor = false
       }
       misc {
         disable_hyprland_logo = true
@@ -76,6 +89,10 @@ let
   greeter = pkgs.writeShellScript "halfmoon-greeter" ''
     dir=$(mktemp -d) || dir=${state}
     export HALFMOON_DONE="$dir/done"
+    ${lib.optionalString (cfg.cursor != null) ''
+      export XCURSOR_THEME="${cfg.cursor.name}" XCURSOR_SIZE="${toString cfg.cursor.size}"
+      export XCURSOR_PATH="${cfg.cursor.package}/share/icons:/run/current-system/sw/share/icons"
+    ''}
     rm -f "$HALFMOON_DONE"
     ${lib.getExe' hyprland "Hyprland"} --config ${hyprlandConfig} > ${state}/hyprland.log 2>&1 &
     pid=$!
@@ -117,6 +134,19 @@ in
       default = { };
       example = { clock24 = true; mainScreen = "DP-1"; };
       description = "The same keys as the shell's config.json.";
+    };
+    cursor = lib.mkOption {
+      type = lib.types.nullOr lib.types.attrs;
+      default =
+        let
+          # The one home-manager already sets for you, if there is one.
+          mine = map (name: config.home-manager.users.${name}.home.pointerCursor or null) cfg.users;
+          found = builtins.filter (c: c != null && c ? package && c ? name) mine;
+        in
+        if found == [ ] then null else { inherit (builtins.head found) package name; size = (builtins.head found).size or 24; };
+      defaultText = lib.literalMD "home-manager's `home.pointerCursor`, if set";
+      example = lib.literalExpression ''{ package = pkgs.bibata-cursors; name = "Bibata-Modern-Classic"; size = 24; }'';
+      description = "Mouse cursor on the login screen.";
     };
     extraHyprland = lib.mkOption {
       type = lib.types.lines;

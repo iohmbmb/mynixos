@@ -103,6 +103,7 @@ halfmoon.greeter = {
 If it does not start, a plain text login takes its place. If the screen stays black, press Ctrl+Alt+F2 for a console, or pick the previous generation in the boot menu. Its messages are in `/var/lib/halfmoon-greeter/log`.
 
 - If you log in and land back on the login screen, the session itself stopped. `~/.cache/halfmoon-session.log` says why. The button at the bottom left, shown when there is more than one session, changes which one starts.
+- The mouse cursor is the one from home-manager's `home.pointerCursor`. Without it, set `cursor = { package = pkgs.bibata-cursors; name = "Bibata-Modern-Classic"; size = 24; };` with your own theme.
 - The greeter cannot read your home folder. Only the video folder is shown to it, read-only. The files in it must be readable by others (`chmod -R a+rX` on that folder), and other users of the computer could then see them.
 - Videos can be mp4, m4v, webm, mkv or mov. They play without sound.
 - If no video shows, a line at the bottom says why. The details are in the log: `/tmp/halfmoon-try.log` for the preview.
