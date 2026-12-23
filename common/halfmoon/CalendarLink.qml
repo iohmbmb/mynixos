@@ -47,6 +47,13 @@ Rectangle {
 
     TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.visible = false }
     WheelHandler {}
+    // While this is open, the state of the connection stays fresh.
+    Timer {
+        running: root.visible
+        interval: 5000
+        repeat: true
+        onTriggered: Shared.findCode()
+    }
     Timer {
         running: root.leaving !== ""
         interval: 4000
@@ -219,14 +226,14 @@ Rectangle {
                 wrapMode: Text.WordWrap
                 lineHeight: 1.2
                 font.pixelSize: Theme.px(13)
-                color: Shared.problem !== "" ? Theme.warn : Theme.dim
+                color: Shared.problem !== "" || (Shared.sync && !Shared.sync.good) ? Theme.warn : Theme.dim
                 text: Shared.problem !== "" ? Shared.problem + "."
-                    : Shared.others.length > 0 ? "Shared with " + (Shared.others.length === 1 ? "your other computer" : Shared.others.length + " other computers") + ". Events travel when both are on."
-                    : Shared.code !== "" ? "Not paired yet. Put the codes of both computers in halfmoon.sync.devices and rebuild both."
-                    : "To share events with your other computer, set halfmoon.sync.enable = true; in NixOS."
+                    : !Shared.sync ? "Looking..."
+                    : !Shared.sync.good ? Shared.sync.text + "."
+                    : Shared.sync.text + (Shared.others.length > 0 ? ", and its events are here." : ", but it has not sent its events yet. The shell must run there, in the same version.")
             }
             TextButton {
-                visible: Shared.code !== "" && Shared.others.length === 0
+                visible: Shared.code !== ""
                 height: 34
                 size: 13
                 text: "Copy this computer's code"

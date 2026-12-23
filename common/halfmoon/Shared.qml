@@ -113,8 +113,8 @@ Singleton {
             .filter(x => !list.some(y => y.id === x.id));
         mineRead = true;
         files = Object.assign({}, files, { [mine]: list.concat(moved) });
-        if (early.length > 0 || Settings.events.length > 0 || Settings.feeds.length > 0)
-            save.restart();
+        // Always, even when empty: the file also tells the others this one exists.
+        save.restart();
     }
 
     FolderListModel {
@@ -163,16 +163,22 @@ Singleton {
 
     // The code of this computer in Syncthing, to pair it with the other one.
     property string code: ""
-    property bool syncing: false
-    function findCode() { coder.running = true; }
+    property var sync: null            // { good, text }: how the connection is
+    function findCode() {
+        coder.running = true;
+        if (!asker.running)
+            asker.running = true;
+    }
+    Process {
+        id: asker
+        command: ["sh", Quickshell.shellPath("scripts/sync.sh")]
+        stdout: StdioCollector { onStreamFinished: root.sync = Logic.syncState(text) }
+    }
     Process {
         id: coder
         command: ["sh", "-c", 'd=$HOME/.config/syncthing; command -v syncthing >/dev/null && [ -e "$d/cert.pem" ] || exit 0; syncthing device-id --home="$d" 2>/dev/null || syncthing --device-id --home="$d" 2>/dev/null']
         stdout: StdioCollector {
-            onStreamFinished: {
-                root.code = (text.match(/[A-Z2-7]{7}(-[A-Z2-7]{7}){7}/) ?? [""])[0];
-                root.syncing = root.code !== "";
-            }
+            onStreamFinished: root.code = (text.match(/[A-Z2-7]{7}(-[A-Z2-7]{7}){7}/) ?? [""])[0]
         }
     }
 }

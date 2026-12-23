@@ -506,3 +506,31 @@ function shortcuts(binds, files) {
     }
     return out;
 }
+
+// What scripts/sync.sh found out, in plain words: { good, text }.
+function syncState(out) {
+    const lines = out.trim().split("\n");
+    if (lines[0] === "" || lines[0] === "missing")
+        return { good: false, text: "Sharing is off on this computer. Set halfmoon.sync.enable = true; in NixOS and rebuild" };
+    if (lines[0] === "stopped")
+        return { good: false, text: "Syncthing is not running on this computer. In a terminal: systemctl status syncthing" };
+    const read = i => { try { return JSON.parse(lines[i]); } catch (e) { return null; } };
+    const me = (read(0) || {}).myID || "";
+    const folder = (Array.isArray(read(2)) ? read(2) : []).filter(f => f.id === "halfmoon-calendar")[0];
+    if (!folder)
+        return { good: false, text: "The codes are not in place on this computer. Add both to halfmoon.sync.devices and rebuild. If they are there: systemctl status syncthing-init" };
+    const others = (folder.devices || []).map(d => d.deviceID).filter(d => d !== me);
+    if (others.length === 0)
+        return { good: false, text: "Only this computer's own code is in the list. Add the code of the other one" };
+    if ((folder.devices || []).every(d => d.deviceID !== me))
+        return { good: false, text: "This computer's own code is not in the list, so one code is wrong or old. Copy it again" };
+    if (folder.paused)
+        return { good: false, text: "Sharing is paused in Syncthing" };
+    const state = read(3) || {};
+    if (state.error || state.state === "error")
+        return { good: false, text: "Syncthing has trouble with the folder: " + (state.error || "unknown") };
+    const links = (read(1) || {}).connections || {};
+    if (!others.some(d => links[d] && links[d].connected))
+        return { good: false, text: "The other computer is not reached. It must be on, with both codes and the last rebuild too. The first time takes a minute or two" };
+    return { good: true, text: "Connected to your other computer" };
+}
