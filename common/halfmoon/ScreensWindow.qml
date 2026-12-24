@@ -41,16 +41,16 @@ FloatingWindow {
         readonly property real wide: Math.max(1, ...win.on.map(s => s.x + s.w))
         readonly property real tall: Math.max(1, ...win.on.map(s => s.y + s.h))
         readonly property real k: Math.min((width - 60) / wide, (height - 50) / tall)
-        readonly property real left: (width - wide * k) / 2
-        readonly property real top: (height - tall * k) / 2
+        readonly property real startX: (width - wide * k) / 2
+        readonly property real startY: (height - tall * k) / 2
         Repeater {
             model: win.on
             Rectangle {
                 id: sheet
                 required property var modelData
                 readonly property bool chosen: win.one?.name === modelData.name
-                readonly property real homeX: table.left + modelData.x * table.k
-                readonly property real homeY: table.top + modelData.y * table.k
+                readonly property real homeX: table.startX + modelData.x * table.k
+                readonly property real homeY: table.startY + modelData.y * table.k
                 x: homeX
                 y: homeY
                 z: carry.active ? 2 : 1
@@ -78,7 +78,7 @@ FloatingWindow {
                             win.picked = name;
                             return;
                         }
-                        const to = { x: Math.round((sheet.x - table.left) / table.k), y: Math.round((sheet.y - table.top) / table.k) };
+                        const to = { x: Math.round((sheet.x - table.startX) / table.k), y: Math.round((sheet.y - table.startY) / table.k) };
                         sheet.x = Qt.binding(() => sheet.homeX);
                         sheet.y = Qt.binding(() => sheet.homeY);
                         Qt.callLater(() => Screens.change(name, to));
