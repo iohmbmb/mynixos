@@ -46,8 +46,15 @@ Singleton {
     function back(number) { Tools.inTerminal("Going back to version " + number, line(["back", String(number)]), look); }
     function clean(keep) { Tools.inTerminal("The clean-up", line(["clean", String(keep)]), look); }
 
+    function remove(numbers) {
+        const old = numbers.filter(n => n !== now && list.some(v => v.number === n));
+        if (old.length > 0)
+            Tools.inTerminal(old.length === 1 ? "Removing version " + old[0] : "Removing " + old.length + " versions", line(["remove"].concat(old.map(String))), look);
+    }
+
     // What changed in a version: number -> list, read once.
     property var changes: ({})
+    property string seen: ""
     function compare(number) {
         const older = list.find(v => v.number < number);
         if (!older || changes[number] !== undefined || differ.running)
@@ -65,6 +72,11 @@ Singleton {
             onStreamFinished: {
                 try { root.facts = JSON.parse(text); } catch (e) { return; }
                 root.known = true;
+                // Each one is compared with the one before it, which may be gone now.
+                const numbers = root.list.map(v => v.number).join();
+                if (root.seen !== "" && root.seen !== numbers)
+                    root.changes = {};
+                root.seen = numbers;
             }
         }
     }

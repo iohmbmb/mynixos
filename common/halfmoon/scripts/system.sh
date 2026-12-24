@@ -7,6 +7,7 @@
 #   system.sh update FOLDER COMMAND   newer inputs, then the rebuild command
 #   system.sh back NUMBER             use an older version again
 #   system.sh clean KEEP              remove all but the last versions
+#   system.sh remove NUMBER...        remove these versions
 export LC_ALL=C.UTF-8
 root=${HALFMOON_ROOT:-}
 all=$root/nix/var/nix/profiles
@@ -95,6 +96,18 @@ back)
   number "$2" && [ -e "$all/system-$2-link" ] || { echo "There is no version $2."; exit 1; }
   echo "Going back to version $2..."
   sudo nix-env --profile "$all/system" --switch-generation "$2" && sudo "$all/system/bin/switch-to-configuration" switch
+  ;;
+remove)
+  shift
+  now=$(readlink "$all/system")
+  [ $# -gt 0 ] || exit 1
+  for n in "$@"; do
+    number "$n" && [ -e "$all/system-$n-link" ] || { echo "There is no version $n."; exit 1; }
+    [ "$now" != "system-$n-link" ] || { echo "Version $n is in use, so it stays."; exit 1; }
+  done
+  echo "Removing: $*"
+  sudo nix-env --profile "$all/system" --delete-generations "$@" && sudo nix-collect-garbage \
+    && sudo "$all/system/bin/switch-to-configuration" boot
   ;;
 clean)
   number "$2" && [ "$2" -ge 1 ] || exit 1

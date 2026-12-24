@@ -7,6 +7,20 @@ Item {
     Component.onCompleted: Versions.look()
 
     property int opened: 0             // the version whose changes are showing
+    property bool choosing: false      // picking versions to remove
+    property var chosen: []
+    readonly property var old: Versions.list.map(v => v.number).filter(n => n !== Versions.now)
+    readonly property var going: chosen.filter(n => old.includes(n))
+    function choose(yes) {
+        choosing = yes;
+        chosen = [];
+        opened = 0;
+        sure = "";
+    }
+    function tick(n) {
+        sure = "";
+        chosen = chosen.includes(n) ? chosen.filter(x => x !== n) : chosen.concat([n]);
+    }
     property string sure: ""           // the button that waits for a second click
     function day(seconds) { return seconds > 0 ? new Date(seconds * 1000).toLocaleDateString(Qt.locale("en_GB"), "d MMMM yyyy") : "unknown"; }
     function ago(seconds) {
@@ -123,28 +137,69 @@ Item {
             }
 
             // Versions
-            Heading { height: 36; verticalAlignment: Text.AlignBottom; text: "Versions" }
+            Item {
+                width: parent.width
+                height: 46
+                Heading { height: parent.height; text: win.choosing ? "Which ones should go?" : "Versions" }
+                Row {
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 6
+                    visible: win.old.length > 0 && Versions.busy === ""
+                    TextButton { visible: win.choosing; size: 13; text: win.going.length === win.old.length ? "None" : "All old ones"
+                        onClicked: { win.sure = ""; win.chosen = win.going.length === win.old.length ? [] : win.old; } }
+                    TextButton { size: 13; text: win.choosing ? "Cancel" : "Remove versions"; onClicked: win.choose(!win.choosing) }
+                    TextButton {
+                        visible: win.choosing && win.going.length > 0
+                        size: 13
+                        active: true
+                        text: win.sure === "remove" ? "Sure? No way back" : "Remove " + win.going.length
+                        onClicked: win.confirm("remove", () => {
+                            const numbers = win.going;
+                            win.choose(false);
+                            Versions.remove(numbers);
+                        })
+                    }
+                }
+            }
             Repeater {
-                model: Versions.list.slice(0, 30)
+                model: win.choosing ? Versions.list : Versions.list.slice(0, 30)
                 Rectangle {
                     id: one
                     required property var modelData
                     required property int index
                     readonly property bool here: modelData.number === Versions.now
                     readonly property bool open: win.opened === modelData.number
+                    readonly property bool ticked: win.choosing && win.going.includes(modelData.number)
+                    readonly property real indent: win.choosing ? 48 : 16
                     readonly property bool first: index === Versions.list.length - 1
                     readonly property var changes: Versions.changes[modelData.number]
                     width: page.width
                     height: 58 + (open ? inside.implicitHeight + 14 : 0)
                     radius: 14
                     color: Theme.deep
-                    border.width: here ? 2 : 0
-                    border.color: Theme.accent
-                    Label { x: 16; y: 9; text: "Version " + one.modelData.number + (one.here ? ", in use" : ""); font.weight: Font.Bold }
-                    Label { x: 16; y: 30; width: parent.width - keys.width - 40; elide: Text.ElideRight; font.pixelSize: Theme.px(13); color: Theme.dim
+                    border.width: here || ticked ? 2 : 0
+                    border.color: ticked ? Theme.warn : Theme.accent
+                    HoverHandler { enabled: win.choosing && !one.here; cursorShape: Qt.PointingHandCursor }
+                    TapHandler { enabled: win.choosing && !one.here; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: win.tick(one.modelData.number) }
+                    Rectangle {
+                        visible: win.choosing && !one.here
+                        x: 16
+                        y: 19
+                        width: 20
+                        height: 20
+                        radius: 6
+                        color: one.ticked ? Theme.warn : "transparent"
+                        border.width: one.ticked ? 0 : 2
+                        border.color: Theme.off
+                        Icon { anchors.centerIn: parent; visible: one.ticked; name: "x"; size: 12; color: Theme.ink }
+                    }
+                    Label { x: one.indent; y: 9; text: "Version " + one.modelData.number + (one.here ? ", in use" : ""); font.weight: Font.Bold }
+                    Label { x: one.indent; y: 30; width: parent.width - keys.width - x - 24; elide: Text.ElideRight; font.pixelSize: Theme.px(13); color: Theme.dim
                         text: win.day(one.modelData.date) + (one.modelData.kernel ? ", Linux " + one.modelData.kernel : "") }
                     Row {
                         id: keys
+                        visible: !win.choosing
                         anchors.right: parent.right
                         anchors.rightMargin: 12
                         y: 11
@@ -186,12 +241,12 @@ Item {
                 wrapMode: Text.WordWrap
                 color: Theme.dim
                 text: (Versions.facts.size > 0 ? win.gb(Versions.facts.free) + " free of " + win.gb(Versions.facts.size) + ". " : "")
-                    + "Old versions keep their programs on the disk. Once removed, you cannot go back to them."
+                    + "Old versions keep their programs on the disk. Once removed, you cannot go back to them. To choose them yourself, use Remove versions above."
             }
             Flow {
                 width: parent.width
                 spacing: 8
-                visible: Versions.busy === ""
+                visible: Versions.busy === "" && !win.choosing
                 Repeater {
                     model: [10, 5, 3]
                     TextButton {
