@@ -15,13 +15,8 @@ Row {
             onClicked: Ui.toggle("launcher", root.screenName)
         }
         BarButton {
-            implicitWidth: alive ? 42 : 30
-            readonly property bool alive: Settings.mascot !== "none"
-            icon: alive ? "" : "spark"
-            // Nival is pale, so the pale button would hide it.
-            active: root.chatting && !alive
-            idle: root.chatting ? Theme.raised : "transparent"
-            Mascot { anchors.centerIn: parent; visible: parent.alive; pose: "mini"; size: 36; still: true }
+            icon: "spark"
+            active: root.chatting
             // Carrying a file over the star opens the panel, to drop it inside.
             DropArea {
                 anchors.fill: parent
@@ -40,7 +35,7 @@ Row {
                 width: 8
                 height: 8
                 radius: 4
-                visible: Ollama.unread && Settings.mascot === "none"
+                visible: Ollama.unread
                 color: Theme.warn
             }
         }

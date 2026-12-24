@@ -6,10 +6,9 @@ import "lib/nival.js" as Nival
 Item {
     id: root
 
-    property string pose: "full"           // full, sit (on an answer) or mini
+    property string pose: "full"           // full, or sit on an answer
     property real size: 58                 // about how wide
     property string mood: Ollama.mood      // ready, think, happy, ask or sleep
-    property bool still: false             // on the bar it only moves when something happens
 
     // Every cell covers whole pixels of the screen, or the edges would blur.
     readonly property int across: Nival.width(pose)
@@ -28,7 +27,7 @@ Item {
     property int beat: 0
     onMoodChanged: beat = 0
     Timer {
-        running: root.visible && (!root.still || ["think", "ask", "happy"].includes(root.mood))
+        running: root.visible
         interval: root.mood === "think" ? 350 : root.mood === "ready" ? 750 : root.mood === "sleep" ? 1000 : 550
         repeat: true
         onTriggered: root.beat++

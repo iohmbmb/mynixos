@@ -181,7 +181,7 @@ It needs a model that can use tools to act, and one that can see for pictures. T
   - What you type, drop or show then goes to that service. The panel says so, and the model's name gets a cloud.
   - It cannot look at your calendar, files or open windows by itself unless you allow it. Everything else asks and refuses as with your own models.
   - Going from your own model to a cloud one in the same chat, what was said before is not sent.
-- **Nival**, the little snow creature, shows what it is doing. It sits on the latest answer and looks up while it thinks, smiles when it has answered, shows a red mark when it waits for your yes, and sleeps while no model is loaded. A small one lives on the bar. Click the name above to give it your theme's colours, or hide it. Its drawings are plain letters in `lib/nival.js`, so you can change them.
+- **Nival**, the little snow creature, shows what it is doing. It sits on the latest answer and looks up while it thinks, smiles when it has answered, shows a red mark when it waits for your yes, and sleeps while no model is loaded. Click the name above to give it your theme's colours, or hide it. Its drawings are plain letters in `lib/nival.js`, so you can change them.
 - **Skills**, at the top of the panel, lists all of it with examples to click.
 - **Web search** goes through SearXNG, which runs on your computer and is reachable only from it. The search words still go to the search engines it asks. It reads only pages it found or links you typed, shows its sources, and asks first in a chat that holds your files, your calendar or something you copied. `halfmoon.search = false;` turns the service off.
 - **The keyboard** goes to the assistant when it opens and stays there until you click elsewhere.

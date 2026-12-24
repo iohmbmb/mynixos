@@ -572,7 +572,7 @@ Singleton {
         if (busy) {
             if (extra.picture)
                 Quickshell.execDetached(["rm", "-f", "--", extra.picture]);
-            Notifs.say(Settings.mascot === "none" ? "spark" : "mascot think", "Still answering", "Try again when it is done", () => {}, true);
+            Notifs.say("spark", "Still answering", "Try again when it is done", () => {}, true);
             return;
         }
         if (extra.picture)
@@ -646,7 +646,7 @@ Singleton {
         if (Ui.assistant)
             return;
         unread = true;
-        Notifs.say(Settings.mascot === "none" ? "spark" : pending ? "mascot ask" : "mascot happy", (Persona.named ? Persona.name : "Your assistant") + " answered", text.replace(/[*`#]/g, "").slice(0, 200), () => {
+        Notifs.say("spark", (Persona.named ? Persona.name : "Your assistant") + " answered", text.replace(/[*`#]/g, "").slice(0, 200), () => {
             if (!Ui.assistant)
                 Ui.toggleAssistant(Ui.focusedScreen());
         });
