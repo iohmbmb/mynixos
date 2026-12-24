@@ -59,7 +59,8 @@ PanelWindow {
     Rectangle {
         id: box
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.round(parent.height * 0.24)
+        // Always in the middle, also while an answer makes it grow.
+        y: Math.max(90, Math.round((parent.height - height) / 2))
         width: Math.min(620, parent.width - 40)
         height: 64 + (below.visible ? below.height + 14 : 0)
         radius: 24
