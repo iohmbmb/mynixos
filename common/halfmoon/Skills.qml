@@ -15,9 +15,9 @@ import "lib/logic.js" as Logic
 Singleton {
     id: root
 
-    readonly property var windows: ({ calendar: "calendarWindow", monitor: "monitorWindow", mixer: "mixerWindow", network: "networkWindow", files: "filesWindow", gestures: "gesturesWindow", print: "printWindow", sleep: "sleepWindow" })
+    readonly property var windows: ({ calendar: "calendarWindow", monitor: "monitorWindow", mixer: "mixerWindow", network: "networkWindow", files: "filesWindow", gestures: "gesturesWindow", print: "printWindow", sleep: "sleepWindow", system: "systemWindow", screens: "screensWindow", phone: "phoneWindow", focus: "focusWindow" })
     // What a routine may hold. Nothing that writes, reads your files or powers off.
-    readonly property var steps: ["open_app", "close_app", "show_workspace", "set_switch", "set_level", "play_sound_on", "control_music", "set_timer"]
+    readonly property var steps: ["open_app", "close_app", "show_workspace", "set_switch", "set_level", "play_sound_on", "control_music", "set_timer", "focus_timer"]
     readonly property var switches: ({
         night_light: "night light", silent: "silent mode", stay_awake: "stay awake", mute: "mute",
         microphone_mute: "microphone mute", wifi: "Wi-Fi", bluetooth: "Bluetooth"
@@ -367,6 +367,24 @@ Singleton {
                 return "Set for " + Reminders.hour(Reminders.set(m, Logic.oneLine(a.text ?? "", 100)).at);
             }
         },
+        focus_timer: {
+            about: "The focus timer: rounds of work with breaks (pomodoro), silent while working.",
+            needs: { action: { type: "string", enum: ["start", "pause", "resume", "stop"] }, minutes: { type: "number", description: "Length of a round of work, if the user names one" } },
+            must: ["action"],
+            care: a => "free",
+            says: a => ({ start: "Start the focus timer", pause: "Pause the focus timer", resume: "Go on with the focus timer", stop: "Stop the focus timer" })[a.action] ?? "Focus timer",
+            run: a => {
+                if (a.action === "start") {
+                    if (a.minutes !== undefined && !(Number(a.minutes) >= 1 && Number(a.minutes) <= 180)) return "Error: a round lasts between 1 and 180 minutes";
+                    Focus.start(a.minutes ? Number(a.minutes) : 0);
+                    return "Started: " + Focus.work + " min of work, then a break of " + Focus.rest + " min";
+                }
+                if (!Focus.on) return "Error: the focus timer is not running";
+                if (a.action === "stop") Focus.stop();
+                else if (Focus.paused === (a.action === "resume")) Focus.pause();
+                return Focus.on ? Focus.words + ", " + Focus.clock + " left" : "Stopped";
+            }
+        },
         stop_timer: {
             about: "Cancel a timer or reminder, or see which ones are set.",
             needs: { text: { type: "string", description: "Words of the one to cancel, all for every one, or leave out to only list them" } },
@@ -473,7 +491,7 @@ Singleton {
         { icon: "cal", title: "Calendar", note: "Reads your days and adds events.", tries: ["Am I free tomorrow?", "Add dentist on Friday at 15:00"] },
         { icon: "chip", title: "Your computer", note: "Heat, memory, battery and graphics card.", tries: ["How is my computer doing?"] },
         { icon: "power", title: "Lock and power", note: "Lock, log out, restart or shut down. It asks you first.", tries: ["Lock the screen", "Shut down"] },
-        { icon: "bell", title: "Timers and reminders", note: "Up to a week ahead. They survive a restart.", tries: ["Remind me in 20 minutes to take the pizza out", "Which timers are set?"] },
+        { icon: "bell", title: "Timers and reminders", note: "Up to a week ahead. They survive a restart.", tries: ["Remind me in 20 minutes to take the pizza out", "Which timers are set?", "Start a focus timer of 45 minutes"] },
         { icon: "file", title: "Files", note: "Finds, reads and writes, only in the folders you choose for each. It shows you every file before writing it.", tries: ["Write a packing list for the weekend", "Find my CV and tell me what is missing"], folders: true },
         { icon: "head", title: "Remember", note: "Facts and preferences you tell it. You can read, change and delete all of them.", tries: ["Remember that I prefer short answers", "What do you know about me?"], view: "memory", button: "What it knows" },
         { icon: "play", title: "Routines", note: "Opens your apps in their places and sets things up, under one name.", tries: ["Make a routine called work: Firefox on workspace 1, a terminal on 2, and silent mode"], view: "routines", button: "Your routines" },

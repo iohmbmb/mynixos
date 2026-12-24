@@ -80,6 +80,7 @@ FloatingWindow {
                 one ? { icon: "note", text: "Rename", run: () => win.rename() } : null,
                 one ? { icon: "pin", text: "Copy the address", run: () => Tools.copy(one.path) } : null,
                 files.chosen.every(e => !e.folder) ? { icon: "print", text: "Print", run: () => { Printers.add(files.chosen.map(e => e.path)); Ui.printWindow = true; } } : null,
+                Phone.phone && files.chosen.every(e => !e.folder) ? { icon: "phone", text: "Send to " + Phone.phone.name, run: () => Phone.send(files.chosen.map(e => e.path)) } : null,
                 { icon: "x", text: "Move to the Trash", run: () => files.discard() },
                 { icon: "x", text: "Delete forever", run: () => win.erase() }
             ].filter(c => c);

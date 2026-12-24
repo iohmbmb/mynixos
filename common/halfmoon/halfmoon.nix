@@ -32,6 +32,12 @@ in
     description = "Print, and find printers on the network and by USB.";
   };
 
+  options.halfmoon.phone = lib.mkOption {
+    type = lib.types.bool;
+    default = false;
+    description = "Link your phone through KDE Connect. It opens ports 1714 to 1764.";
+  };
+
   options.halfmoon.sync = {
     enable = lib.mkEnableOption "sharing your calendar between your computers, through Syncthing";
     devices = lib.mkOption {
@@ -118,6 +124,7 @@ in
         };
       };
     };
+    programs.kdeconnect.enable = lib.mkIf config.halfmoon.phone on;
     # Asks for admin rights, see Prompt.qml.
     security.polkit.enable = on;
 

@@ -20,6 +20,10 @@ Singleton {
     property bool gesturesWindow: false
     property bool sleepWindow: false
     property bool printWindow: false
+    property bool systemWindow: false
+    property bool screensWindow: false
+    property bool phoneWindow: false
+    property bool focusWindow: false
     property bool quick: false         // the quick question box
     onQuickChanged: if (quick) letGo()
     property bool locked: false
@@ -32,6 +36,8 @@ Singleton {
 
     readonly property string mainScreen: {
         const names = Quickshell.screens.map(s => s.name);
+        if (names.includes(Settings.mainScreen))
+            return Settings.mainScreen;
         return names.includes(Config.mainScreen) ? Config.mainScreen : names[0] ?? "";
     }
 

@@ -51,10 +51,10 @@ Column {
         icon: "flake"
         title: "NixOS generation " + Stats.generation
         note: "Built " + new Date(Stats.built).toLocaleDateString(Qt.locale("en_GB"), "d MMMM yyyy")
-        button: "Rebuild"
+        button: "Open"
         onPressed: {
             Ui.close();
-            Tools.rebuild();
+            Ui.systemWindow = true;
         }
     }
     TextButton {

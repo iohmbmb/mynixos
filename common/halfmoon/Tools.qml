@@ -167,25 +167,37 @@ Singleton {
             entry.execute();
     }
 
-    // Rebuilds in a terminal and remembers what it said, to explain a failure.
+    // Runs a longer job in a terminal and remembers what it said, to explain a failure.
     property bool rebuildFailed: false
+    property string working: ""        // the job that is running, in words
     readonly property string runtime: Quickshell.env("XDG_RUNTIME_DIR") ?? "/tmp"
     readonly property string rebuildLog: runtime + "/halfmoon-rebuild.log"
-    function rebuild() {
+    function rebuild() { Versions.rebuild(); }
+    function inTerminal(name, command, after) {
+        // One at a time: they all share the log, and Nix would wait anyway.
+        if (working !== "") {
+            Notifs.say("flake", working + " is still running", "Look for its terminal", () => {}, true);
+            return;
+        }
         rebuildFailed = false;
-        Quickshell.execDetached([Config.terminal, "-e", "bash", Quickshell.shellPath("scripts/rebuild.sh"), Config.rebuild, rebuildLog]);
+        working = name;
+        waiting.after = after ?? null;
         waiting.left = 3600;
+        // The answer of the last job must be gone before this one is waited for.
+        Quickshell.execDetached(["sh", "-c", 'rm -f -- "$1.done"; shift; exec "$@"', "_", rebuildLog, Config.terminal, "-e", "bash", Quickshell.shellPath("scripts/rebuild.sh"), command, rebuildLog]);
         waiting.restart();
     }
     Timer {
         id: waiting
         property int left: 0
+        property var after: null
         interval: 3000
         repeat: true
         onTriggered: {
-            if (left-- <= 0)
+            if (left-- <= 0) {
                 stop();
-            else
+                root.working = "";
+            } else
                 outcome.running = true;
         }
     }
@@ -197,11 +209,15 @@ Singleton {
                 if (text.trim() === "" || !waiting.running)
                     return;
                 waiting.stop();
+                const name = root.working;
+                root.working = "";
                 root.rebuildFailed = text.trim() !== "0";
                 if (root.rebuildFailed)
-                    Notifs.say("flake", "The rebuild failed", "Click to see what the error means", () => Ollama.explainRebuild());
+                    Notifs.say("flake", name + " did not work", "Click to see what the error means", () => Ollama.explainRebuild());
                 else
-                    Notifs.say("flake", "The rebuild is done", "Your new generation is ready", () => {});
+                    Notifs.say("flake", name + " is done", "", () => Ui.systemWindow = true);
+                if (waiting.after)
+                    waiting.after();
             }
         }
     }

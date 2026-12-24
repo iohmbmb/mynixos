@@ -880,3 +880,117 @@ function nixAnswer(text, search) {
     return "From this computer's own NixOS version:\n" + out.join("\n") + (missing.length > 0 ? "\n" + missing.join(" ") : "")
         + "\nGive the user the exact line that fits, and prefer an option such as programs.NAME.enable over a bare package. You cannot change their configuration: they add the line themselves and rebuild.";
 }
+
+// ---- Screens ----
+// { name, x, y, w, h } in the sizes your windows see.
+
+function overlap(a, b) { return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h; }
+function touching(a, b) {
+    const across = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+    const down = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+    return (across === 0 && down > 0) || (down === 0 && across > 0);
+}
+// The nearest spot for one screen where it touches another and covers none.
+function dock(one, others) {
+    if (others.length === 0)
+        return { x: 0, y: 0 };
+    const spots = [];
+    // Edges and middles that nearly meet, do meet.
+    const along = (at, size, from, length) => {
+        const near = Math.max(from - size + Math.min(size, length) / 4, Math.min(from + length - Math.min(size, length) / 4, at));
+        for (const mark of [from, from + length - size, from + (length - size) / 2])
+            if (Math.abs(near - mark) < Math.max(size, length) * 0.12)
+                return Math.round(mark);
+        return Math.round(near);
+    };
+    for (const o of others) {
+        const y = along(one.y, one.h, o.y, o.h);
+        const x = along(one.x, one.w, o.x, o.w);
+        spots.push({ x: o.x + o.w, y: y }, { x: o.x - one.w, y: y }, { x: x, y: o.y + o.h }, { x: x, y: o.y - one.h });
+    }
+    const far = s => Math.pow(s.x - one.x, 2) + Math.pow(s.y - one.y, 2);
+    const free = spots.filter(s => !others.some(o => overlap(Object.assign({}, one, s), o))).sort((a, b) => far(a) - far(b));
+    // Always free: to the right of everything.
+    return free[0] || { x: Math.max.apply(null, others.map(o => o.x + o.w)), y: others[0].y };
+}
+// All of them side by side again, starting at 0, 0. The one you moved goes last,
+// so it finds its place around the others.
+function arrange(list, moved) {
+    const order = list.slice().sort((a, b) => (a.name === moved) - (b.name === moved) || a.x - b.x || a.y - b.y);
+    let done = [];
+    // Nothing to do when they all hang together already.
+    const joined = order.slice(0, 1);
+    for (let i = 0; i < joined.length; i++)
+        joined.push.apply(joined, order.filter(s => !joined.includes(s) && touching(s, joined[i])));
+    if (joined.length === order.length && !order.some((a, i) => order.some((b, j) => j < i && overlap(a, b))))
+        done = order.slice();
+    for (const s of done.length > 0 ? [] : order) {
+        const good = done.length === 0 || (done.some(o => touching(s, o)) && !done.some(o => overlap(s, o)));
+        done.push(good ? Object.assign({}, s) : Object.assign({}, s, dock(s, done)));
+    }
+    const left = Math.min.apply(null, done.map(s => s.x)), top = Math.min.apply(null, done.map(s => s.y));
+    return list.map(s => {
+        const d = done.find(x => x.name === s.name);
+        return Object.assign({}, s, { x: d.x - left, y: d.y - top });
+    });
+}
+// Sizes where every window lands on whole pixels, as Hyprland wants them.
+function scales(width, height) {
+    const out = [];
+    for (let n = 120; n <= 360; n++)
+        if (width * 120 % n === 0 && height * 120 % n === 0 && width * 120 / n >= 900 && height * 120 / n >= 500)
+            out.push(n / 120);
+    return out;
+}
+// "2560x1440@143.97Hz" ... -> [{ w, h, rates: [143.97, 60] }], the largest first.
+function modes(list) {
+    const out = [];
+    for (const text of list || []) {
+        const m = String(text).match(/^(\d+)x(\d+)@([\d.]+)/);
+        if (!m)
+            continue;
+        let one = out.find(o => o.w === Number(m[1]) && o.h === Number(m[2]));
+        if (!one)
+            out.push(one = { w: Number(m[1]), h: Number(m[2]), rates: [] });
+        if (!one.rates.includes(Number(m[3])))
+            one.rates.push(Number(m[3]));
+    }
+    for (const o of out)
+        o.rates.sort((a, b) => b - a);
+    return out.sort((a, b) => b.w * b.h - a.w * a.h);
+}
+// One screen as a Hyprland rule, in the new and the old way of writing.
+function screenRule(s) {
+    if (!/^[\w-]+$/.test(s.name))
+        return null;
+    if (s.off)
+        return { lua: 'hl.monitor({ output = "' + s.name + '", disabled = true })', classic: "keyword monitor " + s.name + ",disable" };
+    const mode = s.pw + "x" + s.ph + "@" + Number(s.rate).toFixed(2);
+    const scale = Number(Number(s.scale).toFixed(6));
+    return {
+        lua: 'hl.monitor({ output = "' + s.name + '", disabled = false, mode = "' + mode + '", position = "' + s.x + "x" + s.y + '", scale = ' + scale + ", transform = " + s.turn + " })",
+        classic: "keyword monitor " + s.name + "," + mode + "," + s.x + "x" + s.y + "," + scale + ",transform," + s.turn
+    };
+}
+
+// ---- Versions ----
+// "firefox: 142.0 -> 143.0, +1.2 MiB" lines of nix store diff-closures.
+function changes(text) {
+    const out = [];
+    for (const line of String(text || "").split("\n")) {
+        const m = line.trim().match(/^([^:]+): (.*)$/);
+        if (!m)
+            continue;
+        const size = m[2].match(/([+-][\d.]+ [KMG]iB)$/);
+        const what = m[2].replace(/,? ?[+-][\d.]+ [KMG]iB$/, "");
+        const v = what.split(" → ");
+        const none = x => x === "∅" || x === undefined;
+        // Without a version it only got rebuilt, which says nothing to you.
+        if (v.length < 2 || (v[0] === "ε" && v[1] === "ε"))
+            continue;
+        const show = x => x.split(", ").filter(y => y !== "ε").slice(0, 2).join(", ");
+        out.push({ name: m[1], kind: none(v[0]) ? "new" : none(v[1]) ? "gone" : "changed", from: none(v[0]) ? "" : show(v[0]), to: none(v[1]) ? "" : show(v[1]), size: size ? size[1] : "" });
+    }
+    const order = { changed: 0, "new": 1, gone: 2 };
+    return out.sort((a, b) => order[a.kind] - order[b.kind] || a.name.localeCompare(b.name));
+}

@@ -27,7 +27,7 @@ Item {
 
     // Its clothes follow the date, and it holds a watch while a timer runs.
     readonly property string look: Settings.dress ? Nival.look(today.date, Config.latitude < 0) : ""
-    readonly property bool clock: Settings.dress && Reminders.timers.some(t => t.at - today.date.getTime() < 21600000)
+    readonly property bool clock: Settings.dress && (Focus.on || Reminders.timers.some(t => t.at - today.date.getTime() < 21600000))
     SystemClock { id: today; precision: SystemClock.Minutes }
 
     property int beat: 0

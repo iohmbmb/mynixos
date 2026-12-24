@@ -16,6 +16,7 @@ Singleton {
     property alias wallpapers: file.wallpapers
     property alias terminal: file.terminal
     property alias rebuild: file.rebuild
+    property alias flake: file.flake
     property alias ollamaUrl: file.ollamaUrl
     property alias model: file.model
     property alias holidays: file.holidays
@@ -56,6 +57,7 @@ Singleton {
             property string wallpapers: "~/Pictures/Wallpapers"
             property string terminal: "kitty"
             property string rebuild: "sudo nixos-rebuild switch"
+            property string flake: ""                 // folder of your NixOS configuration; empty: found by itself
             property string ollamaUrl: "http://127.0.0.1:11434"
             property bool passwordPrompts: true       // ask for admin rights in the shell's style
             property string holidays: "FR"            // FR, FR-ALSACE, BE, LU, DE, or "" for none

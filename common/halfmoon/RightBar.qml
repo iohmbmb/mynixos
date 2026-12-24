@@ -20,6 +20,14 @@ Row {
     function percent(v) { return Math.round(v * 100) + "%"; }
 
     Pill {
+        visible: root.main && Focus.on
+        BarButton {
+            icon: Focus.paused ? "pause" : Focus.resting ? "cup" : "focus"
+            text: root.tighter ? "" : Focus.brief
+            onClicked: Ui.focusWindow = !Ui.focusWindow
+        }
+    }
+    Pill {
         visible: root.main
         BarButton {
             icon: "chip"

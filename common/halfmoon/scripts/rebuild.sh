@@ -3,8 +3,11 @@
 rm -f -- "$2.done"
 ( umask 077; : > "$2" )
 set -o pipefail
-bash -c "$1" 2>&1 | tee -- "$2"
+# Closing the terminal counts as an answer too.
+trap 'echo 1 > "$2.done"' EXIT
+bash -c "$1" 2>&1 | tee -i -- "$2"
 code=$?
 echo "$code" > "$2.done"
+trap - EXIT
 printf '\nPress Enter to close'
 read -r _

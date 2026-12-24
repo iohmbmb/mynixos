@@ -39,6 +39,10 @@ Item {
         { name: "Gestures", note: "Shell app", icon: "gear", extra: "touch tablet keyboard", run: () => Ui.gesturesWindow = true },
         { name: "Quick question", note: "Ask " + Persona.name, icon: "spark", extra: "assistant ai ask routine", run: () => Ui.quick = true },
         { name: "Sleep and lock", note: "Shell app", icon: "moon", extra: "awake screen suspend veille", run: () => Ui.sleepWindow = true },
+        { name: "System", note: "Updates and versions", icon: "flake", extra: "nixos update upgrade generation rollback clean mise a jour", run: () => Ui.systemWindow = true },
+        { name: "Screens", note: "Shell app", icon: "screen", extra: "monitor display resolution scale ecran", run: () => Ui.screensWindow = true },
+        { name: "Phone", note: "Shell app", icon: "phone", extra: "kde connect android telephone", run: () => Ui.phoneWindow = true },
+        { name: "Focus", note: Focus.on ? Focus.brief : "Work and breaks", icon: "focus", extra: "pomodoro timer concentration", run: () => Ui.focusWindow = true },
         { name: "Print", note: "Shell app", icon: "print", extra: "printer imprimer imprimante", run: () => Ui.printWindow = true },
         { name: Persona.name, note: "Your assistant", extra: "assistant ai", icon: "spark", run: () => { Ui.assistantScreen = Ui.screen; Ui.assistant = true; } },
         { name: "All windows", note: "Overview", icon: "grid", extra: "workspaces overview", run: () => Ui.toggleOverview(Ui.screen || Ui.focusedScreen()) },
@@ -59,7 +63,7 @@ Item {
         if (mode === "Commands")
             return [
                 { name: "Change the wallpaper", note: "Previews as you browse", icon: "image", stay: true, run: () => Ui.panel = "wallpaper" },
-                { name: "Rebuild NixOS", note: Config.rebuild, icon: "flake", run: () => Tools.rebuild() },
+                { name: "Rebuild NixOS", note: Versions.command, icon: "flake", run: () => Tools.rebuild() },
                 { name: "Unload the AI model", note: "Frees the GPU", icon: "chip", run: () => Ollama.unload() },
                 { name: "Ask about the screen", note: "Select an area", icon: "spark", run: () => Ollama.explainScreen("") },
                 { name: "Take a screenshot", note: "Select an area", icon: "screen", run: () => root.shell("sleep 0.5; slurp | grim -g - - | wl-copy") },

@@ -26,10 +26,15 @@ Column {
         Tile { width: 91; icon: "rec"; text: Tools.recording ? "Stop" : "Record"; active: Tools.recording; onClicked: Tools.toggleRecording() }
     }
 
-    Row {
+    Grid {
+        columns: 3
         spacing: 8
-        TextButton { width: 190; height: 34; size: 13; text: Tools.awake && Rest.until > 0 ? "Awake for " + Rest.left : "Sleep and lock"; onClicked: { Ui.close(); Ui.sleepWindow = true; } }
-        TextButton { width: 190; height: 34; size: 13; text: Printers.sent.length > 0 ? "Printing..." : "Print"; onClicked: { Ui.close(); Ui.printWindow = true; } }
+        TextButton { width: 124; height: 34; size: 13; text: Focus.on ? (Focus.resting ? "Break " : "Focus ") + Focus.brief : "Focus"; onClicked: { Ui.close(); Ui.focusWindow = true; } }
+        TextButton { width: 124; height: 34; size: 13; text: Phone.phone && Phone.phone.charge >= 0 ? "Phone " + Phone.phone.charge + "%" : "Phone"; onClicked: { Ui.close(); Ui.phoneWindow = true; } }
+        TextButton { width: 124; height: 34; size: 13; text: "Screens"; onClicked: { Ui.close(); Ui.screensWindow = true; } }
+        TextButton { width: 124; height: 34; size: 13; text: Tools.awake && Rest.until > 0 ? "Awake " + Rest.left : "Sleep"; onClicked: { Ui.close(); Ui.sleepWindow = true; } }
+        TextButton { width: 124; height: 34; size: 13; text: Printers.sent.length > 0 ? "Printing..." : "Print"; onClicked: { Ui.close(); Ui.printWindow = true; } }
+        TextButton { width: 124; height: 34; size: 13; text: "System"; onClicked: { Ui.close(); Ui.systemWindow = true; } }
     }
 
     // Timers that are running

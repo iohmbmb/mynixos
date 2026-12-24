@@ -15,7 +15,15 @@ Scope {
     property bool practice: false
     property string message: ""
 
-    Binding { target: Ui; property: "locked"; value: session.locked }
+    // Quickshell 0.3.2 does not say when a lock ends (its issue 1230), so nothing
+    // may be bound to session.locked: it would stay "locked" for ever. Ui.locked
+    // is set by hand instead, and looked after here.
+    Timer {
+        running: Ui.locked
+        interval: 1000
+        repeat: true
+        onTriggered: if (!session.locked) Ui.locked = false
+    }
 
     function lock() { begin(!Settings.lockProven); }
     function practise() { begin(true); }
@@ -31,6 +39,7 @@ Scope {
         Ui.close();
         Ui.overview = "";
         session.locked = true;
+        Ui.locked = session.locked;
     }
     function edit(text) {
         if (busy || opening)
@@ -80,11 +89,12 @@ Scope {
         interval: 520
         onTriggered: {
             session.locked = false;
+            Ui.locked = false;
             root.opening = false;
         }
     }
     Timer {
-        running: session.locked && root.practice
+        running: Ui.locked && root.practice
         interval: 30000
         onTriggered: {
             if (pam.active)

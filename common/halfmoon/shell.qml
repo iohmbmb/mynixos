@@ -63,6 +63,22 @@ ShellRoot {
         PrintWindow {}
     }
     LazyLoader {
+        active: Ui.systemWindow
+        SystemWindow {}
+    }
+    LazyLoader {
+        active: Ui.screensWindow
+        ScreensWindow {}
+    }
+    LazyLoader {
+        active: Ui.phoneWindow
+        PhoneWindow {}
+    }
+    LazyLoader {
+        active: Ui.focusWindow
+        FocusWindow {}
+    }
+    LazyLoader {
         active: Ui.quick && !Ui.locked
         Quick {}
     }
@@ -78,6 +94,9 @@ ShellRoot {
     // These listen from the start.
     readonly property bool touch: Touch.active
     readonly property int timers: Reminders.timers.length
+    readonly property bool screens: Screens.known
+    readonly property bool phone: Phone.on
+    readonly property bool focus: Focus.on
 
     // qs ipc -c halfmoon call shell toggle launcher
     IpcHandler {
@@ -96,6 +115,10 @@ ShellRoot {
         function gestures(): void { Ui.gesturesWindow = !Ui.gesturesWindow; }
         function sleep(): void { Ui.sleepWindow = !Ui.sleepWindow; }
         function printer(): void { Ui.printWindow = !Ui.printWindow; }
+        function system(): void { Ui.systemWindow = !Ui.systemWindow; }
+        function screens(): void { Ui.screensWindow = !Ui.screensWindow; }
+        function phone(): void { Ui.phoneWindow = !Ui.phoneWindow; }
+        function focusTimer(): void { Ui.focusWindow = !Ui.focusWindow; }
         function keyboard(): void { Touch.perform("keyboard"); }
         function overview(): void { Ui.toggleOverview(Ui.focusedScreen()); }
         function keys(): void { Ui.openLauncher(Ui.focusedScreen(), "Keys"); }

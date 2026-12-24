@@ -45,6 +45,10 @@ Singleton {
     property alias mascot: file.mascot
     property alias dress: file.dress
     property alias routines: file.routines
+    property alias screens: file.screens
+    property alias mainScreen: file.mainScreen
+    property alias focus: file.focus
+    property alias focusTimes: file.focusTimes
     property alias touchSense: file.touchSense
     property alias touchKeyboard: file.touchKeyboard
     property alias writeNever: file.writeNever
@@ -95,6 +99,10 @@ Singleton {
             property string botNote: ""        // in your own words
             property bool dress: true          // it dresses for the season
             property var routines: []          // [{ name, steps: [{ skill, args }] }], see Routines.qml
+            property var screens: ({})         // the screens that are connected -> how they are arranged, see Screens.qml
+            property string mainScreen: ""     // the one chosen there
+            property var focus: ({})           // the running focus timer, see Focus.qml
+            property var focusTimes: ({})      // { work, rest, longRest } in minutes
             property string mascot: "ice"      // its colours: ice, theme, or none to hide it
             property bool rotate: true         // the picture follows the tablet
             property real touchSense: 0.5
