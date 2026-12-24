@@ -6,6 +6,7 @@ hl.on("hyprland.start", function() hl.exec_cmd("qs -c halfmoon") end)
 
 hl.bind("SUPER + SPACE", shell("shell toggle launcher"), { description = "Launcher" })
 hl.bind("SUPER + A", shell("shell assistant"), { description = "Assistant" })
+hl.bind("SUPER + SHIFT + A", shell("shell quick"), { description = "Quick question" })
 hl.bind("SUPER + N", shell("shell toggle center"), { description = "Control centre" })
 hl.bind("SUPER + SHIFT + V", shell("shell clipboard"), { description = "Clipboard" })
 hl.bind("SUPER + E", shell("shell files"), { description = "Files" })

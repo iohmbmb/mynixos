@@ -63,6 +63,10 @@ ShellRoot {
         PrintWindow {}
     }
     LazyLoader {
+        active: Ui.quick && !Ui.locked
+        Quick {}
+    }
+    LazyLoader {
         active: Ui.overview !== "" && !Ui.locked
         Overview {}
     }
@@ -79,6 +83,8 @@ ShellRoot {
     IpcHandler {
         target: "shell"
         function toggle(panel: string): void { Ui.toggle(panel, Ui.focusedScreen()); }
+        function quick(): void { Ui.toggleQuick(); }
+        function routine(name: string): void { Routines.run(name); }
         function assistant(): void { Ui.toggleAssistant(Ui.focusedScreen()); }
         function clipboard(): void { Ui.openClipboard(Ui.focusedScreen()); }
         function close(): void { Ui.close(); }

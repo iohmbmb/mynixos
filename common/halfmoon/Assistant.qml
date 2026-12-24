@@ -5,7 +5,7 @@ import "lib/logic.js" as Logic
 Item {
     id: root
     property bool open: false
-    property string view: "chat"       // chat, models, chats, skills, folders, pick or manner
+    property string view: "chat"       // chat, models, chats, skills, folders, pick, manner, memory or routines
     property string deleting: ""       // the chat, or "all", waiting for a second click
     readonly property bool empty: Ollama.messages.count === 0
     // The answer Nival sits on: always the latest one.
@@ -469,6 +469,14 @@ Item {
                                         spacing: 6
                                         visible: skill.modelData.tries.length > 0
                                         TextButton {
+                                            visible: (skill.modelData.view ?? "") !== ""
+                                            height: 30
+                                            size: 13
+                                            active: true
+                                            text: skill.modelData.button ?? ""
+                                            onClicked: root.show(skill.modelData.view)
+                                        }
+                                        TextButton {
                                             visible: skill.modelData.folders ?? false
                                             height: 30
                                             size: 13
@@ -496,6 +504,9 @@ Item {
                     }
                 }
             }
+
+            MemoryList { x: 16; y: 116; width: 388; height: ask.y - y - 12; visible: root.view === "memory" }
+            RoutineList { x: 16; y: 116; width: 388; height: ask.y - y - 12; visible: root.view === "routines" }
 
             // Where it may write. Only a click here changes it.
             Item {
@@ -665,6 +676,12 @@ Item {
                                     onClicked: Settings.mascot = modelData[0]
                                 }
                             }
+                        }
+                        ToggleRow { width: parent.width; height: 36; visible: Settings.mascot !== "none"; text: "Dress for the season"; on: Settings.dress; onFlipped: Settings.dress = !Settings.dress }
+                        Row {
+                            spacing: 8
+                            TextButton { width: 190; height: 40; text: "What it knows"; onClicked: root.show("memory") }
+                            TextButton { width: 190; height: 40; text: "Your routines"; onClicked: root.show("routines") }
                         }
                         Heading { height: 36; verticalAlignment: Text.AlignBottom; text: "How it talks" }
                         Flow {

@@ -20,6 +20,8 @@ Singleton {
     property bool gesturesWindow: false
     property bool sleepWindow: false
     property bool printWindow: false
+    property bool quick: false         // the quick question box
+    onQuickChanged: if (quick) letGo()
     property bool locked: false
     property string osd: ""
     property string overview: ""       // the screen that shows all windows
@@ -57,6 +59,10 @@ Singleton {
     function toggleOverview(on) {
         close();
         overview = overview === "" ? on : "";
+    }
+    function toggleQuick() {
+        close();
+        quick = !quick;
     }
     function openLauncher(on, mode) {
         launcherMode = mode;

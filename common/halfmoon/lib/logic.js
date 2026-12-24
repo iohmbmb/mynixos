@@ -53,19 +53,86 @@ function fields(line) {
 // ---- Processes ------------------------------------------------------------
 // text is every /proc/PID/stat. Returns ticks and memory grouped by name.
 function processes(text) {
-    const out = {};
+    const out = [];
     for (const line of text.split("\n")) {
-        const m = line.match(/^(\d+) \((.*)\) \S (.+)$/);
-        if (!m) continue;
-        const f = m[3].split(" ");
+        const m = line.match(/^(\d+) \((.*)\) (\S) (.+)$/);
+        if (!m || m[3] === "Z") continue;
+        const f = m[4].split(" ");
         const rss = Number(f[20]) * 4096;
         if (!(rss > 0)) continue; // kernel threads
-        const p = out[m[2]] || (out[m[2]] = { name: m[2], pids: [], ticks: 0, memory: 0 });
-        p.pids.push(Number(m[1]));
-        p.ticks += Number(f[10]) + Number(f[11]);
-        p.memory += rss;
+        out.push({ pid: Number(m[1]), comm: m[2], start: f[18], ticks: Number(f[10]) + Number(f[11]), memory: rss / 1073741824, cpu: 0 });
     }
     return out;
+}
+// The user and command of each, from "U user /proc/1" and "/proc/1/cmdline:word".
+function processAbout(text) {
+    const out = {};
+    const at = pid => out[pid] || (out[pid] = { user: "", command: "" });
+    for (const line of text.split("\n")) {
+        let m = line.match(/^U (\S+) \/proc\/(\d+)$/);
+        if (m) {
+            at(m[2]).user = m[1];
+        } else if ((m = line.match(/^\/proc\/(\d+)\/cmdline:(.*)$/))) {
+            const p = at(m[1]);
+            if (p.command.length < 400)
+                p.command += (p.command ? " " : "") + m[2];
+        }
+    }
+    return out;
+}
+// Linux cuts names at 15 letters, and NixOS calls many of them ".name-wrapped".
+function processName(comm, command) {
+    let name = comm;
+    if (comm.length === 15 && command) {
+        const whole = command.split(" ")[0].split("/").pop();
+        if (whole.indexOf(comm) === 0)
+            name = whole;
+    }
+    const m = name.match(/^\.(.+?)-w(r(a(p(p(e(d_*)?)?)?)?)?)?$/);
+    return m ? m[1] : name;
+}
+function processGroups(list, about) {
+    const out = {};
+    for (const p of list) {
+        const a = about[p.pid] || { user: "", command: "" };
+        p.command = a.command || p.comm;
+        p.user = a.user;
+        p.name = processName(p.comm, a.command);
+        const g = out[p.name] || (out[p.name] = { name: p.name, procs: [], cpu: 0, memory: 0 });
+        g.procs.push(p);
+        g.cpu += p.cpu;
+        g.memory += p.memory;
+    }
+    return out;
+}
+// The rows to show: programs, and under an opened one its processes. A search
+// looks in names, commands, users and numbers. Every word has to be found.
+function processRows(groups, order, search, open) {
+    const words = search.toLowerCase().split(/\s+/).filter(w => w !== "");
+    const rows = [];
+    for (const name of order) {
+        const g = groups[name];
+        if (!g)
+            continue;
+        const byName = words.every(w => name.toLowerCase().includes(w));
+        const hits = byName ? g.procs : g.procs.filter(p => {
+            const all = (name + " " + p.command + " " + p.user).toLowerCase();
+            return words.every(w => all.includes(w) || String(p.pid) === w);
+        });
+        if (hits.length === 0)
+            continue;
+        const some = hits.length < g.procs.length;
+        const shown = open === name || some;
+        // Ending a row ends what it shows: the whole program, or only what was found.
+        rows.push({ id: "g" + name + (some ? "?" + hits.map(p => p.pid).join() : ""), group: name, name: name, child: false, count: hits.length, open: shown, procs: hits, user: hits[0].user,
+            cpu: hits.reduce((s, p) => s + p.cpu, 0), memory: hits.reduce((s, p) => s + p.memory, 0) });
+        if (shown)
+            for (const p of hits.slice().sort((a, b) => b.cpu - a.cpu || b.memory - a.memory).slice(0, 60))
+                rows.push({ id: "p" + p.pid, group: name, name: name + " " + p.pid, child: true, count: 1, open: false, procs: [p], user: p.user, command: p.command, cpu: p.cpu, memory: p.memory });
+        if (rows.length > 250)
+            break;
+    }
+    return rows;
 }
 
 // ---- Calendar feeds (.ics) ------------------------------------------------
@@ -438,6 +505,7 @@ function readShared(text) {
     return data.items.filter(x => x && typeof x.id === "string" && x.id.length < 80 && typeof x.stamp === "number"
         && (x.gone === true
             || (x.kind === "event" && Number.isInteger(x.day) && typeof x.title === "string")
+            || (x.kind === "memory" && typeof x.text === "string" && x.text.length <= 300)
             || (x.kind === "feed" && typeof x.name === "string" && /^(https?|webcal):\/\/\S+$/i.test(x.url))));
 }
 
@@ -751,4 +819,64 @@ function cloudAddress(text) {
     if (/^https:\/\/[^\s\/@]+(\/[^\s@?#]*)?$/i.test(url))
         return url;
     return /^http:\/\/(localhost|127\.0\.0\.1|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+)(:\d+)?(\/[^\s@?#]*)?$/i.test(url) ? url : "";
+}
+
+// Things that never belong in the assistant's memory: card and bank numbers,
+// keys, and passwords. It cannot catch everything, but it catches the usual.
+function tooSecret(text) {
+    const digits = text.replace(/[\s.-]/g, "");
+    return /\d{13,}/.test(digits) || /\b[A-Z]{2}\d{2}[A-Z0-9]{10,}\b/i.test(digits)
+        || /\b(pass ?word|mot de passe|passphrase|pin( code)?|code pin|api key|secret key)\b.{0,12}(:|=|\bis\b|\best\b)/i.test(text)
+        || /\b(sk|ghp|glpat|xox[bp])[-_][A-Za-z0-9_-]{8,}/.test(text);
+}
+
+// The steps of a routine, however a model writes them down.
+function routineSteps(raw) {
+    let list = raw;
+    if (typeof list === "string")
+        try { list = JSON.parse(list); } catch (e) { return []; }
+    if (list && !Array.isArray(list) && typeof list === "object")
+        list = list.steps || [list];
+    return (Array.isArray(list) ? list : []).map(s => {
+        if (!s || typeof s !== "object")
+            return { skill: "", args: {} };
+        let skill = s.skill || s.name || s.tool || s.action || "";
+        let args = s.args || s.arguments || s.parameters || s.with;
+        if (typeof args === "string")
+            try { args = JSON.parse(args); } catch (e) { args = null; }
+        if (!skill && Object.keys(s).length === 1) {
+            skill = Object.keys(s)[0];
+            args = s[skill];
+        }
+        // Everything beside the skill, when it was written flat.
+        if (!args || typeof args !== "object") {
+            args = Object.assign({}, s);
+            for (const k of ["skill", "tool", "action", "args", "arguments", "parameters", "with"])
+                if (args[k] === skill || typeof args[k] === "object")
+                    delete args[k];
+        }
+        return { skill: String(skill), args: args };
+    });
+}
+function plainName(text) {
+    return String(text || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\b(mode|routine|my|the|mon|ma|le|la)\b/g, " ").replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+// What scripts/nixos.sh found, in words for the model.
+function nixAnswer(text, search) {
+    let d;
+    try { d = JSON.parse(text); } catch (e) { return "Error: the search did not work"; }
+    const out = [];
+    const clip = (t, n) => { const x = String(t || "").replace(/\s+/g, " ").trim(); return x.length > n ? x.slice(0, n) + "..." : x; };
+    for (const o of d.options || []) {
+        const value = o.type === "boolean" ? "true" : o.example ? clip(o.example, 120) : "...";
+        out.push("Option " + o.name + " (" + clip(o.type, 60) + (o["default"] ? ", default " + clip(o["default"], 60) : "") + "): " + clip(o.about, 160) + "\n  Line: " + o.name + " = " + value + ";");
+    }
+    for (const p of d.packages || [])
+        out.push("Package " + p.name + " " + p.version + ": " + clip(p.about, 120) + "\n  Line: environment.systemPackages = [ pkgs." + p.name + " ];");
+    const missing = (d.missing || []).map(m => m === "options" ? "The list of options is not on this computer yet: rebuild with the current halfmoon.nix." : "The packages could not be searched.");
+    if (out.length === 0)
+        return (missing.length > 0 ? "Error: " + missing.join(" ") : "Nothing found for \"" + search + "\". Try one simpler English word.");
+    return "From this computer's own NixOS version:\n" + out.join("\n") + (missing.length > 0 ? "\n" + missing.join(" ") : "")
+        + "\nGive the user the exact line that fits, and prefer an option such as programs.NAME.enable over a bare package. You cannot change their configuration: they add the line themselves and rebuild.";
 }

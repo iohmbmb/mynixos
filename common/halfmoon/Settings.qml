@@ -43,6 +43,8 @@ Singleton {
     property alias botLength: file.botLength
     property alias botNote: file.botNote
     property alias mascot: file.mascot
+    property alias dress: file.dress
+    property alias routines: file.routines
     property alias touchSense: file.touchSense
     property alias touchKeyboard: file.touchKeyboard
     property alias writeNever: file.writeNever
@@ -91,6 +93,8 @@ Singleton {
             property string botStyle: "plain"  // see Persona.qml
             property string botLength: "short"
             property string botNote: ""        // in your own words
+            property bool dress: true          // it dresses for the season
+            property var routines: []          // [{ name, steps: [{ skill, args }] }], see Routines.qml
             property string mascot: "ice"      // its colours: ice, theme, or none to hide it
             property bool rotate: true         // the picture follows the tablet
             property real touchSense: 0.5

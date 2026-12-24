@@ -181,7 +181,11 @@ It needs a model that can use tools to act, and one that can see for pictures. T
   - What you type, drop or show then goes to that service. The panel says so, and the model's name gets a cloud.
   - It cannot look at your calendar, files or open windows by itself unless you allow it. Everything else asks and refuses as with your own models.
   - Going from your own model to a cloud one in the same chat, what was said before is not sent.
-- **Nival**, the little snow creature, shows what it is doing. It sits on the latest answer and looks up while it thinks, smiles when it has answered, shows a red mark when it waits for your yes, and sleeps while no model is loaded. Click the name above to give it your theme's colours, or hide it. Its drawings are plain letters in `lib/nival.js`, so you can change them.
+- **Nival**, the little snow creature, shows what it is doing. It sits on the latest answer and looks up while it thinks, smiles when it has answered, shows a red mark when it waits for your yes, and sleeps while no model is loaded. Click the name above to give it your theme's colours, or hide it. It dresses for the season and a few feasts, and holds a watch while a timer runs. Its drawings are plain letters in `lib/nival.js`, so you can change them.
+- **Quick question**: SUPER + SHIFT + A (`shell quick`) opens a box in the middle of the screen. Type and press Enter, Esc closes it. The start of a routine's name launches it, without using a model.
+- **Memory** holds only what you ask it to remember. Read, change and delete it under Skills, Remember. It is kept with your events, so computers that share those share it too. It refuses passwords and bank details, and a cloud model does not get it unless you allow that.
+- **Routines** are lists of its own skills under one name. Describe one, or use "Keep what is open". Also `qs ipc -c halfmoon call shell routine work`, for a key of its own.
+- **NixOS help** searches the options and packages of the version you run, on this computer. The first package search after an update takes a minute or more. It gives you the line and never touches your configuration.
 - **Skills**, at the top of the panel, lists all of it with examples to click.
 - **Web search** goes through SearXNG, which runs on your computer and is reachable only from it. The search words still go to the search engines it asks. It reads only pages it found or links you typed, shows its sources, and asks first in a chat that holds your files, your calendar or something you copied. `halfmoon.search = false;` turns the service off.
 - **The keyboard** goes to the assistant when it opens and stays there until you click elsewhere.
@@ -201,6 +205,7 @@ It needs a model that can use tools to act, and one that can see for pictures. T
 
 ## Good to know
 
+- Monitor: just type to search by name, command, user or number. A click on a program shows its processes. End asks it to close, Force does not ask, and what belongs to the system takes your password.
 - Files never overwrites: a second `photo.png` becomes `photo (2).png`. Delete goes to the Trash. "Delete forever" in the right-click menu, or Shift + Delete, skips it and asks first. It refuses your home folder and never goes into another disk mounted inside.
 - Clipboard history is stored on disk by cliphist. Passwords from a password manager are left out, but one you select and copy in a web page is not. "Clear all" empties it. Do not also start `wl-paste --watch cliphist store` yourself: that one could save them.
 - Dragging files moves them. Hold Ctrl before you start to copy. Files from other apps are always copied.

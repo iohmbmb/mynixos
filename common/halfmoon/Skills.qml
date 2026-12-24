@@ -16,6 +16,8 @@ Singleton {
     id: root
 
     readonly property var windows: ({ calendar: "calendarWindow", monitor: "monitorWindow", mixer: "mixerWindow", network: "networkWindow", files: "filesWindow", gestures: "gesturesWindow", print: "printWindow", sleep: "sleepWindow" })
+    // What a routine may hold. Nothing that writes, reads your files or powers off.
+    readonly property var steps: ["open_app", "close_app", "show_workspace", "set_switch", "set_level", "play_sound_on", "control_music", "set_timer"]
     readonly property var switches: ({
         night_light: "night light", silent: "silent mode", stay_awake: "stay awake", mute: "mute",
         microphone_mute: "microphone mute", wifi: "Wi-Fi", bluetooth: "Bluetooth"
@@ -381,6 +383,53 @@ Singleton {
                 return "Cancelled " + hit.map(t => t.text || "timer").join(", ");
             }
         },
+        remember: {
+            about: "Keep a lasting fact about the user in your memory, or forget one. Only when the user asks you to remember or forget something, or clearly tells you a lasting preference. Never passwords, codes or bank details.",
+            needs: { fact: { type: "string", description: "One short sentence, such as: Has an exam in June 2027" }, forget: { type: "boolean", description: "true to forget it instead" } },
+            must: ["fact"],
+            care: a => root.yes(a.forget) ? "always" : "outside",
+            refuse: a => root.yes(a.forget) ? (Memory.match(a.fact) ? "" : "nothing like that is in your memory") : Memory.refuse(a.fact),
+            says: a => root.yes(a.forget) ? "Forget: " + (Memory.match(a.fact)?.text ?? Logic.oneLine(a.fact, 200)) : "Remember: " + Logic.oneLine(a.fact, 200),
+            run: a => {
+                if (root.yes(a.forget)) {
+                    Memory.remove(Memory.match(a.fact).id);
+                    return "Forgotten";
+                }
+                return Memory.add(a.fact) ? "Remembered" : "Already in your memory";
+            }
+        },
+        routine: {
+            about: "Routines are named lists of steps, such as \"work\". run: start one. show: read its steps. save: make or replace one, with all its steps. delete: remove one."
+                + " Each step is { skill, args } with one of your other tools: " + root.steps.join(", ") + ". Example: { \"skill\": \"open_app\", \"args\": { \"name\": \"Firefox\", \"workspace\": 1 } }",
+            needs: { action: { type: "string", enum: ["run", "show", "save", "delete"] }, name: { type: "string" },
+                steps: { type: "array", description: "Only for save", items: { type: "object", properties: { skill: { type: "string", enum: root.steps }, args: { type: "object" } } } } },
+            must: ["action", "name"],
+            care: a => a.action === "save" || a.action === "delete" ? "always" : a.action === "run" ? "outside" : "free",
+            refuse: a => a.action === "save" ? Routines.check(a.name, a.steps) : Routines.find(a.name) ? "" : "there is no such routine. Saved: " + (Routines.names.join(", ") || "none"),
+            says: a => a.action === "save" ? (Routines.exact(a.name) ? "Replace" : "Save") + " the routine \"" + Logic.oneLine(a.name, 30) + "\": " + Routines.words(Logic.routineSteps(a.steps)).join(", ")
+                : ({ run: "Start", show: "Look at", "delete": "Delete" })[a.action] + " the routine \"" + (Routines.find(a.name)?.name ?? Logic.oneLine(a.name, 30)) + "\"",
+            run: a => {
+                const one = Routines.find(a.name);
+                if (a.action === "save") {
+                    Routines.save(a.name, Logic.routineSteps(a.steps));
+                    return "Saved. The user can start it from the quick question box too";
+                }
+                if (a.action === "show") return JSON.stringify(one.steps);
+                if (a.action === "delete") {
+                    Routines.remove(one.name);
+                    return "Deleted";
+                }
+                return Routines.run(one.name) ? "Started. It takes a few seconds" : "Error: another routine is still starting";
+            }
+        },
+        find_in_nixos: {
+            about: "Find NixOS packages and options in this computer's own version, with the exact line to add. Use it for every question on how to install or turn on something. Search with one or two simple English words.",
+            needs: { search: { type: "string" }, kind: { type: "string", enum: ["both", "package", "option"] } },
+            must: ["search"],
+            care: a => "free",
+            says: a => "Look up \"" + Logic.oneLine(a.search, 60) + "\" in NixOS",
+            run: (a, done) => NixFind.look(a.search, a.kind ?? "both", done)
+        },
         computer_status: {
             about: "How the computer is doing: processor, graphics card, memory, battery, sound devices, volume and what is switched on.",
             needs: {},
@@ -426,6 +475,9 @@ Singleton {
         { icon: "power", title: "Lock and power", note: "Lock, log out, restart or shut down. It asks you first.", tries: ["Lock the screen", "Shut down"] },
         { icon: "bell", title: "Timers and reminders", note: "Up to a week ahead. They survive a restart.", tries: ["Remind me in 20 minutes to take the pizza out", "Which timers are set?"] },
         { icon: "file", title: "Files", note: "Finds, reads and writes, only in the folders you choose for each. It shows you every file before writing it.", tries: ["Write a packing list for the weekend", "Find my CV and tell me what is missing"], folders: true },
+        { icon: "head", title: "Remember", note: "Facts and preferences you tell it. You can read, change and delete all of them.", tries: ["Remember that I prefer short answers", "What do you know about me?"], view: "memory", button: "What it knows" },
+        { icon: "play", title: "Routines", note: "Opens your apps in their places and sets things up, under one name.", tries: ["Make a routine called work: Firefox on workspace 1, a terminal on 2, and silent mode"], view: "routines", button: "Your routines" },
+        { icon: "flake", title: "NixOS", note: "Finds packages and options in your own version, and gives the line to add. It never changes your configuration.", tries: ["How do I install Blender?", "How do I turn on Steam in NixOS?"] },
         { icon: "note", title: "Read what you give it", note: "Drop files or text here, or use My screen and My copy. It can explain, translate, shorten or answer.", tries: [] }
     ]
 
@@ -433,7 +485,7 @@ Singleton {
     // The file ones only once there is a folder for them: every word less here
     // makes the first answer faster on a slow computer.
     // A cloud model does not get to look around by itself, unless you allow it.
-    readonly property var curious: ["read_calendar", "list_files", "read_file", "write_file", "list_windows"]
+    readonly property var curious: ["read_calendar", "list_files", "read_file", "write_file", "list_windows", "remember"]
     readonly property var offered: Object.keys(all).filter(name => !Ollama.mayLook && curious.includes(name) ? false : name === "write_file" ? Settings.writeIn.length > 0
         : name === "list_files" || name === "read_file" ? Settings.readIn.length > 0 : true).map(name => ({
         type: "function",

@@ -14,7 +14,8 @@ Item {
     property bool seated: false
     readonly property real room: rider.item ? rider.item.cell * 26 : 0
 
-    width: 380
+    property real wide: 380            // how much room it has
+    width: wide
     height: inner.height + room
 
     Item {
@@ -27,7 +28,7 @@ Item {
             id: bubble
             visible: root.kind === "text"
             x: root.mine ? root.width - width : 0
-            width: Math.min(root.mine ? 320 : 340, words.implicitWidth + 30)
+            width: Math.min(root.wide - (root.mine ? 60 : 40), words.implicitWidth + 30)
             height: words.implicitHeight + 22
             radius: 16
             bottomRightRadius: root.mine ? 5 : 16
@@ -37,7 +38,7 @@ Item {
                 id: words
                 x: 15
                 y: 11
-                width: (root.mine ? 320 : 340) - 30
+                width: root.wide - (root.mine ? 60 : 40) - 30
                 readOnly: true
                 selectByMouse: true
                 wrapMode: TextEdit.Wrap

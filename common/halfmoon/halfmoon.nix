@@ -58,6 +58,11 @@ in
   config = {
     # "qs -c halfmoon" finds it here.
     environment.etc."xdg/quickshell/halfmoon".source = ./.;
+    # Every option of this very version, for the assistant's NixOS help. The
+    # manual pages are made from the same file, so it costs nothing extra.
+    environment.etc."halfmoon/options.json" = lib.mkIf (config.documentation.enable && config.documentation.nixos.enable) {
+      source = "${config.system.build.manual.optionsJSON}/share/doc/nixos/options.json";
+    };
 
     environment.systemPackages = with pkgs; [
       quickshell
@@ -78,6 +83,7 @@ in
       bubblewrap # the sandbox the assistant writes files in
       (pkgs.poppler-utils or pkgs.poppler_utils) # reads PDFs you give the assistant
       unzip # and Word files
+      jq # searches the lists of packages and options for the assistant
     ] ++ lib.optionals touch.enable [
       wvkbd # the on-screen keyboard
       iio-sensor-proxy # which way up it is

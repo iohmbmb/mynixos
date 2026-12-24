@@ -20,9 +20,15 @@ Item {
     width: cell * across
     height: cell * Nival.height(pose)
 
-    readonly property var ice: ({ w: "#FFFFFF", l: "#E4F2F9", s: "#C4DFEC", b: "#A9D0E4", d: "#6E9DB6", k: "#1C3341", c: "#E6B7B4", f: Theme.dim, o: Theme.second, "!": Theme.warn })
+    readonly property var ice: ({ w: "#FFFFFF", l: "#E4F2F9", s: "#C4DFEC", b: "#A9D0E4", d: "#6E9DB6", k: "#1C3341", c: "#E6B7B4", f: Theme.dim, o: Theme.second, "!": Theme.warn, r: "#D98F82", R: "#B66E62", y: "#F0CF7E", g: "#8FB58A", p: "#EBB3C4", P: "#F0CF7E", O: "#E0955A", n: "#2B2F3A", N: "#7F8BA3" })
     readonly property var own: ({ w: "#FFFFFF", l: Theme.text, s: Qt.tint(Theme.text, Qt.alpha(Theme.second, 0.45)), b: Theme.second, d: Qt.darker(Theme.second, 1.5), k: Theme.ink, c: Theme.warn, f: Theme.dim, o: Theme.second, "!": Theme.warn })
-    readonly property var colours: Settings.mascot === "theme" ? own : ice
+    // What it wears keeps its own colours.
+    readonly property var colours: Settings.mascot === "theme" ? Object.assign({}, ice, own) : ice
+
+    // Its clothes follow the date, and it holds a watch while a timer runs.
+    readonly property string look: Settings.dress ? Nival.look(today.date, Config.latitude < 0) : ""
+    readonly property bool clock: Settings.dress && Reminders.timers.some(t => t.at - today.date.getTime() < 21600000)
+    SystemClock { id: today; precision: SystemClock.Minutes }
 
     property int beat: 0
     onMoodChanged: beat = 0
@@ -33,7 +39,7 @@ Item {
         onTriggered: root.beat++
     }
     Repeater {
-        model: Nival.runs(root.pose, root.mood, root.beat)
+        model: Nival.runs(root.pose, root.mood, root.beat, root.look, root.clock)
         Rectangle {
             required property var modelData
             x: modelData.x * root.cell

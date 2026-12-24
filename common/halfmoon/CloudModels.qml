@@ -144,7 +144,7 @@ Item {
         width: parent.width
         spacing: 10
         Label { width: parent.width; visible: Cloud.problem !== ""; wrapMode: Text.WordWrap; maximumLineCount: 5; elide: Text.ElideRight; font.pixelSize: Theme.px(13); color: Theme.warn; text: Cloud.problem }
-        ToggleRow { width: parent.width; visible: root.hasKey; text: "May look at my calendar and files"; on: Settings.cloudLooks; onFlipped: Settings.cloudLooks = !Settings.cloudLooks }
+        ToggleRow { width: parent.width; visible: root.hasKey; text: "May see my calendar, files, memory"; on: Settings.cloudLooks; onFlipped: Settings.cloudLooks = !Settings.cloudLooks }
         ToggleRow { width: parent.width; visible: root.hasKey; text: "Use its skills"; on: Settings.skills; onFlipped: Settings.skills = !Settings.skills }
         Row {
             visible: root.hasKey
