@@ -2,15 +2,8 @@ import QtQuick
 import Quickshell
 
 // Updates, and the versions you can go back to.
-FloatingWindow {
+Item {
     id: win
-    title: "Halfmoon System"
-    implicitWidth: 720
-    implicitHeight: 780
-    minimumSize: Qt.size(560, 440)
-    color: Theme.panel
-    onVisibleChanged: if (!visible) Ui.systemWindow = false
-    onClosed: Ui.systemWindow = false
     Component.onCompleted: Versions.look()
 
     property int opened: 0             // the version whose changes are showing
@@ -33,7 +26,6 @@ FloatingWindow {
     Timer { id: unsure; interval: 5000; onTriggered: win.sure = "" }
 
     Heading { x: 24; y: 14; height: 40; text: "System" }
-    IconButton { anchors.right: parent.right; anchors.rightMargin: 22; y: 14; width: 40; height: 40; icon: "x"; iconSize: 15; onClicked: Ui.systemWindow = false }
 
     Flickable {
         x: 22

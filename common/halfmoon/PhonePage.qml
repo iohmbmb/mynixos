@@ -3,22 +3,14 @@ import Quickshell
 import "lib/logic.js" as Logic
 
 // Pair your phone, see its battery, send it files.
-FloatingWindow {
+Item {
     id: win
-    title: "Halfmoon Phone"
-    implicitWidth: 600
-    implicitHeight: 640
-    minimumSize: Qt.size(500, 400)
-    color: Theme.panel
-    onVisibleChanged: if (!visible) Ui.phoneWindow = false
-    onClosed: Ui.phoneWindow = false
     Component.onCompleted: { Phone.watchers++; Phone.act("refresh"); }
     Component.onDestruction: Phone.watchers--
 
     property string leaving: ""
 
     Heading { x: 24; y: 14; height: 40; text: "Phone" }
-    IconButton { anchors.right: parent.right; anchors.rightMargin: 22; y: 14; width: 40; height: 40; icon: "x"; iconSize: 15; onClicked: Ui.phoneWindow = false }
 
     Flickable {
         x: 22

@@ -3,15 +3,8 @@ import Quickshell
 import "lib/logic.js" as Logic
 
 // Print files: drop them here, choose a printer, print.
-FloatingWindow {
+Item {
     id: win
-    title: "Halfmoon Print"
-    implicitWidth: 720
-    implicitHeight: 720
-    minimumSize: Qt.size(560, 420)
-    color: Theme.panel
-    onVisibleChanged: if (!visible) Ui.printWindow = false
-    onClosed: Ui.printWindow = false
     Component.onCompleted: Printers.watchers++
     Component.onDestruction: Printers.watchers--
 
@@ -23,7 +16,6 @@ FloatingWindow {
     property bool adding: false
 
     Heading { x: 24; y: 14; height: 40; text: "Print" }
-    IconButton { anchors.right: parent.right; anchors.rightMargin: 22; y: 14; width: 40; height: 40; icon: "x"; iconSize: 15; onClicked: Ui.printWindow = false }
 
     Flickable {
         x: 22

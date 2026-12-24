@@ -75,7 +75,7 @@ Singleton {
                 const left = root.sent.filter(id => now.jobs.some(j => j.id === id));
                 if (left.length < root.sent.length) {
                     if (left.length === 0)
-                        Notifs.say("print", "Printing is done", "", () => Ui.printWindow = true);
+                        Notifs.say("print", "Printing is done", "", () => Ui.command = "print");
                     root.sent = left;
                 }
             }

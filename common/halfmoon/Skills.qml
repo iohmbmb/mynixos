@@ -15,7 +15,7 @@ import "lib/logic.js" as Logic
 Singleton {
     id: root
 
-    readonly property var windows: ({ calendar: "calendarWindow", monitor: "monitorWindow", mixer: "mixerWindow", network: "networkWindow", files: "filesWindow", gestures: "gesturesWindow", print: "printWindow", sleep: "sleepWindow", system: "systemWindow", screens: "screensWindow", phone: "phoneWindow", focus: "focusWindow" })
+    readonly property var windows: ({ calendar: "calendarWindow", monitor: "monitorWindow", mixer: "mixerWindow", network: "networkWindow", files: "filesWindow", gestures: "gesturesWindow", print: "command:print", sleep: "command:sleep", system: "command:system", screens: "command:screens", phone: "command:phone", focus: "command:focus" })
     // What a routine may hold. Nothing that writes, reads your files or powers off.
     readonly property var steps: ["open_app", "close_app", "show_workspace", "set_switch", "set_level", "play_sound_on", "control_music", "set_timer", "focus_timer"]
     readonly property var switches: ({
@@ -205,7 +205,7 @@ Singleton {
                     if (screen === "") return "Error: there is no workspace " + a.workspace;
                     Hypr.show(n, screen);
                 }
-                if (own) Ui[own] = true;
+                if (own) Ui.show(own, true);
                 else Tools.launch(entry);
                 return "Opened " + (own ? a.name : entry.name);
             }
@@ -259,7 +259,7 @@ Singleton {
             says: a => "Look at the open apps",
             // Names only: a window's title could be written by a web page.
             run: a => {
-                const own = Object.keys(root.windows).filter(w => Ui[root.windows[w]]).map(w => w + " (part of the shell)");
+                const own = Object.keys(root.windows).filter(w => Ui.shown(root.windows[w])).map(w => w + " (part of the shell)");
                 return own.concat(root.opened().map(w => root.nameOf(w) + ", workspace " + (w.workspace?.name ?? "?"))).join("\n") || "Nothing is open";
             }
         },
@@ -269,21 +269,21 @@ Singleton {
             must: ["name"],
             // Closing can lose work, so more than one window or a terminal always asks.
             care: a => {
-                if (Ui[root.ownWindow(a.name)])
+                if (Ui.shown(root.ownWindow(a.name)))
                     return "free";
                 const found = root.matching(a);
                 return found.length > 1 || found.some(w => /kitty|term|foot|alacritty|konsole|ghostty/i.test(root.classOf(w))) ? "always" : "outside";
             },
             says: a => {
-                const found = Ui[root.ownWindow(a.name)] ? [] : root.matching(a);
+                const found = Ui.shown(root.ownWindow(a.name)) ? [] : root.matching(a);
                 if (root.everything(a.name))
                     return "Close all apps" + (a.workspace ? " on workspace " + a.workspace : "") + ": " + (Array.from(new Set(found.map(w => root.nameOf(w)))).join(", ") || "none open");
                 return "Close " + (found.length === 0 ? a.name : root.nameOf(found[0]) + (found.length > 1 ? " (" + found.length + " windows)" : "")) + (a.workspace ? " on workspace " + a.workspace : "");
             },
             run: a => {
                 const own = root.ownWindow(a.name);
-                if (Ui[own]) {
-                    Ui[own] = false;
+                if (Ui.shown(own)) {
+                    Ui.show(own, false);
                     return "Closed";
                 }
                 const found = root.matching(a);

@@ -18,12 +18,20 @@ Singleton {
     property bool networkWindow: false
     property bool filesWindow: false
     property bool gesturesWindow: false
-    property bool sleepWindow: false
-    property bool printWindow: false
-    property bool systemWindow: false
-    property bool screensWindow: false
-    property bool phoneWindow: false
-    property bool focusWindow: false
+    // The page of the Command Center that is open, or "" when it is closed.
+    property string command: ""
+    property string lastCommand: "focus"
+    onCommandChanged: if (command !== "") lastCommand = command
+    function toggleCommand(name) { command = command === name ? "" : name; }
+    // The shell's own windows by one name, for the assistant: "filesWindow", or
+    // "command:print" for a page.
+    function shown(name) { return name.startsWith("command:") ? command === name.slice(8) : name !== "" && !!root[name]; }
+    function show(name, yes) {
+        if (name.startsWith("command:"))
+            command = yes ? name.slice(8) : "";
+        else
+            root[name] = yes;
+    }
     property bool quick: false         // the quick question box
     onQuickChanged: if (quick) letGo()
     property bool locked: false

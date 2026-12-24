@@ -74,7 +74,7 @@ Column {
         text: "Sleep and lock"
         onClicked: {
             Ui.close();
-            Ui.sleepWindow = true;
+            Ui.command = "sleep";
         }
     }
 }

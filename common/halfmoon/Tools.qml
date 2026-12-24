@@ -215,7 +215,7 @@ Singleton {
                 if (root.rebuildFailed)
                     Notifs.say("flake", name + " did not work", "Click to see what the error means", () => Ollama.explainRebuild());
                 else
-                    Notifs.say("flake", name + " is done", "", () => Ui.systemWindow = true);
+                    Notifs.say("flake", name + " is done", "", () => Ui.command = "system");
                 if (waiting.after)
                     waiting.after();
             }

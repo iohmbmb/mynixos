@@ -3,15 +3,8 @@ import Quickshell
 import "lib/logic.js" as Logic
 
 // Arrange your screens by dragging them, and choose how each one looks.
-FloatingWindow {
+Item {
     id: win
-    title: "Halfmoon Screens"
-    implicitWidth: 760
-    implicitHeight: 780
-    minimumSize: Qt.size(600, 460)
-    color: Theme.panel
-    onVisibleChanged: if (!visible) Ui.screensWindow = false
-    onClosed: Ui.screensWindow = false
     Component.onCompleted: Screens.look()
 
     property string picked: ""
@@ -27,7 +20,6 @@ FloatingWindow {
     }
 
     Heading { x: 24; y: 14; height: 40; text: "Screens" }
-    IconButton { anchors.right: parent.right; anchors.rightMargin: 22; y: 14; width: 40; height: 40; icon: "x"; iconSize: 15; onClicked: Ui.screensWindow = false }
 
     // The arrangement
     Rectangle {

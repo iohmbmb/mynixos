@@ -43,12 +43,12 @@ Copy `config.example.json` to `~/.config/halfmoon/config.json` and change what y
 | `searchUrl` | Where the assistant searches. `http://127.0.0.1:8899` by default, the SearXNG that `halfmoon.nix` starts |
 | `holidays` | Public holidays: `FR`, `FR-ALSACE`, `BE`, `LU`, `DE`, or empty for none |
 | `remindBefore` | Minutes before an event you are told, `0` for never |
-| `lockAfter`, `screenOffAfter`, `sleepAfter` | Minutes without touching anything: 10, 12 and 20. `0` for never. Sleep is for battery only here. What you choose in the Sleep window wins over these |
+| `lockAfter`, `screenOffAfter`, `sleepAfter` | Minutes without touching anything: 10, 12 and 20. `0` for never. Sleep is for battery only here. What you choose on the Sleep page wins over these |
 | `passwordPrompts` | `false` keeps another program for admin passwords |
 | `sharedFolder` | Where your events are kept, `~/.local/share/halfmoon/shared` by default |
 | `privateApps` | What you copy while one of these apps is in front is never saved. `["keepassxc", "bitwarden", "1password"]` by default |
 | `font`, `mono` | Figtree and IBM Plex Mono by default |
-| `flake` | Folder of your NixOS configuration, for the System window. Found by itself in `~/.config/nixos`, `~/nixos`, `~/dotfiles` or `/etc/nixos` |
+| `flake` | Folder of your NixOS configuration, for the System page. Found by itself in `~/.config/nixos`, `~/nixos`, `~/dotfiles` or `/etc/nixos` |
 | `rebuild` | The command that rebuilds. By default one that fits the folder above. If you use an alias, put here what it stands for |
 | `textScale` | Size of all text. 1.1 by default, 1 is smaller, 1.2 is bigger |
 
@@ -135,7 +135,7 @@ Changes travel when both are on. Nextcloud or another tool works too: point `sha
 
 ## When you are away
 
-The screen locks after 10 minutes, and before the computer sleeps, also when you close the lid. Videos, calls, recording and "Stay awake" hold the timer back. The times, sleeping when plugged in and the closed lid are in **Sleep and lock** (launcher, control centre, battery panel). Until your password has opened the lock once, it lets go by itself after 30 seconds. If you use hypridle, remove it.
+The screen locks after 10 minutes, and before the computer sleeps, also when you close the lid. Videos, calls, recording and "Stay awake" hold the timer back. The times, sleeping when plugged in and the closed lid are on the **Sleep** page of the Command Center (also in the battery panel). Until your password has opened the lock once, it lets go by itself after 30 seconds. If you use hypridle, remove it.
 
 ## Shortcuts
 
@@ -161,16 +161,16 @@ Then rebuild and restart the computer. Open "Gestures" in the launcher to choose
 - The keyboard is wvkbd. The lock and login screens have their own.
 - To check the switch: `sudo libinput debug-events`, fold the screen, and look for `SWITCH_TOGGLE`.
 
-## System, screens, phone and focus
+## The Command Center
 
-All four are in the launcher and in the control centre.
+One app with a page for each: Focus, Phone, Screens, Sleep, Print and System. Open it with the button at the top right of the control centre, or type its name or that of a page in the launcher.
 
 - **System** looks for updates without changing anything. *Update now* renews `flake.lock` and rebuilds in a terminal, where you type your password. If that fails, `flake.lock` goes back to what it was. It also shows what changed in each version, goes back to one, and removes old ones.
 - **Screens** arranges your monitors. A change goes back by itself after 15 seconds unless you keep it. What you keep belongs to exactly the screens that are connected, and wins over the monitor lines in your Hyprland settings.
 - **Phone** needs `halfmoon.phone = true;` in your NixOS configuration, and the KDE Connect app on the phone. It opens ports 1714 to 1764.
 - **Focus** alternates work and breaks, silent while you work. A routine can start it too.
 
-From a key: `qs ipc -c halfmoon call shell system`, or `screens`, `phone`, `focusTimer`.
+From a key: `qs ipc -c halfmoon call shell commandCenter`, or straight to a page with `focusTimer`, `phone`, `screens`, `sleep`, `printer` or `system`.
 
 ## Printing
 

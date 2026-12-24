@@ -68,13 +68,13 @@ Singleton {
         const n = round;
         if (resting) {
             if (told)
-                Reminders.ring("focus", "Back to work", "Round " + (n + 1) + ", " + work + " min", () => Ui.focusWindow = true);
+                Reminders.ring("focus", "Back to work", "Round " + (n + 1) + ", " + work + " min", () => Ui.command = "focus");
             enter("work", n + 1);
         } else {
             hush(false);
             enter("rest", n);
             if (told)
-                Reminders.ring("focus", "Time for a break", Math.round(length("rest", n) / 60000) + " min. Well done", () => Ui.focusWindow = true);
+                Reminders.ring("focus", "Time for a break", Math.round(length("rest", n) / 60000) + " min. Well done", () => Ui.command = "focus");
         }
     }
     Timer {

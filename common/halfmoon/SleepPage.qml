@@ -3,15 +3,8 @@ import Quickshell
 import Quickshell.Services.UPower
 
 // Whether and when the computer locks, goes dark and sleeps.
-FloatingWindow {
+Item {
     id: win
-    title: "Halfmoon Sleep"
-    implicitWidth: 620
-    implicitHeight: 700
-    minimumSize: Qt.size(560, 420)
-    color: Theme.panel
-    onVisibleChanged: if (!visible) Ui.sleepWindow = false
-    onClosed: Ui.sleepWindow = false
 
     readonly property bool portable: UPower.displayDevice?.isLaptopBattery ?? false
     function say(m) { return m === 0 ? "Never" : m >= 60 ? (m / 60) + " h" : m + " min"; }
@@ -19,12 +12,11 @@ FloatingWindow {
     Heading { x: 24; y: 14; height: 40; text: "Sleep and lock" }
     Row {
         anchors.right: parent.right
-        anchors.rightMargin: 22
+        anchors.rightMargin: 70
         y: 14
         spacing: 8
         TextButton { height: 40; text: "Lock now"; onClicked: Ui.lockRequested() }
         TextButton { height: 40; text: "Sleep now"; onClicked: Rest.sleepNow() }
-        IconButton { width: 40; height: 40; icon: "x"; iconSize: 15; onClicked: Ui.sleepWindow = false }
     }
 
     Flickable {

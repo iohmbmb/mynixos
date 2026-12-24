@@ -54,7 +54,7 @@ Column {
         button: "Open"
         onPressed: {
             Ui.close();
-            Ui.systemWindow = true;
+            Ui.command = "system";
         }
     }
     TextButton {

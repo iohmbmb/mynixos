@@ -55,28 +55,8 @@ ShellRoot {
         GesturesWindow {}
     }
     LazyLoader {
-        active: Ui.sleepWindow
-        SleepWindow {}
-    }
-    LazyLoader {
-        active: Ui.printWindow
-        PrintWindow {}
-    }
-    LazyLoader {
-        active: Ui.systemWindow
-        SystemWindow {}
-    }
-    LazyLoader {
-        active: Ui.screensWindow
-        ScreensWindow {}
-    }
-    LazyLoader {
-        active: Ui.phoneWindow
-        PhoneWindow {}
-    }
-    LazyLoader {
-        active: Ui.focusWindow
-        FocusWindow {}
+        active: Ui.command !== ""
+        CommandWindow {}
     }
     LazyLoader {
         active: Ui.quick && !Ui.locked
@@ -113,12 +93,13 @@ ShellRoot {
         function network(): void { Ui.networkWindow = !Ui.networkWindow; }
         function files(): void { Ui.filesWindow = !Ui.filesWindow; }
         function gestures(): void { Ui.gesturesWindow = !Ui.gesturesWindow; }
-        function sleep(): void { Ui.sleepWindow = !Ui.sleepWindow; }
-        function printer(): void { Ui.printWindow = !Ui.printWindow; }
-        function system(): void { Ui.systemWindow = !Ui.systemWindow; }
-        function screens(): void { Ui.screensWindow = !Ui.screensWindow; }
-        function phone(): void { Ui.phoneWindow = !Ui.phoneWindow; }
-        function focusTimer(): void { Ui.focusWindow = !Ui.focusWindow; }
+        function sleep(): void { Ui.toggleCommand("sleep"); }
+        function printer(): void { Ui.toggleCommand("print"); }
+        function commandCenter(): void { Ui.toggleCommand(Ui.command || Ui.lastCommand); }
+        function system(): void { Ui.toggleCommand("system"); }
+        function screens(): void { Ui.toggleCommand("screens"); }
+        function phone(): void { Ui.toggleCommand("phone"); }
+        function focusTimer(): void { Ui.toggleCommand("focus"); }
         function keyboard(): void { Touch.perform("keyboard"); }
         function overview(): void { Ui.toggleOverview(Ui.focusedScreen()); }
         function keys(): void { Ui.openLauncher(Ui.focusedScreen(), "Keys"); }

@@ -62,7 +62,7 @@ Singleton {
                 for (const p of d.phones.filter(p => p.paired && p.charge >= 0)) {
                     const old = root.list.find(o => o.id === p.id);
                     if (p.charge <= 15 && !p.charging && old && old.charge > 15)
-                        Notifs.say("bat", p.name + " is at " + p.charge + "%", "Time to charge your phone", () => Ui.phoneWindow = true);
+                        Notifs.say("bat", p.name + " is at " + p.charge + "%", "Time to charge your phone", () => Ui.command = "phone");
                 }
                 root.list = d.phones;
             }
@@ -71,6 +71,6 @@ Singleton {
     Process {
         id: sender
         property string what: ""
-        onExited: code => Notifs.say("send", code === 0 ? "On its way" : "Could not send it", what, () => Ui.phoneWindow = true, code === 0)
+        onExited: code => Notifs.say("send", code === 0 ? "On its way" : "Could not send it", what, () => Ui.command = "phone", code === 0)
     }
 }

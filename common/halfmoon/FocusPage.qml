@@ -2,18 +2,10 @@ import QtQuick
 import Quickshell
 
 // The focus timer, with company.
-FloatingWindow {
+Item {
     id: win
-    title: "Halfmoon Focus"
-    implicitWidth: 460
-    implicitHeight: 620
-    minimumSize: Qt.size(400, 420)
-    color: Theme.panel
-    onVisibleChanged: if (!visible) Ui.focusWindow = false
-    onClosed: Ui.focusWindow = false
 
     Heading { x: 24; y: 14; height: 40; text: "Focus" }
-    IconButton { anchors.right: parent.right; anchors.rightMargin: 22; y: 14; width: 40; height: 40; icon: "x"; iconSize: 15; onClicked: Ui.focusWindow = false }
 
     Flickable {
         x: 22

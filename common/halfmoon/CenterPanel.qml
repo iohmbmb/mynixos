@@ -18,23 +18,35 @@ Column {
     // The bell opens on notifications again next time.
     Component.onDestruction: Ui.centerTab = "Notifications"
 
+    Item {
+        width: parent.width
+        height: 36
+        Heading { height: parent.height; text: "Control centre" }
+        Press {
+            anchors.right: parent.right
+            width: opener.implicitWidth + 24
+            height: parent.height
+            idle: Theme.raised
+            onClicked: {
+                Ui.close();
+                Ui.command = Ui.lastCommand;
+            }
+            Row {
+                id: opener
+                anchors.centerIn: parent
+                spacing: 8
+                Icon { anchors.verticalCenter: parent.verticalCenter; name: "grid"; size: 15 }
+                Label { anchors.verticalCenter: parent.verticalCenter; text: "Command Center"; font.pixelSize: Theme.px(13); font.weight: Font.DemiBold }
+            }
+        }
+    }
+
     Row {
         spacing: 8
         Tile { width: 91; icon: "mute"; text: "Silent"; active: Settings.silent; onClicked: Settings.silent = !Settings.silent }
         Tile { width: 91; icon: "moon"; text: "Night light"; active: Settings.nightLight; onClicked: Settings.nightLight = !Settings.nightLight }
         Tile { width: 91; icon: "cup"; text: "Stay awake"; active: Tools.awake; onClicked: Tools.awake = !Tools.awake }
         Tile { width: 91; icon: "rec"; text: Tools.recording ? "Stop" : "Record"; active: Tools.recording; onClicked: Tools.toggleRecording() }
-    }
-
-    Grid {
-        columns: 3
-        spacing: 8
-        TextButton { width: 124; height: 34; size: 13; text: Focus.on ? (Focus.resting ? "Break " : "Focus ") + Focus.brief : "Focus"; onClicked: { Ui.close(); Ui.focusWindow = true; } }
-        TextButton { width: 124; height: 34; size: 13; text: Phone.phone && Phone.phone.charge >= 0 ? "Phone " + Phone.phone.charge + "%" : "Phone"; onClicked: { Ui.close(); Ui.phoneWindow = true; } }
-        TextButton { width: 124; height: 34; size: 13; text: "Screens"; onClicked: { Ui.close(); Ui.screensWindow = true; } }
-        TextButton { width: 124; height: 34; size: 13; text: Tools.awake && Rest.until > 0 ? "Awake " + Rest.left : "Sleep"; onClicked: { Ui.close(); Ui.sleepWindow = true; } }
-        TextButton { width: 124; height: 34; size: 13; text: Printers.sent.length > 0 ? "Printing..." : "Print"; onClicked: { Ui.close(); Ui.printWindow = true; } }
-        TextButton { width: 124; height: 34; size: 13; text: "System"; onClicked: { Ui.close(); Ui.systemWindow = true; } }
     }
 
     // Timers that are running
