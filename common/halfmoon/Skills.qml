@@ -285,7 +285,7 @@ Singleton {
                     return "Closed";
                 }
                 const found = root.matching(a);
-                if (found.length === 0) return "Error: no open window matches. Open now: " + (Array.from(new Set(root.opened().map(w => root.nameOf(w)))).join(", ") || "nothing");
+                if (found.length === 0) return !Ollama.mayLook ? "Error: no open window matches" : "Error: no open window matches. Open now: " + (Array.from(new Set(root.opened().map(w => root.nameOf(w)))).join(", ") || "nothing");
                 for (const w of found)
                     w.wayland?.close();
                 return "Asked " + (root.everything(a.name) ? "all apps" : root.nameOf(found[0])) + " to close" + (found.length > 1 ? " (" + found.length + " windows)" : "") + ". An app with unsaved work may still ask the user.";
@@ -432,13 +432,15 @@ Singleton {
     // What the model is told it can call.
     // The file ones only once there is a folder for them: every word less here
     // makes the first answer faster on a slow computer.
-    readonly property var offered: Object.keys(all).filter(name => name === "write_file" ? Settings.writeIn.length > 0
+    // A cloud model does not get to look around by itself, unless you allow it.
+    readonly property var curious: ["read_calendar", "list_files", "read_file", "write_file", "list_windows"]
+    readonly property var offered: Object.keys(all).filter(name => !Ollama.mayLook && curious.includes(name) ? false : name === "write_file" ? Settings.writeIn.length > 0
         : name === "list_files" || name === "read_file" ? Settings.readIn.length > 0 : true).map(name => ({
         type: "function",
         function: { name: name, description: all[name].about, parameters: { type: "object", properties: all[name].needs, required: all[name].must } }
     }))
 
-    function known(name) { return Object.keys(all).includes(name); }
+    function known(name) { return Object.keys(all).includes(name) && (Ollama.mayLook || !curious.includes(name)); }
     function mustAsk(name, args, outside) {
         const care = all[name].care(args);
         return care === "always" || (care === "outside" && outside);

@@ -590,3 +590,241 @@ function printers(out) {
     list.sort((a, b) => (b.usual - a.usual) || (b.added - a.added) || (a.nice < b.nice ? -1 : 1));
     return { on: true, list: list, jobs: jobs };
 }
+
+// --- Cloud models. They all speak the same language, with small differences.
+
+// The chat as Ollama wants it, turned into what a cloud service wants.
+function cloudMessages(list, service) {
+    const kinds = { "/9j": "jpeg", "iVB": "png", "R0l": "gif", "Ukl": "webp" };
+    const out = [];
+    let open = [];         // calls that have no result yet
+    let number = 0;
+    // A service refuses the whole chat when one result is missing.
+    const close = () => {
+        for (const id of open)
+            out.push({ role: "tool", tool_call_id: id, content: "No result" });
+        open = [];
+    };
+    for (const t of list) {
+        if (t.role === "tool") {
+            if (open.length > 0)
+                out.push({ role: "tool", tool_call_id: open.shift(), content: t.content });
+            continue;
+        }
+        close();
+        if (t.role === "assistant" && (t.tool_calls || []).length > 0) {
+            const calls = t.tool_calls.map((c, i) => {
+                // Nine letters and digits: the strictest of them wants exactly that.
+                const id = "hm" + String(1000000 + number++);
+                open.push(id);
+                const call = { id: id, type: "function", function: { name: c.function.name, arguments: JSON.stringify(c.function.arguments || {}) } };
+                // Gemini wants its own note back, or this word when there is none.
+                if (service === "google")
+                    call.extra_content = c.extra_content || (i === 0 ? { google: { thought_signature: "skip_thought_signature_validator" } } : undefined);
+                return call;
+            });
+            out.push({ role: "assistant", content: t.content || null, tool_calls: calls });
+        } else if ((t.images || []).length > 0) {
+            out.push({ role: t.role, content: [{ type: "text", text: t.content }].concat(t.images.map(b => ({
+                type: "image_url", image_url: { url: "data:image/" + (kinds[b.slice(0, 3)] || "png") + ";base64," + b }
+            }))) });
+        } else if (t.content) {
+            out.push({ role: t.role, content: t.content });
+        }
+    }
+    close();
+    return out;
+}
+// Only what was said to this service. The rest of the chat stays here.
+function onlyFrom(turns, place) {
+    let start = turns.length;
+    while (start > 0 && (turns[start - 1].place || "") === place)
+        start--;
+    return turns.slice(start);
+}
+function cloudStart() { return { answer: "", calls: [], trouble: "", thinking: false, read: 0, wrote: 0 }; }
+// One line of the answer, added to what came before.
+function cloudLine(got, line) {
+    if (line.slice(0, 5) !== "data:")
+        return;
+    let part;
+    try { part = JSON.parse(line.slice(5)); } catch (e) { return; }
+    if (part.error)
+        got.trouble = part.error.message || String(part.error);
+    if (part.usage) {
+        got.read = part.usage.prompt_tokens || got.read;
+        got.wrote = part.usage.completion_tokens || got.wrote;
+    }
+    const delta = ((part.choices || [])[0] || {}).delta;
+    if (!delta)
+        return;
+    if (typeof delta.content === "string")
+        got.answer += delta.content;
+    else
+        for (const piece of delta.content || []) {
+            if (piece.type === "text")
+                got.answer += piece.text || "";
+            else
+                got.thinking = true;
+        }
+    if (delta.reasoning || delta.reasoning_content)
+        got.thinking = true;
+    for (const c of delta.tool_calls || []) {
+        const at = c.index === undefined || c.index === null ? -1 : c.index;
+        const last = got.calls[got.calls.length - 1];
+        let call = at < 0 ? last : got.calls.filter(x => x.at === at).pop();
+        // Some give every call the same number, and only a new id tells them apart.
+        if (!call || (c.id && call.id && c.id !== call.id)) {
+            call = { at: at, id: "", name: "", text: "", extra: null };
+            got.calls.push(call);
+        }
+        call.id = c.id || call.id;
+        call.name = (c.function || {}).name || call.name;
+        call.text += (c.function || {}).arguments || "";
+        call.extra = c.extra_content || call.extra;
+    }
+}
+// The calls the way the rest of the assistant knows them. Cut-off ones lose
+// everything, so that half a file is never written.
+function cloudCalls(got) {
+    return got.calls.filter(c => c.name !== "").map(c => {
+        let args = {};
+        try { args = JSON.parse(c.text || "{}") || {}; } catch (e) {}
+        const call = { function: { name: c.name, arguments: typeof args === "object" && !Array.isArray(args) ? args : {} } };
+        if (c.extra)
+            call.extra_content = c.extra;
+        return call;
+    });
+}
+function cloudTrouble(status, text, name, key) {
+    let said = "";
+    try {
+        let o = JSON.parse(text);
+        if (Array.isArray(o))
+            o = o[0];
+        const e = o.error || o;
+        said = typeof e === "string" ? e : e.message || o.message || o.detail || "";
+        if (typeof said !== "string")
+            said = JSON.stringify(said);
+    } catch (e) {}
+    if (key)
+        said = said.split(key).join("[key]");
+    said = said.replace(/\s+/g, " ").slice(0, 300);
+    const what = status === 0 ? name + " cannot be reached. Check your connection."
+        : status === 401 || status === 403 ? name + " did not accept your key."
+        : status === 402 ? "Your account at " + name + " has no credit left."
+        : status === 429 ? name + " says you reached a limit, or have no credit left."
+        : status === 404 ? name + " does not know this model any more. Pick another one."
+        : status >= 500 ? name + " has a problem right now. Try again later."
+        : name + " did not accept this (" + status + ").";
+    return what + (said !== "" ? "\n\nIt says: " + said : "");
+}
+// What a service offers, without what cannot chat. can is empty when it does not say.
+function cloudModels(text, service) {
+    let list;
+    try {
+        const o = JSON.parse(text);
+        list = Array.isArray(o) ? o : o.data || o.models || [];
+    } catch (e) {
+        return null;
+    }
+    const seen = {};
+    const out = [];
+    for (const m of list) {
+        const id = String(m.id || m.name || "").replace(/^models\//, "");
+        if (id === "" || seen[id] || (m.capabilities && m.capabilities.completion_chat === false)
+            || /embed|whisper|tts|dall-e|moderation|transcri|realtime|(^|[-\/])(audio|image|sora|veo|imagen|lyria|aqa|ocr|babbage|davinci)([-.\/]|$)/i.test(id))
+            continue;
+        seen[id] = true;
+        let can = null;
+        if (m.supported_parameters)
+            can = ["completion"].concat(m.supported_parameters.includes("tools") ? ["tools"] : [], ((m.architecture || {}).input_modalities || []).includes("image") ? ["vision"] : []);
+        else if (service === "mistral" && m.capabilities)
+            can = ["completion"].concat(m.capabilities.function_calling ? ["tools"] : [], m.capabilities.vision ? ["vision"] : []);
+        out.push({ name: id, can: can });
+    }
+    return out.sort((a, b) => a.name < b.name ? -1 : 1);
+}
+// Where a key may be sent: never in the open, except to this computer or your home.
+function cloudAddress(text) {
+    const url = text.trim().replace(/\/+$/, "").replace(/\/chat\/completions$/, "");
+    if (/^https:\/\/[^\s\/@]+(\/[^\s@?#]*)?$/i.test(url))
+        return url;
+    return /^http:\/\/(localhost|127\.0\.0\.1|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+)(:\d+)?(\/[^\s@?#]*)?$/i.test(url) ? url : "";
+}
+
+// The mascot, a snowflake on a grid of 25 by 25. Gives rows of cells as
+// { x, y, w, c }, with c the name of a colour in Mascot.qml.
+function flake(mood, frame, blink) {
+    const cells = {};
+    const put = (x, y, c) => { if (x >= 0 && x < 25 && y >= 0 && y < 25) cells[y * 25 + x] = c; };
+    if (mood === "sleep") {
+        // Melted to a mound of snow
+        [4, 6, 8, 9, 9, 10, 10, 11, 11].forEach((w, i) => {
+            for (let x = 12 - w; x <= 12 + w; x++)
+                put(x, 12 + i, i < 4 ? "light" : i < 8 ? "body" : "dark");
+        });
+        [[9, 12], [8, 12], [7, 13], [6, 13], [5, 14]].forEach(p => put(p[0], p[1], "shine"));
+        [[7, 15], [8, 16], [9, 15], [15, 15], [16, 16], [17, 15], [11, 17], [12, 18], [13, 17]].forEach(p => put(p[0], p[1], "ink"));
+        const up = frame % 2;
+        [[18, 7], [19, 7], [20, 7], [20, 8], [19, 9], [18, 10], [19, 10], [20, 10]].forEach(p => put(p[0], p[1] - up, "faint"));
+        [[22, 3], [23, 3], [23, 4], [22, 5], [23, 5]].forEach(p => put(p[0], p[1] - up, "faint"));
+    } else {
+        // The same branch on four sides, or on the four corners
+        const around = (a, b, c) => [[a, b], [b, a]].forEach(p => [1, -1].forEach(s => [1, -1].forEach(t => put(12 + s * p[0], 12 + t * p[1], c))));
+        const turned = mood === "think" && frame % 2 === 1;
+        if (turned) {
+            for (let i = 5; i < 11; i++)
+                around(i, i, "body");
+            around(9, 6, "body");
+            around(8, 6, "body");
+            around(7, 0, "dark");
+            around(8, 0, "dark");
+        } else {
+            for (let i = 6; i < 13; i++)
+                around(i, 0, "body");
+            around(9, 1, "body");
+            around(10, 2, "body");
+            around(12, 1, "light");
+            if (mood !== "think") {
+                for (let i = 5; i < 10; i++)
+                    around(i, i, "dark");
+                around(9, 7, "dark");
+            }
+        }
+        for (let x = -6; x < 7; x++)
+            for (let y = -6; y < 7; y++)
+                if (Math.abs(x) + Math.abs(y) < 10)
+                    put(12 + x, 12 + y, x + y < 6 ? "light" : "shade");
+        [[-6, -3], [-6, -2], [-5, -4], [-4, -5], [-3, -6], [-2, -6]].forEach(p => put(12 + p[0], 12 + p[1], "shine"));
+        const smile = [[-2, 2], [-1, 3], [0, 3], [1, 3], [2, 2]];
+        const faces = {
+            ready: (blink ? [[-3, -1], [3, -1]] : [[-3, -2], [-3, -1], [3, -2], [3, -1]]).concat(smile),
+            think: [[-3, -3], [-2, -3], [-3, -2], [-2, -2], [3, -3], [4, -3], [3, -2], [4, -2], [0, 2], [1, 2]],
+            happy: [[-4, -1], [-3, -2], [-2, -1], [4, -1], [3, -2], [2, -1], [-1, 1], [0, 1], [1, 1], [-1, 2], [0, 2], [1, 2], [0, 3]],
+            ask: [[-3, -2], [-3, -1], [-2, -2], [-2, -1], [3, -2], [3, -1], [2, -2], [2, -1], [4, -5], [3, -4], [2, -4], [0, 2], [0, 3]]
+        };
+        (faces[mood] || faces.ready).forEach(p => put(12 + p[0], 12 + p[1], "ink"));
+        if (mood === "ready" || mood === "happy") {
+            put(7, 13, "cheek");
+            put(17, 13, "cheek");
+        }
+        if (mood === "ask" && frame % 2 === 0)
+            [1, 2, 3, 4, 6].forEach(y => [22, 23].forEach(x => put(x, y, "warn")));
+        if (mood === "happy")
+            (frame % 2 ? [[5, 3], [22, 8], [17, 22], [2, 17]] : [[20, 2], [3, 7], [22, 17], [6, 22]]).forEach(p => put(p[0], p[1], "shine"));
+    }
+    const rows = [];
+    for (let y = 0; y < 25; y++)
+        for (let x = 0; x < 25; x++) {
+            const c = cells[y * 25 + x];
+            const last = rows[rows.length - 1];
+            if (!c)
+                continue;
+            if (last && last.y === y && last.c === c && last.x + last.w === x)
+                last.w++;
+            else
+                rows.push({ x: x, y: y, w: 1, c: c });
+        }
+    return rows;
+}

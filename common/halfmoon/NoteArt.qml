@@ -23,10 +23,19 @@ Item {
             sourceSize.height: 96
         }
     }
+    readonly property string icon: root.note?.run ? root.note.icon || "bell" : "bell"
+    readonly property bool mascot: icon.startsWith("mascot")
+    Mascot {
+        anchors.centerIn: parent
+        visible: root.mascot
+        size: root.size
+        still: true
+        mood: root.mascot ? root.icon.split(" ")[1] : "ready"
+    }
     Icon {
         anchors.centerIn: parent
-        visible: art.status !== Image.Ready
-        name: root.note?.run ? root.note.icon || "bell" : "bell"
+        visible: art.status !== Image.Ready && !root.mascot
+        name: root.icon
         size: 20
         color: Theme.accent
     }

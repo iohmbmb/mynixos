@@ -15,8 +15,13 @@ Row {
             onClicked: Ui.toggle("launcher", root.screenName)
         }
         BarButton {
-            icon: "spark"
-            active: root.chatting
+            implicitWidth: alive ? 38 : 30
+            readonly property bool alive: Settings.mascot !== "none"
+            icon: alive ? "" : "spark"
+            // The snowflake is pale, so the pale button would hide it.
+            active: root.chatting && !alive
+            idle: root.chatting ? Theme.raised : "transparent"
+            Mascot { anchors.centerIn: parent; visible: parent.alive; size: 27; still: true }
             // Carrying a file over the star opens the panel, to drop it inside.
             DropArea {
                 anchors.fill: parent
@@ -35,7 +40,7 @@ Row {
                 width: 8
                 height: 8
                 radius: 4
-                visible: Ollama.unread
+                visible: Ollama.unread && Settings.mascot === "none"
                 color: Theme.warn
             }
         }

@@ -175,6 +175,13 @@ It needs a model that can use tools to act, and one that can see for pictures. T
 
 - **It can:** switch night light, silent, stay awake, mute, Wi-Fi and Bluetooth; set volume, microphone and brightness; choose the sound device; control music; open and close apps; show workspaces; read and add to your calendar; check the computer; lock, log out, restart and shut down.
 - **Click its name** at the top to give it another one, and to choose how it talks: a manner, how long the answers are, and your own words. This changes how it sounds, never what it may do.
+- **Click the model's name** to change it. "Get ready when the panel opens" loads the model at once so the first answer comes sooner. Turn it off and nothing loads until you ask something.
+- **Cloud models** are optional, under Cloud in the same list: Mistral, Claude, OpenAI, Gemini, OpenRouter, Ollama Cloud, or any address that speaks the OpenAI language.
+  - You need a key from the service. It is kept in `~/.local/state/halfmoon/keys`, in a file only you can open, never in the settings. A link there to a secret from sops or agenix works too.
+  - What you type, drop or show then goes to that service. The panel says so, and the model's name gets a cloud.
+  - It cannot look at your calendar, files or open windows by itself unless you allow it. Everything else asks and refuses as with your own models.
+  - Going from your own model to a cloud one in the same chat, what was said before is not sent.
+- **The snowflake** shows what it is doing: it turns while it thinks, sparkles when it has answered, shows a red mark when it waits for your yes, and melts to a mound of snow while no model is loaded. Under its name you can give it your theme's colours, or hide it.
 - **Skills**, at the top of the panel, lists all of it with examples to click.
 - **Web search** goes through SearXNG, which runs on your computer and is reachable only from it. The search words still go to the search engines it asks. It reads only pages it found or links you typed, shows its sources, and asks first in a chat that holds your files, your calendar or something you copied. `halfmoon.search = false;` turns the service off.
 - **The keyboard** goes to the assistant when it opens and stays there until you click elsewhere.
@@ -194,7 +201,7 @@ It needs a model that can use tools to act, and one that can see for pictures. T
 
 ## Good to know
 
-- Files never overwrites: a second `photo.png` becomes `photo (2).png`. Deleting goes to the Trash, and only the Trash can delete for good.
+- Files never overwrites: a second `photo.png` becomes `photo (2).png`. Delete goes to the Trash. "Delete forever" in the right-click menu, or Shift + Delete, skips it and asks first. It refuses your home folder and never goes into another disk mounted inside.
 - Clipboard history is stored on disk by cliphist. Passwords from a password manager are left out, but one you select and copy in a web page is not. "Clear all" empties it. Do not also start `wl-paste --watch cliphist store` yourself: that one could save them.
 - Dragging files moves them. Hold Ctrl before you start to copy. Files from other apps are always copied.
 - Notifications: only one program can receive them. If another one runs, the control centre names it and can take over until the next login. To make it last, remove that program from your configuration.

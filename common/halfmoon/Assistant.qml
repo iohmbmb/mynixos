@@ -48,8 +48,10 @@ Item {
     function show(name) {
         view = view === name ? "chat" : name;
         deleting = "";
-        if (view === "models")
+        if (view === "models") {
+            inCloud = Ollama.cloud;
             Ollama.find();
+        }
         if (view === "manner") {
             called.text = Settings.botName;
             note.text = Settings.botNote;
@@ -60,6 +62,7 @@ Item {
     }
     // Leaving the page keeps what you typed, and lets the model read it ahead.
     property string before: ""
+    property bool inCloud: false      // which list of models is shown
     onViewChanged: {
         if (before === "manner") {
             keepManner();
@@ -135,11 +138,18 @@ Item {
             height: parent.height
 
             // Header
-            Icon { x: 16; y: 23; name: "spark"; size: 20; color: Theme.accent }
+            Icon { x: 16; y: 23; visible: !small.visible; name: "spark"; size: 20; color: Theme.accent }
+            Mascot {
+                id: small
+                x: 8
+                y: 6
+                visible: Settings.mascot !== "none" && !(empty.visible && large.visible)
+                TapHandler { onTapped: Ollama.cheer() }
+            }
             Press {
-                x: 38
+                x: small.visible ? 56 : 38
                 y: 16
-                width: Math.min(title.implicitWidth + 16, headerButtons.x - 46)
+                width: Math.min(title.implicitWidth + 16, headerButtons.x - x - 8)
                 height: 34
                 onClicked: root.show("manner")
                 Heading { id: title; x: 8; width: Math.min(implicitWidth, parent.width - 16); height: parent.height; text: Persona.name; elide: Text.ElideRight }
@@ -177,13 +187,13 @@ Item {
                 idle: Theme.raised
                 active: root.view === "models"
                 onClicked: root.show("models")
-                Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; name: "chip"; size: 16; color: root.view === "models" ? Theme.ink : Theme.dim }
+                Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; name: Ollama.cloud ? "cloud" : "chip"; size: 16; color: root.view === "models" ? Theme.ink : Ollama.cloud ? Theme.accent : Theme.dim }
                 Label {
                     x: 36
                     width: parent.width - 62
                     height: parent.height
                     font.weight: Font.DemiBold
-                    text: !Ollama.reachable ? "Ollama is off" : Ollama.model !== "" ? Ollama.model : "No model"
+                    text: !Ollama.ready ? "Ollama is off" : Ollama.model !== "" ? Ollama.model : "No model"
                     color: root.view === "models" ? Theme.ink : Theme.text
                     elide: Text.ElideRight
                 }
@@ -214,23 +224,31 @@ Item {
 
             // An empty chat
             Column {
+                id: empty
                 x: 16
                 y: Math.max(112, 112 + (root.floor - 112 - height) / 2)
                 visible: root.view === "chat" && root.empty
                 spacing: 8
+                Mascot {
+                    id: large
+                    visible: Settings.mascot !== "none" && root.floor > 680
+                    size: 100
+                    TapHandler { onTapped: Ollama.cheer() }
+                }
                 Label { font.pixelSize: Theme.px(21); font.weight: Font.Bold; text: Persona.named ? "I am " + Persona.name + ". What do you need?" : "What do you need?"; width: 388; elide: Text.ElideRight }
                 Label {
                     width: 388
                     wrapMode: Text.WordWrap
                     lineHeight: 1.2
                     bottomPadding: 8
-                    text: !Ollama.reachable ? "Ollama is not answering at " + Ollama.base + ". Start it to begin."
+                    text: Ollama.cloud ? "What you type, drop or show here goes to " + Cloud.name + "." + (Settings.cloudLooks ? " It may also look at your calendar, files and windows." : "")
+                        : !Ollama.reachable ? "Ollama is not answering at " + Ollama.base + ". Start it to begin."
                         : "Type a question, tell me to do something, or start with one of these."
                     color: Theme.dim
                 }
                 StartCard { icon: "screen"; title: "Explain my screen"; note: "Select an area, then read what it means"; onClicked: root.lookAtScreen() }
                 StartCard { icon: "clip"; title: "Explain what I copied"; note: Tools.copies.length > 0 ? Tools.copies[0].text : "Nothing copied yet"; onClicked: root.lookAtCopy() }
-                StartCard { icon: "cal"; title: "What is on my day?"; note: "Reads your calendar"; onClicked: root.lookAtDay() }
+                StartCard { icon: "cal"; visible: Ollama.mayLook; title: "What is on my day?"; note: "Reads your calendar"; onClicked: root.lookAtDay() }
                 StartCard { icon: "chip"; title: "How is my computer doing?"; note: "Heat, memory, graphics card"; onClicked: root.lookAtComputer() }
                 StartCard {
                     visible: Tools.rebuildFailed
@@ -301,9 +319,21 @@ Item {
                 width: 388
                 height: ask.y - y - 12
                 visible: root.view === "models"
-                Heading { height: 26; text: Ollama.far ? "Models on your other computer" : "Your models" }
+                Row {
+                    spacing: 8
+                    TextButton { width: 190; height: 38; active: !root.inCloud; text: Ollama.far ? "Your other computer" : "This computer"; onClicked: root.inCloud = false }
+                    TextButton { width: 190; height: 38; active: root.inCloud; text: "Cloud"; onClicked: root.inCloud = true }
+                }
+                CloudModels {
+                    y: 50
+                    width: parent.width
+                    height: parent.height - y
+                    visible: root.inCloud
+                    onChosen: root.show("chat")
+                }
                 ListView {
-                    y: 34
+                    y: 50
+                    visible: !root.inCloud
                     width: parent.width
                     height: parent.height - y - options.implicitHeight - 12
                     clip: true
@@ -313,7 +343,7 @@ Item {
                     delegate: Press {
                         id: one
                         required property var modelData
-                        readonly property bool on: modelData.name === Ollama.model
+                        readonly property bool on: !Ollama.cloud && modelData.name === Ollama.model
                         width: ListView.view.width
                         height: 62
                         radius: 14
@@ -344,17 +374,20 @@ Item {
                     }
                 }
                 Label {
-                    y: 40
-                    visible: Ollama.installed.length === 0
+                    y: 56
+                    visible: !root.inCloud && Ollama.installed.length === 0
                     text: Ollama.reachable ? "No model installed yet." : "Start Ollama to see your models."
                     color: Theme.dim
                 }
                 Column {
                     id: options
+                    visible: !root.inCloud
                     anchors.bottom: parent.bottom
                     width: parent.width
                     spacing: 10
                     ToggleRow { width: parent.width; text: "Use its skills"; on: Settings.skills; onFlipped: Settings.skills = !Settings.skills }
+                    ToggleRow { width: parent.width; text: "Get ready when the panel opens"; on: Settings.preload; onFlipped: Settings.preload = !Settings.preload }
+                    TextButton { height: 34; size: 13; visible: Ollama.reachable && Ollama.own !== ""; text: Ollama.loaded ? "Unload " + Ollama.loaded.name : "Load it now"; onClicked: Ollama.loaded ? Ollama.unload() : Ollama.load() }
                     ToggleRow { width: parent.width; visible: Ollama.canThink; text: "Think before answering"; on: Settings.think; onFlipped: Settings.think = !Settings.think }
                     Label {
                         width: parent.width
@@ -362,7 +395,9 @@ Item {
                         font.pixelSize: Theme.px(12)
                         color: Theme.dim
                         text: {
-                            const p = Ollama.pace;
+                            const p = Ollama.pace?.cloud ? null : Ollama.pace;
+                            if (!Settings.preload && !p)
+                                return "The model loads with your first question, so that one takes longer. Until then the memory stays free.";
                             const where = !Ollama.loaded ? "" : Ollama.loaded.slow ? "Running on the processor, which is slow. " : "Running on the graphics card. ";
                             return where + (p ? "Last answer: " + (p.loading > 1 ? p.loading.toFixed(0) + " s to load, " : "") + p.reading.toFixed(1) + " s to read " + p.read + " tokens, " + p.writing.toFixed(1) + " s to write " + p.wrote + "."
                                 : "Without skills it only talks, but starts faster. Thinking helps with hard questions, and is much slower.");
@@ -604,6 +639,21 @@ Item {
                             radius: 14
                             color: Theme.deep
                             Field { id: called; x: 14; width: parent.width - 28; height: parent.height; maximumLength: 24; hint: "What do you call it?"; onAccepted: root.show("manner") }
+                        }
+                        Heading { height: 36; verticalAlignment: Text.AlignBottom; text: "Mascot" }
+                        Row {
+                            spacing: 8
+                            Repeater {
+                                model: [["ice", "Ice"], ["theme", "Your colours"], ["none", "None"]]
+                                TextButton {
+                                    required property var modelData
+                                    width: 124
+                                    height: 40
+                                    active: Settings.mascot === modelData[0]
+                                    text: modelData[1]
+                                    onClicked: Settings.mascot = modelData[0]
+                                }
+                            }
                         }
                         Heading { height: 36; verticalAlignment: Text.AlignBottom; text: "How it talks" }
                         Flow {

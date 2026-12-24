@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# The file manager's work. It never overwrites, and only deletes from the Trash.
+# The file manager's work. It never overwrites. For good, it only deletes
+# what you confirmed: from the Trash, or with "destroy".
 #   copy|move FOLDER FILE...    rename FILE NAME    folder PARENT NAME
 #   trash FILE...    restore NAME...    erase NAME...    empty
+#   destroy FILE...    without the Trash
 #   places    free FOLDER    check FOLDER
 data=${XDG_DATA_HOME:-$HOME/.local/share}
 bin=$data/Trash
@@ -81,6 +83,20 @@ case $action in
     for name in "$@"; do
       good_name "$name" || continue
       rm -rf -- "$bin/files/$name" && rm -f -- "$bin/info/$name.trashinfo" || failed=1
+    done ;;
+  destroy)
+    home=$(realpath -- "$HOME")
+    for f in "$@"; do
+      f=${f%/}
+      name=${f##*/}
+      case $f in /*) ;; *) say "That address is not complete"; continue ;; esac
+      good_name "$name" || continue
+      there "$f" || { say "$name no longer exists"; continue; }
+      folder=$(realpath -- "$(dirname -- "$f")") || { failed=1; continue; }
+      # A link is only a link: what it points to stays.
+      case "$home/" in "${folder%/}/$name/"*) say "$name holds your whole home, so it stays"; continue ;; esac
+      # Never into another disk that happens to be mounted inside.
+      rm -rf --one-file-system --preserve-root=all -- "${folder:?}/${name:?}" || failed=1
     done ;;
   empty)
     for part in files info; do

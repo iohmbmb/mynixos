@@ -42,7 +42,7 @@ Column {
         icon: "chip"
         title: Ollama.status
         note: Ollama.loaded ? root.gb(Ollama.loaded.gb) + (Ollama.far ? " on your other computer, " : Ollama.loaded.slow ? " on the processor, " : " on the GPU, ") + root.minutes(Ollama.loaded.until) : Ollama.reachable ? "No model in memory" : Ollama.base
-        button: Ollama.loaded ? "Unload" : Ollama.reachable && Ollama.model !== "" ? "Load" : ""
+        button: Ollama.loaded ? "Unload" : Ollama.reachable && Ollama.own !== "" ? "Load" : ""
         onPressed: Ollama.loaded ? Ollama.unload() : Ollama.load()
     }
     Card {

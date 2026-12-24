@@ -24,6 +24,12 @@ Singleton {
     property alias model: file.model
     property alias farModel: file.farModel
     property alias think: file.think
+    property alias preload: file.preload
+    property alias cloud: file.cloud
+    property alias cloudModels: file.cloudModels
+    property alias cloudCan: file.cloudCan
+    property alias cloudUrl: file.cloudUrl
+    property alias cloudLooks: file.cloudLooks
     property alias skills: file.skills
     property alias writeIn: file.writeIn
     property alias readIn: file.readIn
@@ -36,6 +42,7 @@ Singleton {
     property alias botStyle: file.botStyle
     property alias botLength: file.botLength
     property alias botNote: file.botNote
+    property alias mascot: file.mascot
     property alias touchSense: file.touchSense
     property alias touchKeyboard: file.touchKeyboard
     property alias writeNever: file.writeNever
@@ -68,6 +75,12 @@ Singleton {
             property var feeds: []             // the same
             property string model: ""          // the one picked in the assistant
             property string farModel: ""       // and on the other computer, see ollamaFar
+            property bool preload: true        // load the model when the panel opens
+            property string cloud: ""          // the cloud service in use, see Cloud.qml. Empty: your computer
+            property var cloudModels: ({})     // service -> model
+            property var cloudCan: ({})        // what the one in use can do
+            property string cloudUrl: ""       // address of the "Other" one
+            property bool cloudLooks: false    // it may look at the calendar, files and windows
             property bool think: false         // let the model reason before it answers
             property bool skills: true         // off: it only talks, and starts faster
             property var gestures: ({})        // the ones you changed: "swipe 3 left" -> what it does
@@ -78,6 +91,7 @@ Singleton {
             property string botStyle: "plain"  // see Persona.qml
             property string botLength: "short"
             property string botNote: ""        // in your own words
+            property string mascot: "ice"      // its colours: ice, theme, or none to hide it
             property bool rotate: true         // the picture follows the tablet
             property real touchSense: 0.5
             property int touchKeyboard: 300    // height of the on-screen keyboard

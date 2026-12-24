@@ -53,8 +53,11 @@ FloatingWindow {
     }
     function erase() {
         const n = files.chosen.length;
-        if (n > 0)
-            sure("Delete " + (n === 1 ? files.chosen[0].name : n + " items") + " for good? This cannot be undone.", "Delete", () => files.erase());
+        if (n === 0)
+            return;
+        const what = n === 1 ? files.chosen[0].name + (files.chosen[0].folder ? " and everything in it" : "") : n + " items";
+        const paths = files.chosen.map(e => e.path);
+        sure("Delete " + what + " forever? This cannot be undone.", "Delete", files.inTrash ? () => files.erase() : () => files.destroy(paths));
     }
     function confirm() {
         const q = question;
@@ -67,7 +70,7 @@ FloatingWindow {
     function itemMenu(x, y) {
         const one = files.chosen.length === 1 ? files.chosen[0] : null;
         if (files.inTrash)
-            choices = [{ icon: "restart", text: "Put back", run: () => files.restore() }, { icon: "x", text: "Delete for good", run: () => win.erase() }];
+            choices = [{ icon: "restart", text: "Put back", run: () => files.restore() }, { icon: "x", text: "Delete forever", run: () => win.erase() }];
         else
             choices = [
                 { icon: "play", text: "Open", run: () => files.openChosen() },
@@ -77,7 +80,8 @@ FloatingWindow {
                 one ? { icon: "note", text: "Rename", run: () => win.rename() } : null,
                 one ? { icon: "pin", text: "Copy the address", run: () => Tools.copy(one.path) } : null,
                 files.chosen.every(e => !e.folder) ? { icon: "print", text: "Print", run: () => { Printers.add(files.chosen.map(e => e.path)); Ui.printWindow = true; } } : null,
-                { icon: "x", text: "Move to the Trash", run: () => files.discard() }
+                { icon: "x", text: "Move to the Trash", run: () => files.discard() },
+                { icon: "x", text: "Delete forever", run: () => win.erase() }
             ].filter(c => c);
         menu.show(x, y);
     }
@@ -120,7 +124,7 @@ FloatingWindow {
             else if (event.key === Qt.Key_Escape) files.picked = {};
             else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) files.openChosen();
             else if (event.key === Qt.Key_Backspace) files.up();
-            else if (event.key === Qt.Key_Delete) files.inTrash ? win.erase() : files.discard();
+            else if (event.key === Qt.Key_Delete) files.inTrash || (event.modifiers & Qt.ShiftModifier) ? win.erase() : files.discard();
             else if (event.key === Qt.Key_F2) win.rename();
             else if (event.key === Qt.Key_Left && (event.modifiers & Qt.AltModifier)) files.back();
             else if (event.key === Qt.Key_Right && (event.modifiers & Qt.AltModifier)) files.forward();

@@ -120,6 +120,12 @@ Item {
         if (chosen.length > 0 && !inTrash)
             FileJobs.add("Moving to the Trash", ["trash"].concat(chosen.map(e => e.path)));
     }
+    // Without the Trash. The window asks first, and only these are deleted, even
+    // if something else has been picked in the meantime.
+    function destroy(paths) {
+        if (paths.length > 0 && !inTrash)
+            FileJobs.add("Deleting for good", ["destroy"].concat(paths));
+    }
     // Between folders here, files move, or copy if you hold Ctrl first. From another
     // app they are always copied, so nothing disappears from where it was.
     function receive(drop, folder) {
