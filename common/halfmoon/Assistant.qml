@@ -8,6 +8,15 @@ Item {
     property string view: "chat"       // chat, models, chats, skills, folders, pick or manner
     property string deleting: ""       // the chat, or "all", waiting for a second click
     readonly property bool empty: Ollama.messages.count === 0
+    // The answer Nival sits on: always the latest one.
+    readonly property int seat: {
+        for (let i = Settings.mascot === "none" ? -1 : Ollama.messages.count - 1; i >= 0; i--) {
+            const m = Ollama.messages.get(i);
+            if (!m.mine && ["text", "ask", "write"].includes(m.kind))
+                return i;
+        }
+        return -1;
+    }
     // Files dropped here and not sent yet: { name, kind, data, note }
     property var attached: []
     readonly property real floor: ask.y - (attached.length > 0 ? 46 : 0)
@@ -141,13 +150,15 @@ Item {
             Icon { x: 16; y: 23; visible: !small.visible; name: "spark"; size: 20; color: Theme.accent }
             Mascot {
                 id: small
-                x: 8
-                y: 6
+                x: 6
+                y: 1
+                // Calm up here. The one in the chat shows what is going on.
+                mood: root.empty || Ollama.mood === "sleep" ? Ollama.mood : "ready"
                 visible: Settings.mascot !== "none" && !(empty.visible && large.visible)
                 TapHandler { onTapped: Ollama.cheer() }
             }
             Press {
-                x: small.visible ? 56 : 38
+                x: small.visible ? 62 : 38
                 y: 16
                 width: Math.min(title.implicitWidth + 16, headerButtons.x - x - 8)
                 height: 34
@@ -232,7 +243,7 @@ Item {
                 Mascot {
                     id: large
                     visible: Settings.mascot !== "none" && root.floor > 680
-                    size: 100
+                    size: 116
                     TapHandler { onTapped: Ollama.cheer() }
                 }
                 Label { font.pixelSize: Theme.px(21); font.weight: Font.Bold; text: Persona.named ? "I am " + Persona.name + ". What do you need?" : "What do you need?"; width: 388; elide: Text.ElideRight }
@@ -297,7 +308,7 @@ Item {
                             list.follow = true;
                             list.contentY = list.end;
                         }
-                        ChatMessage {}
+                        ChatMessage { seated: index === root.seat }
                     }
                 }
             }

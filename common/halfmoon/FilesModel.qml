@@ -122,7 +122,8 @@ Item {
     }
     // Without the Trash. The window asks first, and only these are deleted, even
     // if something else has been picked in the meantime.
-    function destroy(paths) {
+    // (Not called destroy: every QML object already has one, which ends the object.)
+    function deleteForever(paths) {
         if (paths.length > 0 && !inTrash)
             FileJobs.add("Deleting for good", ["destroy"].concat(paths));
     }

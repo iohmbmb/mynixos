@@ -57,7 +57,7 @@ FloatingWindow {
             return;
         const what = n === 1 ? files.chosen[0].name + (files.chosen[0].folder ? " and everything in it" : "") : n + " items";
         const paths = files.chosen.map(e => e.path);
-        sure("Delete " + what + " forever? This cannot be undone.", "Delete", files.inTrash ? () => files.erase() : () => files.destroy(paths));
+        sure("Delete " + what + " forever? This cannot be undone.", "Delete", files.inTrash ? () => files.erase() : () => files.deleteForever(paths));
     }
     function confirm() {
         const q = question;

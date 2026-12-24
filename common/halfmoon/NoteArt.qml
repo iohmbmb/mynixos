@@ -28,6 +28,7 @@ Item {
     Mascot {
         anchors.centerIn: parent
         visible: root.mascot
+        pose: "mini"
         size: root.size
         still: true
         mood: root.mascot ? root.icon.split(" ")[1] : "ready"
