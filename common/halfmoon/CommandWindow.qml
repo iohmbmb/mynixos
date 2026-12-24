@@ -23,10 +23,21 @@ FloatingWindow {
 
     Rectangle {
         id: side
-        width: 200
+        readonly property bool slim: Settings.commandSlim
+        width: slim ? 64 : 214
         height: parent.height
         color: Theme.deep
-        Heading { x: 22; y: 14; height: 40; text: "Command Center" }
+        clip: true
+        Behavior on width { Spring { duration: 220 } }
+        Heading { x: 22; y: 14; height: 40; visible: !side.slim; text: "Command Center" }
+        IconButton {
+            x: side.slim ? 12 : parent.width - width - 10
+            y: 14
+            width: 40
+            height: 40
+            icon: side.slim ? "next" : "prev"
+            onClicked: Settings.commandSlim = !Settings.commandSlim
+        }
         Column {
             x: 10
             y: 66
@@ -35,14 +46,25 @@ FloatingWindow {
             Repeater {
                 model: win.pages
                 ListRow {
+                    id: entry
                     required property var modelData
                     width: parent.width
                     height: 44
                     icon: modelData.icon
-                    text: modelData.text
-                    note: modelData.note
+                    text: side.slim ? "" : modelData.text
+                    note: side.slim ? "" : modelData.note
                     chosen: Ui.command === modelData.name
                     onClicked: Ui.command = modelData.name
+                    // Without room for words, a dot says there is something to see.
+                    Rectangle {
+                        visible: side.slim && entry.modelData.note !== ""
+                        x: 31
+                        y: 8
+                        width: 7
+                        height: 7
+                        radius: 4
+                        color: Theme.accent
+                    }
                 }
             }
         }

@@ -46,6 +46,7 @@ Singleton {
     property alias dress: file.dress
     property alias routines: file.routines
     property alias screens: file.screens
+    property alias commandSlim: file.commandSlim
     property alias mainScreen: file.mainScreen
     property alias focus: file.focus
     property alias focusTimes: file.focusTimes
@@ -99,6 +100,7 @@ Singleton {
             property string botNote: ""        // in your own words
             property bool dress: true          // it dresses for the season
             property var routines: []          // [{ name, steps: [{ skill, args }] }], see Routines.qml
+            property bool commandSlim: false   // the Command Center shows only icons on its left side
             property var screens: ({})         // the screens that are connected -> how they are arranged, see Screens.qml
             property string mainScreen: ""     // the one chosen there
             property var focus: ({})           // the running focus timer, see Focus.qml

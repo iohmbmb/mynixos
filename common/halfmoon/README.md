@@ -163,7 +163,7 @@ Then rebuild and restart the computer. Open "Gestures" in the launcher to choose
 
 ## The Command Center
 
-One app with a page for each: Focus, Phone, Screens, Sleep, Print and System. Open it with the button at the top right of the control centre, or type its name or that of a page in the launcher.
+One app with a page for each: Focus, Phone, Screens, Sleep, Print and System. Open it with the button at the top right of the control centre, or type its name or that of a page in the launcher. The arrow at the top folds its left side down to icons.
 
 - **System** looks for updates without changing anything. *Update now* renews `flake.lock` and rebuilds in a terminal, where you type your password. If that fails, `flake.lock` goes back to what it was. It also shows what changed in each version, goes back to one, and removes old ones.
 - **Screens** arranges your monitors. A change goes back by itself after 15 seconds unless you keep it. What you keep belongs to exactly the screens that are connected, and wins over the monitor lines in your Hyprland settings.
