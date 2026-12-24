@@ -29,6 +29,12 @@ Singleton {
     property alias gestures: file.gestures
     property alias touchAlways: file.touchAlways
     property alias rotate: file.rotate
+    property alias rest: file.rest
+    property alias lidOpen: file.lidOpen
+    property alias botName: file.botName
+    property alias botStyle: file.botStyle
+    property alias botLength: file.botLength
+    property alias botNote: file.botNote
     property alias touchSense: file.touchSense
     property alias touchKeyboard: file.touchKeyboard
     property alias writeNever: file.writeNever
@@ -64,6 +70,12 @@ Singleton {
             property bool skills: true         // off: it only talks, and starts faster
             property var gestures: ({})        // the ones you changed: "swipe 3 left" -> what it does
             property bool touchAlways: false   // gestures in laptop mode too
+            property var rest: ({})            // { lock, screen, battery, plugged } in minutes
+            property bool lidOpen: false       // keep going with the lid closed
+            property string botName: ""        // what you call the assistant
+            property string botStyle: "plain"  // see Persona.qml
+            property string botLength: "short"
+            property string botNote: ""        // in your own words
             property bool rotate: true         // the picture follows the tablet
             property real touchSense: 0.5
             property int touchKeyboard: 300    // height of the on-screen keyboard

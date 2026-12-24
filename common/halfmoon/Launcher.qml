@@ -37,7 +37,9 @@ Item {
         { name: "Network", note: "Shell app", icon: "wifi", run: () => Ui.networkWindow = true },
         { name: "Files", note: "Shell app", icon: "file", run: () => Ui.filesWindow = true },
         { name: "Gestures", note: "Shell app", icon: "gear", extra: "touch tablet keyboard", run: () => Ui.gesturesWindow = true },
-        { name: "Assistant", note: "Side panel", icon: "spark", run: () => { Ui.assistantScreen = Ui.screen; Ui.assistant = true; } },
+        { name: "Sleep and lock", note: "Shell app", icon: "moon", extra: "awake screen suspend veille", run: () => Ui.sleepWindow = true },
+        { name: "Print", note: "Shell app", icon: "print", extra: "printer imprimer imprimante", run: () => Ui.printWindow = true },
+        { name: Persona.name, note: "Your assistant", extra: "assistant ai", icon: "spark", run: () => { Ui.assistantScreen = Ui.screen; Ui.assistant = true; } },
         { name: "All windows", note: "Overview", icon: "grid", extra: "workspaces overview", run: () => Ui.toggleOverview(Ui.screen || Ui.focusedScreen()) },
         { name: "Wallpaper", note: "Change the look", icon: "image", stay: true, run: () => Ui.panel = "wallpaper" }
     ]

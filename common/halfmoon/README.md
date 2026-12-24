@@ -43,7 +43,7 @@ Copy `config.example.json` to `~/.config/halfmoon/config.json` and change what y
 | `searchUrl` | Where the assistant searches. `http://127.0.0.1:8899` by default, the SearXNG that `halfmoon.nix` starts |
 | `holidays` | Public holidays: `FR`, `FR-ALSACE`, `BE`, `LU`, `DE`, or empty for none |
 | `remindBefore` | Minutes before an event you are told, `0` for never |
-| `lockAfter`, `screenOffAfter`, `sleepAfter` | Minutes without touching anything: 10, 12 and 20. `0` for never. Sleep is for battery only |
+| `lockAfter`, `screenOffAfter`, `sleepAfter` | Minutes without touching anything: 10, 12 and 20. `0` for never. Sleep is for battery only here. What you choose in the Sleep window wins over these |
 | `passwordPrompts` | `false` keeps another program for admin passwords |
 | `sharedFolder` | Where your events are kept, `~/.local/share/halfmoon/shared` by default |
 | `privateApps` | What you copy while one of these apps is in front is never saved. `["keepassxc", "bitwarden", "1password"]` by default |
@@ -141,7 +141,7 @@ Changes travel when both are on. Nextcloud or another tool works too: point `sha
 
 ## When you are away
 
-The screen locks after 10 minutes, and before the computer sleeps, also when you close the lid. Videos, calls, recording and "Stay awake" hold the timer back. Until your password has opened the lock once, it lets go by itself after 30 seconds. If you use hypridle, remove it.
+The screen locks after 10 minutes, and before the computer sleeps, also when you close the lid. Videos, calls, recording and "Stay awake" hold the timer back. The times, sleeping when plugged in and the closed lid are in **Sleep and lock** (launcher, control centre, battery panel). Until your password has opened the lock once, it lets go by itself after 30 seconds. If you use hypridle, remove it.
 
 ## Shortcuts
 
@@ -167,11 +167,22 @@ Then rebuild and restart the computer. Open "Gestures" in the launcher to choose
 - The keyboard is wvkbd. The lock and login screens have their own.
 - To check the switch: `sudo libinput debug-events`, fold the screen, and look for `SWITCH_TOGGLE`.
 
+## Printing
+
+`halfmoon.nix` turns on CUPS, finds printers on the network (this opens the discovery port, UDP 5353) and by USB. `halfmoon.print = false;` leaves all of it out.
+
+**Print** in the launcher, or right-click files in Files. Drop PDF, pictures or text; office files need LibreOffice (`libreoffice` in your packages). Printers from about 2013 on appear by themselves. If yours does not, add it by its address, and for an old one add its driver:
+
+```nix
+services.printing.drivers = [ pkgs.gutenprint pkgs.hplip ];
+```
+
 ## The assistant
 
 It needs a model that can use tools to act, and one that can see for pictures. The list of models says which "Does things" and which "Sees pictures".
 
 - **It can:** switch night light, silent, stay awake, mute, Wi-Fi and Bluetooth; set volume, microphone and brightness; choose the sound device; control music; open and close apps; show workspaces; read and add to your calendar; check the computer; lock, log out, restart and shut down.
+- **Click its name** at the top to give it another one, and to choose how it talks: a manner, how long the answers are, and your own words. This changes how it sounds, never what it may do.
 - **Skills**, at the top of the panel, lists all of it with examples to click.
 - **Web search** goes through SearXNG, which runs on your computer and is reachable only from it. The search words still go to the search engines it asks. It reads only pages it found or links you typed, shows its sources, and asks first in a chat that holds your files, your calendar or something you copied. `halfmoon.search = false;` turns the service off.
 - **The keyboard** goes to the assistant when it opens and stays there until you click elsewhere.

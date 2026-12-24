@@ -26,6 +26,12 @@ Column {
         Tile { width: 91; icon: "rec"; text: Tools.recording ? "Stop" : "Record"; active: Tools.recording; onClicked: Tools.toggleRecording() }
     }
 
+    Row {
+        spacing: 8
+        TextButton { width: 190; height: 34; size: 13; text: Tools.awake && Rest.until > 0 ? "Awake for " + Rest.left : "Sleep and lock"; onClicked: { Ui.close(); Ui.sleepWindow = true; } }
+        TextButton { width: 190; height: 34; size: 13; text: Printers.sent.length > 0 ? "Printing..." : "Print"; onClicked: { Ui.close(); Ui.printWindow = true; } }
+    }
+
     // Timers that are running
     Repeater {
         model: Reminders.timers.slice(0, 4)

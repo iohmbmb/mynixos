@@ -534,3 +534,33 @@ function syncState(out) {
         return { good: false, text: "The other computer is not reached. It must be on, with both codes and the last rebuild too. The first time takes a minute or two" };
     return { good: true, text: "Connected to your other computer" };
 }
+
+function printerName(name) { return name.replace(/_+/g, " ").trim(); }
+// What scripts/print.sh lists.
+function printers(out) {
+    const lines = out.trim().split("\n");
+    const found = {};
+    const jobs = [];
+    let usual = "";
+    if (lines[0] !== "ok")
+        return { on: false, list: [], jobs: [] };
+    for (const line of lines.slice(1)) {
+        const f = line.split("\t");
+        if (f[0] === "P" && f[1])
+            found[f[1]] = { name: f[1], nice: printerName(f[1]), added: f[2] === "permanent", address: /:\/\//.test(f[3] || "") ? f[3] : "", state: "ready", usual: false };
+        else if (f[0] === "D")
+            usual = f[1];
+        else if (f[0] === "S") {
+            // Older versions do not say which ones were added, but these were.
+            if (!found[f[1]])
+                found[f[1]] = { name: f[1], nice: printerName(f[1]), added: true, address: "", state: "ready", usual: false };
+            found[f[1]].state = f[2];
+        } else if (f[0] === "J")
+            jobs.push({ id: f[1], who: f[2], size: Number(f[3]) || 0 });
+    }
+    const list = Object.values(found);
+    for (const p of list)
+        p.usual = p.name === usual;
+    list.sort((a, b) => (b.usual - a.usual) || (b.added - a.added) || (a.nice < b.nice ? -1 : 1));
+    return { on: true, list: list, jobs: jobs };
+}

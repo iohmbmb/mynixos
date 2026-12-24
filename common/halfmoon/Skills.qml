@@ -15,7 +15,7 @@ import "lib/logic.js" as Logic
 Singleton {
     id: root
 
-    readonly property var windows: ({ calendar: "calendarWindow", monitor: "monitorWindow", mixer: "mixerWindow", network: "networkWindow", files: "filesWindow", gestures: "gesturesWindow" })
+    readonly property var windows: ({ calendar: "calendarWindow", monitor: "monitorWindow", mixer: "mixerWindow", network: "networkWindow", files: "filesWindow", gestures: "gesturesWindow", print: "printWindow", sleep: "sleepWindow" })
     readonly property var switches: ({
         night_light: "night light", silent: "silent mode", stay_awake: "stay awake", mute: "mute",
         microphone_mute: "microphone mute", wifi: "Wi-Fi", bluetooth: "Bluetooth"
@@ -75,7 +75,7 @@ Singleton {
     function everything(name) { return /^(all|everything|every app|all (apps|windows))$/i.test(String(name ?? "").trim()); }
     function ownWindow(name) {
         const n = String(name ?? "").toLowerCase().trim();
-        return n === "assistant" ? "assistant" : windows[n] ?? "";
+        return n === "assistant" || n === Persona.name.toLowerCase() ? "assistant" : windows[n] ?? "";
     }
     // Which screen a workspace belongs to, or "" when there is no such workspace.
     function screenOf(number) {

@@ -55,6 +55,14 @@ ShellRoot {
         GesturesWindow {}
     }
     LazyLoader {
+        active: Ui.sleepWindow
+        SleepWindow {}
+    }
+    LazyLoader {
+        active: Ui.printWindow
+        PrintWindow {}
+    }
+    LazyLoader {
         active: Ui.overview !== "" && !Ui.locked
         Overview {}
     }
@@ -80,6 +88,8 @@ ShellRoot {
         function network(): void { Ui.networkWindow = !Ui.networkWindow; }
         function files(): void { Ui.filesWindow = !Ui.filesWindow; }
         function gestures(): void { Ui.gesturesWindow = !Ui.gesturesWindow; }
+        function sleep(): void { Ui.sleepWindow = !Ui.sleepWindow; }
+        function printer(): void { Ui.printWindow = !Ui.printWindow; }
         function keyboard(): void { Touch.perform("keyboard"); }
         function overview(): void { Ui.toggleOverview(Ui.focusedScreen()); }
         function keys(): void { Ui.openLauncher(Ui.focusedScreen(), "Keys"); }

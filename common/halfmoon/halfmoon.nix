@@ -24,6 +24,12 @@ in
     description = "Run SearXNG on this computer, so the assistant can search the web.";
   };
 
+  options.halfmoon.print = lib.mkOption {
+    type = lib.types.bool;
+    default = true;
+    description = "Print, and find printers on the network and by USB.";
+  };
+
   options.halfmoon.sync = {
     enable = lib.mkEnableOption "sharing your calendar between your computers, through Syncthing";
     devices = lib.mkOption {
@@ -138,6 +144,19 @@ in
     services.pipewire.pulse.enable = on;
     services.upower.enable = on;
     services.udisks2.enable = on;
+    # Modern printers need no driver. CUPS finds them through Avahi, or by USB
+    # through ipp-usb. An older one may need its driver in services.printing.drivers.
+    services.printing = lib.mkIf config.halfmoon.print {
+      enable = on;
+      # CUPS finds them by itself. This extra program listens to the whole network.
+      browsed.enable = lib.mkDefault false;
+    };
+    services.avahi = lib.mkIf config.halfmoon.print {
+      enable = on;
+      nssmdns4 = on;
+      openFirewall = on;
+    };
+    services.ipp-usb = lib.mkIf config.halfmoon.print { enable = on; };
     # Only this computer can reach it. The key signs nothing of value here.
     services.searx = lib.mkIf config.halfmoon.search {
       enable = on;

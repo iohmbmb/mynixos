@@ -76,6 +76,7 @@ FloatingWindow {
                 { icon: "out", text: "Cut", run: () => files.hold(true) },
                 one ? { icon: "note", text: "Rename", run: () => win.rename() } : null,
                 one ? { icon: "pin", text: "Copy the address", run: () => Tools.copy(one.path) } : null,
+                files.chosen.every(e => !e.folder) ? { icon: "print", text: "Print", run: () => { Printers.add(files.chosen.map(e => e.path)); Ui.printWindow = true; } } : null,
                 { icon: "x", text: "Move to the Trash", run: () => files.discard() }
             ].filter(c => c);
         menu.show(x, y);

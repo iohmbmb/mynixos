@@ -18,6 +18,8 @@ Singleton {
     property bool networkWindow: false
     property bool filesWindow: false
     property bool gesturesWindow: false
+    property bool sleepWindow: false
+    property bool printWindow: false
     property bool locked: false
     property string osd: ""
     property string overview: ""       // the screen that shows all windows

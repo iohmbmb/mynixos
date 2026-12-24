@@ -23,4 +23,4 @@ hl.bind("XF86AudioMicMute", shell("audio muteMic"), { locked = true })
 hl.bind("XF86MonBrightnessUp", shell("light up"), held)
 hl.bind("XF86MonBrightnessDown", shell("light down"), held)
 
-hl.window_rule({ match = { title = "^Halfmoon (Calendar|Monitor|Mixer|Network|Files|Gestures)$" }, float = true })
+hl.window_rule({ match = { title = "^Halfmoon (Calendar|Monitor|Mixer|Network|Files|Gestures|Sleep|Print)$" }, float = true })

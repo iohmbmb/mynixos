@@ -67,4 +67,14 @@ Column {
             onClicked: if (PowerProfiles.hasPerformanceProfile) PowerProfiles.profile = PowerProfile.Performance
         }
     }
+    TextButton {
+        width: parent.width
+        height: 36
+        size: 13
+        text: "Sleep and lock"
+        onClicked: {
+            Ui.close();
+            Ui.sleepWindow = true;
+        }
+    }
 }

@@ -5,7 +5,7 @@ import "lib/logic.js" as Logic
 Item {
     id: root
     property bool open: false
-    property string view: "chat"       // chat, models, chats, skills, folders or pick
+    property string view: "chat"       // chat, models, chats, skills, folders, pick or manner
     property string deleting: ""       // the chat, or "all", waiting for a second click
     readonly property bool empty: Ollama.messages.count === 0
     // Files dropped here and not sent yet: { name, kind, data, note }
@@ -50,7 +50,26 @@ Item {
         deleting = "";
         if (view === "models")
             Ollama.find();
+        if (view === "manner") {
+            called.text = Settings.botName;
+            note.text = Settings.botNote;
+            called.forceActiveFocus();
+            return;
+        }
         field.forceActiveFocus();
+    }
+    // Leaving the page keeps what you typed, and lets the model read it ahead.
+    property string before: ""
+    onViewChanged: {
+        if (before === "manner") {
+            keepManner();
+            Qt.callLater(Ollama.warm);
+        }
+        before = view;
+    }
+    function keepManner() {
+        Settings.botName = Logic.oneLine(called.text, 24);
+        Settings.botNote = note.text.trim();
     }
     function send() {
         view = "chat";
@@ -117,10 +136,17 @@ Item {
 
             // Header
             Icon { x: 16; y: 23; name: "spark"; size: 20; color: Theme.accent }
-            Heading { x: 46; y: 14; height: 38; text: "Assistant" }
+            Press {
+                x: 38
+                y: 16
+                width: Math.min(title.implicitWidth + 16, headerButtons.x - 46)
+                height: 34
+                onClicked: root.show("manner")
+                Heading { id: title; x: 8; width: Math.min(implicitWidth, parent.width - 16); height: parent.height; text: Persona.name; elide: Text.ElideRight }
+            }
             Row {
-                anchors.right: parent.right
-                anchors.rightMargin: 16
+                id: headerButtons
+                x: parent.width - width - 16
                 y: 16
                 spacing: 8
                 TextButton {
@@ -192,7 +218,7 @@ Item {
                 y: Math.max(112, 112 + (root.floor - 112 - height) / 2)
                 visible: root.view === "chat" && root.empty
                 spacing: 8
-                Label { font.pixelSize: Theme.px(21); font.weight: Font.Bold; text: "What do you need?" }
+                Label { font.pixelSize: Theme.px(21); font.weight: Font.Bold; text: Persona.named ? "I am " + Persona.name + ". What do you need?" : "What do you need?"; width: 388; elide: Text.ElideRight }
                 Label {
                     width: 388
                     wrapMode: Text.WordWrap
@@ -554,6 +580,102 @@ Item {
                 }
             }
 
+            // Its name and how it talks
+            Item {
+                x: 16
+                y: 116
+                width: 388
+                height: ask.y - y - 12
+                visible: root.view === "manner"
+                Flickable {
+                    anchors.fill: parent
+                    clip: true
+                    boundsBehavior: Flickable.StopAtBounds
+                    contentWidth: width
+                    contentHeight: manner.implicitHeight
+                    Column {
+                        id: manner
+                        width: 388
+                        spacing: 8
+                        Heading { height: 26; text: "Name" }
+                        Rectangle {
+                            width: parent.width
+                            height: 46
+                            radius: 14
+                            color: Theme.deep
+                            Field { id: called; x: 14; width: parent.width - 28; height: parent.height; maximumLength: 24; hint: "What do you call it?"; onAccepted: root.show("manner") }
+                        }
+                        Heading { height: 36; verticalAlignment: Text.AlignBottom; text: "How it talks" }
+                        Flow {
+                            width: parent.width
+                            spacing: 8
+                            Repeater {
+                                model: Persona.styles
+                                Press {
+                                    id: style
+                                    required property var modelData
+                                    width: 190
+                                    height: 54
+                                    radius: 14
+                                    idle: Theme.deep
+                                    active: Persona.style.id === modelData.id
+                                    onClicked: Settings.botStyle = modelData.id
+                                    Label { x: 14; y: 8; text: style.modelData.name; font.weight: Font.Bold; color: style.ink }
+                                    Label { x: 14; y: 29; width: parent.width - 22; font.pixelSize: Theme.px(12); text: style.modelData.note; color: style.active ? Theme.ink : Theme.dim; elide: Text.ElideRight }
+                                }
+                            }
+                        }
+                        Heading { height: 36; verticalAlignment: Text.AlignBottom; text: "Answers" }
+                        Row {
+                            spacing: 8
+                            Repeater {
+                                model: Persona.lengths
+                                TextButton {
+                                    required property var modelData
+                                    width: 124
+                                    height: 40
+                                    active: Persona.size.id === modelData.id
+                                    text: modelData.name
+                                    onClicked: Settings.botLength = modelData.id
+                                }
+                            }
+                        }
+                        Heading { height: 36; verticalAlignment: Text.AlignBottom; text: "In your own words" }
+                        Rectangle {
+                            width: parent.width
+                            height: 110
+                            radius: 14
+                            color: Theme.deep
+                            TextEdit {
+                                id: note
+                                x: 14
+                                y: 12
+                                width: parent.width - 28
+                                height: parent.height - 24
+                                clip: true
+                                wrapMode: TextEdit.Wrap
+                                textFormat: TextEdit.PlainText
+                                selectByMouse: true
+                                color: Theme.text
+                                selectionColor: Theme.accent
+                                selectedTextColor: Theme.ink
+                                font.family: Config.font
+                                font.pixelSize: Theme.px(14)
+                                Label { anchors.fill: parent; visible: note.text === ""; wrapMode: Text.WordWrap; font.pixelSize: Theme.px(14); color: Theme.dim; text: "For example: call me captain, love space, never use emoji" }
+                            }
+                        }
+                        Label {
+                            width: parent.width
+                            wrapMode: Text.WordWrap
+                            font.pixelSize: Theme.px(12)
+                            color: Theme.dim
+                            text: "This changes how it sounds, not what it may do. Small models follow short wishes best. Start a new chat to hear the difference."
+                        }
+                        TextButton { height: 40; active: true; text: "Done"; onClicked: root.show("manner") }
+                    }
+                }
+            }
+
             // Saved chats
             Item {
                 x: 16
@@ -694,7 +816,7 @@ Item {
                     x: 16
                     width: parent.width - 72
                     height: parent.height
-                    hint: root.attached.length > 0 ? "What about it?" : "Ask, or tell me what to do"
+                    hint: root.attached.length > 0 ? "What about it?" : Persona.named ? "Ask " + Persona.name + ", or say what to do" : "Ask, or tell me what to do"
                     onAccepted: root.send()
                     Keys.onEscapePressed: {
                         if (root.view !== "chat")

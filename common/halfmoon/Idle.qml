@@ -6,7 +6,7 @@ import Quickshell.Services.UPower
 
 // Looks after the computer when you do not: locks, turns the screens off, goes
 // to sleep on battery, and warns when the battery runs low. Videos and calls
-// hold it back, and so does "Stay awake". The times are in config.json.
+// hold it back, and so does "Stay awake". The times come from Rest.qml.
 Scope {
     id: root
 
@@ -15,17 +15,17 @@ Scope {
     readonly property bool allowed: !Tools.awake && !Tools.recording
 
     IdleMonitor {
-        enabled: root.allowed && Config.lockAfter > 0 && !Ui.locked
-        timeout: Math.max(0.5, Config.lockAfter) * 60
+        enabled: root.allowed && Rest.lock > 0 && !Ui.locked
+        timeout: Math.max(0.5, Rest.lock) * 60
         onIsIdleChanged: if (isIdle) Ui.lockRequested()
     }
     // A locked screen has nothing to show, so it goes dark after a minute.
     IdleMonitor {
         id: dark
         property bool off: false
-        enabled: (root.allowed || Ui.locked) && Config.screenOffAfter > 0
+        enabled: (root.allowed || Ui.locked) && Rest.screen > 0
         respectInhibitors: !Ui.locked
-        timeout: Ui.locked ? 60 : Math.max(0.5, Config.screenOffAfter) * 60
+        timeout: Ui.locked ? 60 : Math.max(0.5, Rest.screen) * 60
         onIsIdleChanged: {
             if (isIdle === off)
                 return;
@@ -34,9 +34,10 @@ Scope {
         }
     }
     IdleMonitor {
-        enabled: root.allowed && root.portable && UPower.onBattery && Config.sleepAfter > 0
-        timeout: Math.max(1, Config.sleepAfter) * 60
-        onIsIdleChanged: if (isIdle) Quickshell.execDetached(["systemctl", "suspend"])
+        readonly property real after: root.portable && UPower.onBattery ? Rest.battery : Rest.plugged
+        enabled: root.allowed && after > 0
+        timeout: Math.max(1, after) * 60
+        onIsIdleChanged: if (isIdle) Rest.sleepNow()
     }
 
     // Closing the lid or choosing sleep: the lock goes up first. Sleep waits for

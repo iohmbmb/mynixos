@@ -256,7 +256,7 @@ Singleton {
     // time of day goes with your message instead.
     function rules(acting) {
         const now = new Date();
-        let text = "You are the assistant built into the user's desktop. Answer briefly, in the user's language. It is "
+        let text = Persona.intro + " It is "
             + now.toLocaleDateString(Qt.locale("en_GB"), "dddd d MMMM yyyy") + " (" + Qt.formatDateTime(now, "yyyy-MM-dd") + ").";
         if (acting)
             text += " Use the tools that control the computer only when the user asks for it. Use web_search when the answer may have changed or you are not sure of it,"
@@ -490,7 +490,7 @@ Singleton {
         if (busy) {
             if (extra.picture)
                 Quickshell.execDetached(["rm", "-f", "--", extra.picture]);
-            Notifs.say("spark", "Still answering", "Try again when the assistant is done", () => {}, true);
+            Notifs.say("spark", "Still answering", "Try again when it is done", () => {}, true);
             return;
         }
         if (extra.picture)
@@ -564,7 +564,7 @@ Singleton {
         if (Ui.assistant)
             return;
         unread = true;
-        Notifs.say("spark", "Your assistant answered", text.replace(/[*`#]/g, "").slice(0, 200), () => {
+        Notifs.say("spark", (Persona.named ? Persona.name : "Your assistant") + " answered", text.replace(/[*`#]/g, "").slice(0, 200), () => {
             if (!Ui.assistant)
                 Ui.toggleAssistant(Ui.focusedScreen());
         });
