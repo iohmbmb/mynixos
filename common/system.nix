@@ -29,11 +29,6 @@ in
 
     halfmoon.touch.enable = hostname == secondaryHost;
 
-    halfmoon.sync.devices = {
-        desktop = "HWUPMNN-MO5W2GV-YTPPTWJ-CC3FMT6-A4SBD7H-BNP4WOG-BAPWTNF-2Y6DJQC";
-        laptop = "5HVHHOT-WHEREUT-2HSTDRE-GBNGPO4-YK5LPF2-XAUOUGZ-Z4UT7YO-ZANFXQE";
-    };
-
     nix = {
         gc = {
             automatic = true;
