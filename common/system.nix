@@ -29,6 +29,8 @@ in
 
     halfmoon.touch.enable = hostname == secondaryHost;
 
+    halfmoon.phone = true;
+
     nix = {
         gc = {
             automatic = true;
