@@ -16,6 +16,7 @@ Singleton {
     property alias warmth: file.warmth
     property alias events: file.events
     property alias device: file.device
+    property alias syncWith: file.syncWith
     property alias timers: file.timers
     property alias hiddenCalendars: file.hiddenCalendars
     property alias feeds: file.feeds
@@ -59,6 +60,7 @@ Singleton {
             property bool silent: false
             property bool nightLight: false
             property real warmth: 0.4
+            property var syncWith: []          // [{ id, name }]: who shares the calendar, see Shared.qml
             property string device: ""         // names this computer's file, see Shared.qml
             property var timers: []            // [{ id, at, text }]
             property var events: []            // before Shared.qml, moved over once

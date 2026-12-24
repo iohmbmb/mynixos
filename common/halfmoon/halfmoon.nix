@@ -8,6 +8,8 @@ let
   sync = config.halfmoon.sync;
   me = config.halfmoon.user;
   home = config.users.users.${me}.home;
+  # Home Manager may run one already. Two would fight over the same address.
+  own = (config.home-manager.users.${me} or { }).services.syncthing.enable or false;
 in
 {
   imports = [ ./greeter.nix ];
@@ -91,7 +93,8 @@ in
     }];
     # Only the calendar folder travels, directly between your computers and
     # encrypted. Devices or folders you added to Syncthing yourself stay.
-    services.syncthing = lib.mkIf (sync.enable && me != null) {
+    # If you already run Syncthing, leave halfmoon.sync out: the shell finds it.
+    services.syncthing = lib.mkIf (sync.enable && me != null && !own) {
       enable = true;
       user = lib.mkDefault me;
       group = lib.mkDefault config.users.users.${me}.group;

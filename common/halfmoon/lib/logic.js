@@ -508,31 +508,57 @@ function shortcuts(binds, files) {
 }
 
 // What scripts/sync.sh found out, in plain words: { good, text }.
-function syncState(out) {
+// What scripts/sync.sh found. known: the other computers in Syncthing, with
+// "shares" when they are in the calendar folder and "on" when connected now.
+function syncState(out, path) {
     const lines = out.trim().split("\n");
+    const no = text => ({ good: false, ready: false, text: text, code: "", known: [], folder: null });
     if (lines[0] === "" || lines[0] === "missing")
-        return { good: false, text: "Sharing is off on this computer. Set halfmoon.sync.enable = true; in NixOS and rebuild" };
+        return no("Syncthing is not on this computer. Set halfmoon.sync.enable = true; in NixOS and rebuild, or use your own");
     if (lines[0] === "stopped")
-        return { good: false, text: "Syncthing is not running on this computer. In a terminal: systemctl status syncthing" };
+        return no("Syncthing is installed but not running");
+    if (lines[0] === "refused")
+        return no("Syncthing runs, but its settings could not be found or it did not answer");
+    if (lines[0].indexOf("other ") === 0)
+        return no("Syncthing runs as the user " + lines[0].slice(6) + ", who cannot reach your files. Set services.syncthing.user to your own name");
     const read = i => { try { return JSON.parse(lines[i]); } catch (e) { return null; } };
+    const list = x => Array.isArray(x) ? x : [];
     const me = (read(0) || {}).myID || "";
-    const folder = (Array.isArray(read(2)) ? read(2) : []).filter(f => f.id === "halfmoon-calendar")[0];
-    if (!folder)
-        return { good: false, text: "The codes are not in place on this computer. Add both to halfmoon.sync.devices and rebuild. If they are there: systemctl status syncthing-init" };
-    const others = (folder.devices || []).map(d => d.deviceID).filter(d => d !== me);
+    const folder = list(read(2)).filter(f => f.id === "halfmoon-calendar")[0] || null;
+    const links = (read(1) || {}).connections || {};
+    const inside = folder ? list(folder.devices).map(d => d.deviceID) : [];
+    const known = list(read(4)).filter(d => d.deviceID !== me).map(d => ({
+        id: d.deviceID, name: d.name || d.deviceID.slice(0, 7), shares: inside.includes(d.deviceID), on: !!(links[d.deviceID] && links[d.deviceID].connected)
+    }));
+    const say = (good, text) => ({ good: good, ready: true, text: text, code: me, known: known, folder: folder });
+    const others = known.filter(d => d.shares);
+    const tidy = p => String(p || "").replace(/\/+$/, "");
     if (others.length === 0)
-        return { good: false, text: "Only this computer's own code is in the list. Add the code of the other one" };
-    if ((folder.devices || []).every(d => d.deviceID !== me))
-        return { good: false, text: "This computer's own code is not in the list, so one code is wrong or old. Copy it again" };
+        return say(false, known.length > 0 ? "Choose the computer that shares your calendar. Do the same on that one" : "Syncthing runs here. Add the code of your other computer, and this one's code there");
+    if (path && folder.path && folder.path[0] === "/" && tidy(folder.path) !== tidy(path))
+        return say(false, "Syncthing keeps the calendar in " + folder.path + ", but this shell looks in " + path + ". Set sharedFolder in config.json to the first");
     if (folder.paused)
-        return { good: false, text: "Sharing is paused in Syncthing" };
+        return say(false, "Sharing is paused in Syncthing");
     const state = read(3) || {};
     if (state.error || state.state === "error")
-        return { good: false, text: "Syncthing has trouble with the folder: " + (state.error || "unknown") };
-    const links = (read(1) || {}).connections || {};
-    if (!others.some(d => links[d] && links[d].connected))
-        return { good: false, text: "The other computer is not reached. It must be on, with both codes and the last rebuild too. The first time takes a minute or two" };
-    return { good: true, text: "Connected to your other computer" };
+        return say(false, "Syncthing has trouble with the folder: " + (state.error || "unknown"));
+    if (!others.some(d => d.on))
+        return say(false, others.map(d => d.name).join(" and ") + " cannot be reached right now. It must be on, and know this computer too. The first time takes a minute or two");
+    return say(true, "Connected to " + others.filter(d => d.on).map(d => d.name).join(" and "));
+}
+// A code as people paste it: spaces and small letters are fine.
+function syncCode(text) {
+    const c = text.toUpperCase().replace(/[\s-]/g, "");
+    return /^[A-Z2-7]{56}$/.test(c) ? c.match(/.{7}/g).join("-") : "";
+}
+// The JSON to give scripts/sync.sh so that exactly these computers share it.
+function syncPlan(state, wanted, path) {
+    const known = state.known.map(d => d.id);
+    const old = state.folder || { id: "halfmoon-calendar", label: "Halfmoon calendar", path: path, type: "sendreceive", fsWatcherEnabled: true, fsWatcherDelayS: 2, devices: [] };
+    const kept = (old.devices || []).filter(d => d.deviceID === state.code || wanted.some(w => w.id === d.deviceID));
+    const added = [{ id: state.code }].concat(wanted).filter(w => !kept.some(d => d.deviceID === w.id)).map(w => ({ deviceID: w.id }));
+    return [JSON.stringify(Object.assign({}, old, { devices: kept.concat(added) }))]
+        .concat(wanted.filter(w => !known.includes(w.id)).map(w => JSON.stringify({ deviceID: w.id, name: w.name, addresses: ["dynamic"] })));
 }
 
 function printerName(name) { return name.replace(/_+/g, " ").trim(); }

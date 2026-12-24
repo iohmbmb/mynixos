@@ -161,24 +161,63 @@ Singleton {
         }
     }
 
-    // The code of this computer in Syncthing, to pair it with the other one.
-    property string code: ""
-    property var sync: null            // { good, text }: how the connection is
-    function findCode() {
-        coder.running = true;
-        if (!asker.running)
-            asker.running = true;
+    // Syncthing: whichever one runs on this computer. You choose who shares the
+    // calendar, and only that folder is ever touched.
+    property var sync: null            // see syncState in lib/logic.js
+    readonly property string code: sync ? sync.code : ""
+    property bool working: false
+    property string trouble: ""
+    property bool healed: false
+    function ask() { if (!asker.running) asker.running = true; }
+    function share(id, name) { choose(Settings.syncWith.filter(d => d.id !== id).concat([{ id: id, name: name }])); }
+    function leave(id) { choose(Settings.syncWith.filter(d => d.id !== id), id); }
+    function choose(list, leaving) {
+        // Those who already shared it, from the NixOS file for example, stay.
+        const now = Settings.syncWith.map(d => d.id);
+        const extra = sync.known.filter(d => d.shares && d.id !== leaving && !now.includes(d.id) && !list.some(x => x.id === d.id)).map(d => ({ id: d.id, name: d.name }));
+        Settings.syncWith = list.concat(extra);
+        apply();
+    }
+    function apply() {
+        if (working || !sync || !sync.ready)
+            return;
+        working = true;
+        trouble = "";
+        setter.command = ["sh", Quickshell.shellPath("scripts/sync.sh"), "set"].concat(Logic.syncPlan(sync, Settings.syncWith, folder));
+        setter.running = true;
     }
     Process {
         id: asker
-        command: ["sh", Quickshell.shellPath("scripts/sync.sh")]
-        stdout: StdioCollector { onStreamFinished: root.sync = Logic.syncState(text) }
+        command: ["sh", Quickshell.shellPath("scripts/sync.sh"), "look"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                root.sync = Logic.syncState(text, root.folder);
+                // A rebuild can clear what is not in the NixOS file. Your choice is put back.
+                if (root.sync.ready && !root.healed && Settings.syncWith.some(d => !root.sync.known.some(k => k.id === d.id && k.shares))) {
+                    root.healed = true;
+                    root.apply();
+                }
+            }
+        }
     }
     Process {
-        id: coder
-        command: ["sh", "-c", 'd=$HOME/.config/syncthing; command -v syncthing >/dev/null && [ -e "$d/cert.pem" ] || exit 0; syncthing device-id --home="$d" 2>/dev/null || syncthing --device-id --home="$d" 2>/dev/null']
+        id: setter
         stdout: StdioCollector {
-            onStreamFinished: root.code = (text.match(/[A-Z2-7]{7}(-[A-Z2-7]{7}){7}/) ?? [""])[0]
+            onStreamFinished: {
+                root.working = false;
+                root.trouble = text.trim() === "ok" ? "" : "Syncthing did not accept it";
+                root.ask();
+            }
+        }
+    }
+    Timer {
+        interval: 60000
+        running: Settings.syncWith.length > 0
+        repeat: true
+        onTriggered: {
+            interval = 900000;       // soon after the start, then every 15 minutes
+            root.healed = false;
+            root.ask();
         }
     }
 }

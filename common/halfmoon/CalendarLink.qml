@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import "lib/logic.js" as Logic
 
 // Connects a calendar from another service through its .ics address.
 Rectangle {
@@ -28,7 +29,7 @@ Rectangle {
         label.text = "";
         visible = true;
         address.forceActiveFocus();
-        Shared.findCode();
+        Shared.ask();
     }
     function submit() {
         if (busy)
@@ -52,7 +53,7 @@ Rectangle {
         running: root.visible
         interval: 5000
         repeat: true
-        onTriggered: Shared.findCode()
+        onTriggered: Shared.ask()
     }
     Timer {
         running: root.leaving !== ""
@@ -226,11 +227,57 @@ Rectangle {
                 wrapMode: Text.WordWrap
                 lineHeight: 1.2
                 font.pixelSize: Theme.px(13)
-                color: Shared.problem !== "" || (Shared.sync && !Shared.sync.good) ? Theme.warn : Theme.dim
-                text: Shared.problem !== "" ? Shared.problem + "."
+                readonly property string bad: Shared.problem !== "" ? Shared.problem : Shared.trouble
+                color: bad !== "" || (Shared.sync && !Shared.sync.good) ? Theme.warn : Theme.dim
+                text: bad !== "" ? bad + "."
                     : !Shared.sync ? "Looking..."
                     : !Shared.sync.good ? Shared.sync.text + "."
-                    : Shared.sync.text + (Shared.others.length > 0 ? ", and its events are here." : ", but it has not sent its events yet. The shell must run there, in the same version.")
+                    : Shared.sync.text + (Shared.others.length > 0 ? ", and its events are here." : ", but its events are not here yet. Choose this computer there too, in the same version of the shell.")
+            }
+            Repeater {
+                model: Shared.sync ? Shared.sync.known : []
+                Press {
+                    id: other
+                    required property var modelData
+                    width: parent ? parent.width : 0
+                    height: 44
+                    radius: 12
+                    idle: Theme.deep
+                    active: modelData.shares
+                    onClicked: {
+                        if (Shared.working)
+                            return;
+                        if (modelData.shares)
+                            Shared.leave(modelData.id);
+                        else
+                            Shared.share(modelData.id, modelData.name);
+                    }
+                    Label { x: 14; width: parent.width - 170; height: parent.height; text: other.modelData.name; color: other.ink; elide: Text.ElideRight }
+                    Label { anchors.right: parent.right; anchors.rightMargin: 14; height: parent.height; font.pixelSize: Theme.px(13); color: other.ink; text: (other.modelData.shares ? "Shares it" : "Share with it") + (other.modelData.on ? "" : ", away") }
+                }
+            }
+            Rectangle {
+                visible: Shared.sync !== null && Shared.sync.ready
+                width: parent.width
+                height: 44
+                radius: 12
+                color: Theme.deep
+                Field {
+                    id: theirs
+                    x: 14
+                    width: parent.width - 28
+                    height: parent.height
+                    hint: "Not listed? Paste its code and press Enter"
+                    onAccepted: {
+                        const code = Logic.syncCode(text);
+                        if (code === "" || code === Shared.code) {
+                            Shared.trouble = code === "" ? "That is not a complete code" : "That is this computer's own code";
+                        } else if (!Shared.working) {
+                            Shared.share(code, "Other computer");
+                            text = "";
+                        }
+                    }
+                }
             }
             TextButton {
                 visible: Shared.code !== ""

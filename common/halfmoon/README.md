@@ -122,20 +122,12 @@ If it does not start, a plain text login takes its place. If the screen stays bl
 
 ## One calendar on two computers
 
-Each computer writes its own file and reads both, so they never overwrite each other. Syncthing carries the folder directly between them, encrypted, without an account. In the configuration both share:
+Each computer writes its own file and reads both, so they never overwrite each other. Syncthing carries the folder directly between them, encrypted, without an account.
 
-```nix
-halfmoon.sync.enable = true;
-```
+- **You already use Syncthing:** nothing to add. The shell finds the one that runs under your name. Do not set `halfmoon.sync`, it would start a second one.
+- **You do not:** set `halfmoon.sync.enable = true;` on both and rebuild.
 
-Rebuild both. On each, open Calendar, Connect a calendar, and copy this computer's code. Then add both and rebuild both again:
-
-```nix
-halfmoon.sync.devices = {
-  desktop = "CODE-OF-THE-DESKTOP";
-  laptop = "CODE-OF-THE-LAPTOP";
-};
-```
+Then on both computers, open Calendar, Connect a calendar, and choose the other computer under **Your computers**. If it is not listed, paste its code. This only adds the calendar folder. If your NixOS file replaces what is added by hand (`overrideFolders`), the shell adds it again.
 
 Changes travel when both are on. Nextcloud or another tool works too: point `sharedFolder` at a folder it already syncs. French school holidays are under Connect a calendar, School.
 
