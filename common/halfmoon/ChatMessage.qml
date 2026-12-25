@@ -44,7 +44,7 @@ Item {
                 wrapMode: TextEdit.Wrap
                 textFormat: root.mine ? TextEdit.PlainText : TextEdit.MarkdownText
                 // Pictures in an answer are never loaded, since they could come from anywhere.
-                text: root.body === "" ? (Ollama.thinking ? "Thinking it over..." : !Ollama.cloud && Ollama.loaded?.slow ? "Reading. This takes longer without a graphics card..." : "Thinking...") : root.mine ? root.body : root.body.replace(/!\[/g, "[").replace(/<(?=\s*img)/gi, "&lt;")
+                text: root.body === "" ? (Ollama.thinking ? "Thinking it over..." : !Ollama.cloud && Ollama.loaded?.slow ? "Reading. This model runs on the processor, so give it a moment..." : "Thinking...") : root.mine ? root.body : root.body.replace(/!\[/g, "[").replace(/<(?=\s*img)/gi, "&lt;")
                 color: root.body !== "" ? Theme.text : Theme.dim
                 selectionColor: Theme.accent
                 selectedTextColor: Theme.ink

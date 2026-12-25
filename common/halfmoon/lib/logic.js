@@ -994,3 +994,57 @@ function changes(text) {
     const order = { changed: 0, "new": 1, gone: 2 };
     return out.sort((a, b) => order[a.kind] - order[b.kind] || a.name.localeCompare(b.name));
 }
+
+// ---- Which skills a question needs ----
+// On a computer without a fast graphics card, reading the list of skills is most
+// of the wait. So only those your words hint at are offered there.
+const HINTS = {
+    read_page: /https?:|www\.|\w\.(com|org|net|fr|io)\b|\bpage|website|\bsite\b|\blink\b|\blien/,
+    set_switch: /\bturn|switch|enable|disable|wi-?fi|bluetooth|silent|silence|\bmute|disturb|night|\bdark|awake|\bcoupe|allume|eteins|activ|nuit/,
+    set_level: /volume|bright|\bloud|quiet|\bdim\b|\bsound|\bson\b|luminosite|plus fort|moins fort|percent|%/,
+    play_sound_on: /headphone|headset|speaker|earbud|\boutput|\bsound|casque|ecouteur|enceinte|haut-?parleur|\bson\b/,
+    control_music: /music|\bsong|\btrack|\bpause|\bplay|\bnext\b|previous|\bskip|spotify|musique|chanson|\bmorceau|suivant/,
+    open_app: /\bopen|launch|\bstart|\brun\b|\bshow|bring up|ouvr|\blance|demarre|affiche|montre/,
+    list_windows: /\bclose|\bquit|\bkill|window|\bopen\b|ferme|quitte|fenetre|ouvert/,
+    close_app: /\bclose|\bquit|\bkill|\bexit|ferme|quitte/,
+    show_workspace: /workspace|\bdesktop|\bbureau|\bespace/,
+    read_calendar: /calend|agenda|\bevent|appointment|meeting|\bplan|schedule|today|tonight|tomorrow|\bweek|month|birthday|holiday|\bfree\b|busy|(mon|tues|wednes|thurs|fri|satur|sun)day|rendez|\brdv|aujourd|demain|semaine|\bmois|anniversaire|vacances|reunion|evenement|\blibre|(lun|mar|mercre|jeu|vendre|same)di\b|dimanche/,
+    add_event: /calend|agenda|\bevent|appointment|meeting|\bplan|schedule|\badd\b|birthday|(mon|tues|wednes|thurs|fri|satur|sun)day|tomorrow|rendez|\brdv|ajoute|demain|anniversaire|reunion|evenement|(lun|mar|mercre|jeu|vendre|same)di\b|dimanche/,
+    set_timer: /timer|remind|alarm|minute|\bhour|\bwake me|minuteur|minuterie|rappel|\bheure|reveil/,
+    focus_timer: /focus|pomodoro|concentr/,
+    stop_timer: /timer|remind|alarm|minuteur|minuterie|rappel|reveil/,
+    remember: /remember|forget|\bmemor|about me\b|note that|keep in mind|retiens|souviens|souvenir|oublie|n'oublie|rappelle-toi/,
+    routine: /routine/,
+    find_in_nixos: /\bnix|install|package|\boption|paquet/,
+    computer_status: /computer|\bpc\b|laptop|processor|\bcpu|\bgpu|graphics|\bmemory|\bram\b|temperature|\bhot\b|\bheat|battery|\bstatus|\bslow|ordinateur|processeur|memoire|\bchaud|batterie|\blent/,
+    power: /shut|restart|reboot|\bsleep|suspend|\block|log ?out|power off|\beteins|eteindre|redemarr|verrouill|\bveille/,
+    list_files: /\bfind\b|\bcv\b|\btrouve|\bfile|folder|document|\bpdf|fichier|dossier|~\//,
+    read_file: /\bcv\b|\bfile|folder|document|\bpdf|\bread|summar|fichier|dossier|\blis\b|\blire|resum|~\/|\.(txt|md|pdf|csv|nix)\b/,
+    write_file: /\bwrite|\bsave|\bfile|\bcreate|ecri|enregistre|sauve|fichier|\bcree|~\/|\.(txt|md|csv|nix)\b/
+};
+// The skills hinted at in what you said, in the order they came up: adding to the
+// end keeps what the model has read so far. "routines" are the saved names.
+function hinted(turns, routines) {
+    const out = ["web_search"];
+    const words = x => " " + x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).join(" ").trim() + " ";
+    const add = name => { if (!out.includes(name)) out.push(name); };
+    for (const t of turns) {
+        if (t.role === "user" && t.at) {
+            const text = String(t.content || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\u2019/g, "'");
+            for (const name of Object.keys(HINTS))
+                if (HINTS[name].test(text))
+                    add(name);
+            if ((routines || []).some(r => words(r).trim() !== "" && words(text).includes(words(r))))
+                add("routine");
+        }
+        // Whoever searches wants to read, too.
+        for (const c of t.tool_calls || []) {
+            const used = c.function ? c.function.name : "";
+            if (used === "web_search")
+                add("read_page");
+            else if (HINTS[used])
+                add(used);
+        }
+    }
+    return out;
+}

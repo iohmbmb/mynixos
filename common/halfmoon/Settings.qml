@@ -25,6 +25,8 @@ Singleton {
     property alias farModel: file.farModel
     property alias think: file.think
     property alias preload: file.preload
+    property alias lean: file.lean
+    property alias wasSlow: file.wasSlow
     property alias cloud: file.cloud
     property alias cloudModels: file.cloudModels
     property alias cloudCan: file.cloudCan
@@ -99,6 +101,8 @@ Singleton {
             property string botLength: "short"
             property string botNote: ""        // in your own words
             property bool dress: true          // it dresses for the season
+            property bool lean: true           // on a processor, only offer the skills a question hints at
+            property bool wasSlow: false       // the model ran on the processor last time
             property var routines: []          // [{ name, steps: [{ skill, args }] }], see Routines.qml
             property bool commandSlim: false   // the Command Center shows only icons on its left side
             property var screens: ({})         // the screens that are connected -> how they are arranged, see Screens.qml

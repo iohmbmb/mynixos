@@ -397,6 +397,7 @@ Item {
                     width: parent.width
                     spacing: 10
                     ToggleRow { width: parent.width; text: "Use its skills"; on: Settings.skills; onFlipped: Settings.skills = !Settings.skills }
+                    ToggleRow { width: parent.width; visible: Ollama.slow && Settings.skills; text: "Only the skills a question needs"; on: Settings.lean; onFlipped: Settings.lean = !Settings.lean }
                     ToggleRow { width: parent.width; text: "Get ready when the panel opens"; on: Settings.preload; onFlipped: Settings.preload = !Settings.preload }
                     TextButton { height: 34; size: 13; visible: Ollama.reachable && Ollama.own !== ""; text: Ollama.loaded ? "Unload " + Ollama.loaded.name : "Load it now"; onClicked: Ollama.loaded ? Ollama.unload() : Ollama.load() }
                     ToggleRow { width: parent.width; visible: Ollama.canThink; text: "Think before answering"; on: Settings.think; onFlipped: Settings.think = !Settings.think }
