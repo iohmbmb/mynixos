@@ -162,6 +162,16 @@ Then rebuild and restart the computer. Open "Gestures" in the launcher to choose
 - The keyboard is wvkbd. The lock and login screens have their own.
 - To check the switch: `sudo libinput debug-events`, fold the screen, and look for `SWITCH_TOGGLE`.
 
+## Kitty in the same colours
+
+Halfmoon writes its colours to `~/.local/state/halfmoon/colours/kitty.conf` whenever you change the palette, or the wallpaper with Match on. Put this at the end of your `kitty.conf`, after any other theme:
+
+```
+include ${HOME}/.local/state/halfmoon/colours/kitty.conf
+```
+
+Open windows follow by themselves. Without halfmoon, the theme above that line stays.
+
 ## The Command Center
 
 One app with a page for each: Focus, Phone, Screens, Sleep, Print and System. Open it with the button at the top right of the control centre, or type its name or that of a page in the launcher. The arrow at the top folds its left side down to icons.

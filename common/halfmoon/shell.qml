@@ -77,6 +77,7 @@ ShellRoot {
     readonly property bool screens: Screens.known
     readonly property bool phone: Phone.on
     readonly property bool focus: Focus.on
+    readonly property string paint: Paint.kitty
 
     // qs ipc -c halfmoon call shell toggle launcher
     IpcHandler {
