@@ -264,87 +264,184 @@
                     vscode-nvim = {
                         package = pkgs.vimPlugins.vscode-nvim;
                         setup = ''
-              local c = require("vscode.colors").get_colors()
-              require('vscode').setup({
-                style = 'dark',
-                color_overrides = {
-                  vscLineNumber = '#FFFFFF',
-                  vscBack = '#303446',
-                },
-                group_overrides = {
+              do
+              -- Halfmoon's colours. It writes them to a file whenever its palette
+              -- changes, and open windows follow. Without that file, these are used.
+              local fallback = {
+                back = "#303446", deep = "#1e1f22", pill = "#292c3c", raised = "#414559",
+                text = "#ffffff", white = "#bdbdbd", dim = "#bcbec4", grey = "#737994",
+                accent = "#c191ff", ink = "#1e1e2e", selection = "#4a4f69",
+                red = "#ed8796", green = "#84c26b", yellow = "#e5c07b", blue = "#6c95eb",
+                magenta = "#e791bc", cyan = "#65c3cc", orange = "#ce9178", purple = "#c191ff", mint = "#38c596",
+                removed = "#4f3f50", removedStrong = "#69485a", added = "#41504d", addedStrong = "#4d6452",
+                found = "#665e56", foundNow = "#7c615e",
+              }
+              local file = (vim.env.XDG_STATE_HOME or (vim.env.HOME .. "/.local/state")) .. "/halfmoon/colours/nvim.json"
 
-                  Normal = { bg = '#303446' },
-                  NormalNC = { bg = '#303446' },
-                  SignColumn = { bg = '#303446' },
-                  EndOfBuffer = { bg = '#303446' },
+              local function colours()
+                local c = vim.deepcopy(fallback)
+                local f = io.open(file, "r")
+                if not f then return c end
+                local text = f:read("*a")
+                f:close()
+                local ok, own = pcall(vim.json.decode, text)
+                if ok and type(own) == "table" then
+                  for name in pairs(fallback) do
+                    if type(own[name]) == "string" and own[name]:match("^#%x%x%x%x%x%x$") then
+                      c[name] = own[name]
+                    end
+                  end
+                end
+                return c
+              end
 
-                  -- Variables
-                  ["@variable"] = { fg = "#bdbdbd" },
-                  ["@variable.member"] = { fg = "#65c3cc" },
-                  ["@variable.parameter"] = { fg = "#ed8796" },
-                  ["@parameter"] = { fg = "#ed8796" },
+              local current = colours()
 
-                  -- Functions and methods
-                  ["@function"] = { fg = "#38c596", bold = true },
-                  ["@function.call"] = { fg = "#38c596", bold = true },
-                  ["@function.method"] = { fg = "#38c596", bold = true },
-                  ["@function.method.call"] = {
-                    link = "@function.method"
+              local function theme(c)
+                require("vscode").setup({
+                  style = "dark",
+                  color_overrides = {
+                    vscFront = c.text, vscBack = c.back, vscLineNumber = c.text,
+                    vscTabCurrent = c.back, vscTabOther = c.pill, vscTabOutside = c.deep,
+                    vscLeftDark = c.pill, vscLeftMid = c.raised, vscLeftLight = c.grey,
+                    vscPopupFront = c.text, vscPopupBack = c.pill,
+                    vscPopupHighlightBlue = c.selection, vscPopupHighlightGray = c.raised, vscPopupHighlightLightBlue = c.selection,
+                    vscSplitLight = c.grey, vscSplitDark = c.raised, vscSplitThumb = c.raised,
+                    vscCursorDarkDark = c.pill, vscCursorDark = c.raised, vscCursorLight = c.accent, vscSelection = c.selection,
+                    vscDiffRedDark = c.removed, vscDiffRedLight = c.removedStrong, vscDiffRedLightLight = c.red,
+                    vscDiffGreenDark = c.added, vscDiffGreenLight = c.addedStrong,
+                    vscSearch = c.found, vscSearchCurrent = c.foundNow,
+                    vscGitAdded = c.green, vscGitModified = c.yellow, vscGitDeleted = c.red, vscGitRenamed = c.mint,
+                    vscGitUntracked = c.mint, vscGitIgnored = c.grey, vscGitStageModified = c.yellow, vscGitStageDeleted = c.red,
+                    vscGitConflicting = c.red, vscGitSubmodule = c.blue,
+                    vscContext = c.raised, vscContextCurrent = c.grey, vscFoldBackground = c.pill, vscSuggestion = c.grey,
+                    vscGray = c.grey, vscViolet = c.purple, vscBlue = c.blue, vscAccentBlue = c.cyan, vscDarkBlue = c.selection,
+                    vscMediumBlue = c.blue, vscDisabledBlue = c.dim, vscLightBlue = c.white, vscGreen = c.green,
+                    vscBlueGreen = c.mint, vscLightGreen = c.magenta, vscRed = c.red, vscOrange = c.orange, vscLightRed = c.red,
+                    vscYellowOrange = c.yellow, vscYellow = c.yellow, vscDarkYellow = c.yellow, vscPink = c.magenta,
+                    vscDimHighlight = c.raised, vscUiBlue = c.blue, vscUiOrange = c.orange,
                   },
+                  group_overrides = {
+                    Normal = { fg = c.text, bg = c.back },
+                    NormalNC = { fg = c.text, bg = c.back },
+                    SignColumn = { bg = c.back },
+                    EndOfBuffer = { fg = c.back, bg = c.back },
 
-                  -- Keywords and control flow
-                  ["@keyword"] = { fg = "#6c95eb" },
-                  ["@keyword.conditional"] = {
-                    fg = "#6c95eb",
-                    bold = true
-                  },
-                  ["@keyword.repeat"] = {
-                    fg = "#6c95eb",
-                    bold = true
-                  },
-                  ["@keyword.return"] = { fg = "#6c95eb" },
-                  ["@keyword.exception"] = { fg = "#6c95eb" },
+                    -- Variables
+                    ["@variable"] = { fg = c.white },
+                    ["@variable.member"] = { fg = c.cyan },
+                    ["@variable.parameter"] = { fg = c.red },
+                    ["@parameter"] = { fg = c.red },
 
-                  -- Constants and booleans
-                  ["@boolean"] = {
-                    fg = "#6c95eb",
-                    italic = true
-                  },
-                  ["@number"] = { fg = "#e791bc", bold = true },
-                  ["@float"] = { fg = "#e791bc", bold = true },
-                  ["@constant"] = { fg = "#e791bc" },
+                    -- Functions and methods
+                    ["@function"] = { fg = c.mint, bold = true },
+                    ["@function.call"] = { fg = c.mint, bold = true },
+                    ["@function.method"] = { fg = c.mint, bold = true },
+                    ["@function.method.call"] = { link = "@function.method" },
 
-                  -- Types and classes
-                  ["@type"] = { fg = "#c191ff" },
-                  ["@type.builtin"] = { fg = "#c191ff" },
-                  ["@constructor"] = { fg = "#c191ff", bold = true },
-                  ["@lsp.type.class"] = {
-                    fg = "#c191ff",
-                    bold = true
-                  },
-                  ["@lsp.type.interface"] = { fg = "#c191ff" },
-                  ["@lsp.type.enum"] = { fg = "#c191ff" },
+                    -- Keywords and control flow
+                    ["@keyword"] = { fg = c.blue },
+                    ["@keyword.conditional"] = { fg = c.blue, bold = true },
+                    ["@keyword.repeat"] = { fg = c.blue, bold = true },
+                    ["@keyword.return"] = { fg = c.blue },
+                    ["@keyword.exception"] = { fg = c.blue },
 
-                  -- Comments
-                  ["@comment"] = {
-                    fg = "#84c26b",
-                    italic = true
-                  },
-                  ["Comment"] = {
-                    fg = "#84c26b",
-                    italic = true
-                  },
+                    -- Constants and booleans
+                    ["@boolean"] = { fg = c.blue, italic = true },
+                    ["@number"] = { fg = c.magenta, bold = true },
+                    ["@float"] = { fg = c.magenta, bold = true },
+                    ["@constant"] = { fg = c.magenta },
 
-                  -- Traditional Vim syntax fallbacks
-                  Keyword = { fg = "#6c95eb" },
-                  Conditional = { fg = "#6c95eb", bold = true },
-                  Repeat = { fg = "#6c95eb", bold = true },
-                  Function = { fg = "#38c596", bold = true },
-                  Type = { fg = "#c191ff" },
-                  Number = { fg = "#e791bc", bold = true },
-                  Boolean = { fg = "#6c95eb", italic = true },
-                },
-              })
+                    -- Types and classes
+                    ["@type"] = { fg = c.purple },
+                    ["@type.builtin"] = { fg = c.purple },
+                    ["@constructor"] = { fg = c.purple, bold = true },
+                    ["@lsp.type.class"] = { fg = c.purple, bold = true },
+                    ["@lsp.type.interface"] = { fg = c.purple },
+                    ["@lsp.type.enum"] = { fg = c.purple },
+
+                    -- Comments
+                    ["@comment"] = { fg = c.green, italic = true },
+                    ["Comment"] = { fg = c.green, italic = true },
+
+                    -- Traditional Vim syntax fallbacks
+                    Keyword = { fg = c.blue },
+                    Conditional = { fg = c.blue, bold = true },
+                    Repeat = { fg = c.blue, bold = true },
+                    Function = { fg = c.mint, bold = true },
+                    Type = { fg = c.purple },
+                    Number = { fg = c.magenta, bold = true },
+                    Boolean = { fg = c.blue, italic = true },
+                  },
+                })
+                vim.cmd.colorscheme("vscode")
+              end
+
+              local function tree()
+                local c = current
+                local set = vim.api.nvim_set_hl
+                set(0, "NvimTreeNormal", { fg = c.white, bg = c.back })
+                set(0, "NvimTreeNormalNC", { fg = c.white, bg = c.back })
+                set(0, "NvimTreeEndOfBuffer", { fg = c.back, bg = c.back })
+                set(0, "NvimTreeWinSeparator", { fg = c.raised, bg = c.back })
+                set(0, "NvimTreeFolderName", { fg = c.white, bg = c.back })
+                set(0, "NvimTreeOpenedFolderName", { fg = c.blue, bg = c.back, bold = true })
+                set(0, "NvimTreeRootFolder", { fg = c.blue, bg = c.back, bold = true })
+                set(0, "NvimTreeIndentMarker", { fg = c.grey, bg = c.back })
+                set(0, "NvimTreeCursorLine", { bg = c.raised })
+              end
+
+              local function statusline()
+                local ok, lualine = pcall(require, "lualine")
+                if not ok then return end
+                local c = current
+                local function mode(bg)
+                  return {
+                    a = { fg = c.ink, bg = bg, gui = "bold" },
+                    b = { fg = c.white, bg = "NONE" },
+                    c = { fg = c.green, bg = "NONE" },
+                  }
+                end
+                local quiet = { fg = c.grey, bg = "NONE" }
+                -- Everything else stays as statusline.lualine has it.
+                local config = lualine.get_config()
+                config.options.theme = {
+                  normal = mode(c.purple),
+                  insert = mode(c.green),
+                  visual = mode(c.cyan),
+                  replace = mode(c.red),
+                  command = mode(c.yellow),
+                  inactive = { a = quiet, b = quiet, c = quiet },
+                }
+                lualine.setup(config)
+              end
+
+              local group = vim.api.nvim_create_augroup("HalfmoonColours", { clear = true })
+              vim.api.nvim_create_autocmd("ColorScheme", { group = group, callback = tree })
+              vim.api.nvim_create_autocmd("FileType", { group = group, pattern = "NvimTree", callback = tree })
+              -- By then lualine is there, whatever the order of the plugins.
+              vim.api.nvim_create_autocmd("VimEnter", { group = group, callback = function() pcall(statusline) end })
+
+              theme(current)
+
+              -- Looks at the file once a second, and repaints when it changed.
+              local watch = vim.uv.new_fs_poll()
+              if watch then
+                _G.halfmoon_watch = watch
+                watch:start(file, 1000, vim.schedule_wrap(function(err)
+                  if err then return end
+                  local new = colours()
+                  if vim.deep_equal(new, current) then return end
+                  current = new
+                  theme(current)
+                  pcall(statusline)
+                  -- Kitty reads its settings again too, which can undo the bigger letters.
+                  vim.defer_fn(function()
+                    pcall(vim.api.nvim_exec_autocmds, "VimEnter", { group = "KittyNvimFontSize" })
+                  end, 1500)
+                end))
+              end
+              end
                         '';
                     };
                     nvim-dap = {
@@ -595,10 +692,6 @@
                 };
 
                 luaConfigRC = {
-                    vscode-theme = ''
-            vim.cmd.colorscheme "vscode"
-                    '';
-
                     kitty-font-size = ''
               local group = vim.api.nvim_create_augroup(
                 "KittyNvimFontSize",
@@ -624,76 +717,6 @@
                   set_font_size(0)
                 end,
               })
-                    '';
-
-                    nvimtree-theme = ''
-            local group = vim.api.nvim_create_augroup(
-              "NvimTreeRiderTheme",
-              { clear = true }
-            )
-
-            local function set_tree_colors()
-              local bg = "#303446"
-
-              vim.api.nvim_set_hl(0, "NvimTreeNormal", {
-                fg = "#bcbec4",
-                bg = bg,
-              })
-
-              vim.api.nvim_set_hl(0, "NvimTreeNormalNC", {
-                fg = "#bcbec4",
-                bg = bg,
-              })
-
-              vim.api.nvim_set_hl(0, "NvimTreeEndOfBuffer", {
-                fg = bg,
-                bg = bg,
-              })
-
-              vim.api.nvim_set_hl(0, "NvimTreeWinSeparator", {
-                fg = "#3c3f41",
-                bg = bg,
-              })
-
-              vim.api.nvim_set_hl(0, "NvimTreeFolderName", {
-                fg = "#bcbec4",
-                bg = bg,
-              })
-
-              vim.api.nvim_set_hl(0, "NvimTreeOpenedFolderName", {
-                fg = "#589df6",
-                bg = bg,
-                bold = true,
-              })
-
-              vim.api.nvim_set_hl(0, "NvimTreeRootFolder", {
-                fg = "#589df6",
-                bg = bg,
-                bold = true,
-              })
-
-              vim.api.nvim_set_hl(0, "NvimTreeIndentMarker", {
-                fg = "#45494a",
-                bg = bg,
-              })
-
-              vim.api.nvim_set_hl(0, "NvimTreeCursorLine", {
-                bg = "#2b2d30",
-              })
-            end
-
-            vim.api.nvim_create_autocmd("ColorScheme", {
-              group = group,
-              callback = set_tree_colors,
-            })
-
-            vim.api.nvim_create_autocmd("FileType", {
-              group = group,
-              pattern = "NvimTree",
-              callback = set_tree_colors,
-            })
-
-            set_tree_colors()
                     '';
 
                     kitty-background = ''

@@ -51,7 +51,7 @@ function tone(L, strength, hue) {
     return hex([L, L, L]);
 }
 
-const HUES = { red: 24, green: 145, yellow: 85, blue: 252, magenta: 335, cyan: 200 };
+const HUES = { red: 24, green: 145, yellow: 85, blue: 252, magenta: 335, cyan: 200, orange: 52, purple: 300, mint: 168 };
 // p is a palette of Theme.qml. Gives the colours by name.
 function terminal(p) {
     const back = hex(rgb(p.panel));
@@ -92,4 +92,15 @@ function kitty(p) {
     ["black", "red", "green", "yellow", "blue", "magenta", "cyan", "white", "grey", "brightRed", "brightGreen", "brightYellow", "brightBlue",
         "brightMagenta", "brightCyan", "brightWhite"].forEach((name, i) => lines.push(["color" + i, c[name]]));
     return "# Written by halfmoon whenever its colours change. Changes here are lost.\n" + lines.map(l => l[0] + " " + l[1]).join("\n") + "\n";
+}
+
+// For Neovim, which needs a few backgrounds as well.
+function nvim(p) {
+    const c = terminal(p);
+    const over = (name, part) => mix(c.back, c[name], part);
+    const out = Object.assign({}, c, {
+        removed: over("red", 0.2), removedStrong: over("red", 0.34), added: over("green", 0.2), addedStrong: over("green", 0.34),
+        found: over("yellow", 0.3), foundNow: over("orange", 0.48)
+    });
+    return JSON.stringify(out, null, 1) + "\n";
 }

@@ -172,6 +172,8 @@ include ${HOME}/.local/state/halfmoon/colours/kitty.conf
 
 Open windows follow by themselves. Without halfmoon, the theme above that line stays.
 
+The same colours are in `nvim.json` beside it, by name, for a Neovim theme to read. opencode follows the terminal with its `system` theme.
+
 ## The Command Center
 
 One app with a page for each: Focus, Phone, Screens, Sleep, Print and System. Open it with the button at the top right of the control centre, or type its name or that of a page in the launcher. The arrow at the top folds its left side down to icons.

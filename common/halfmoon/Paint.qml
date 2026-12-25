@@ -10,7 +10,9 @@ Singleton {
     id: root
 
     readonly property string kitty: Colours.kitty(Theme.current)
+    readonly property string nvim: Colours.nvim(Theme.current)
     onKittyChanged: settle.restart()
+    onNvimChanged: settle.restart()
     Component.onCompleted: settle.restart()
 
     // Not while a wallpaper is still being looked at.
@@ -22,7 +24,7 @@ Singleton {
                 restart();
                 return;
             }
-            writer.command = ["sh", Quickshell.shellPath("scripts/colours.sh"), "kitty.conf", root.kitty];
+            writer.command = ["sh", Quickshell.shellPath("scripts/colours.sh"), "kitty.conf", root.kitty, "nvim.json", root.nvim];
             writer.running = true;
         }
     }
