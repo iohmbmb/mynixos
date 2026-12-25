@@ -17,6 +17,10 @@ Scope {
     property bool opening: false
     property string message: ""
     property string hint: "Password"
+    // Shows what you typed. It never outlives the password it was turned on for.
+    property bool peek: false
+    onTypedChanged: if (typed === "") peek = false
+    onBusyChanged: if (busy) peek = false
     property bool answered: false     // the password has been sent
     property bool waiting: false      // greetd asked for something more, such as a code
 
@@ -184,6 +188,9 @@ Scope {
 
     // Folded into a tablet, there are no keys to type with.
     property bool tablet: false
+    // The keyboard on the screen: by itself in a tablet, or when you ask for it.
+    property bool keys: false
+    onTabletChanged: keys = tablet
     Process {
         running: true
         command: ["sh", "-c", "command -v halfmoon-touch >/dev/null || exit 0; exec halfmoon-touch"]

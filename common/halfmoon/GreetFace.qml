@@ -128,7 +128,9 @@ Item {
         enabled: !root.login.opening
         x: root.margin + shake.offset
         anchors.verticalCenter: parent.verticalCenter
-        anchors.verticalCenterOffset: root.login.tablet ? -160 : 0
+        anchors.verticalCenterOffset: lift
+        property real lift: root.login.keys ? -160 : 0
+        Behavior on lift { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
         spacing: Math.round(14 * root.k)
 
         GreetText {
@@ -222,6 +224,7 @@ Item {
                 }
                 Row {
                     id: beads
+                    visible: !root.login.peek
                     readonly property real size: Math.round(9 * root.k)
                     x: card.text
                     anchors.verticalCenter: parent.verticalCenter
@@ -248,26 +251,54 @@ Item {
                 }
                 Label {
                     x: card.text
+                    width: tools.x - x - Math.round(8 * root.k)
+                    height: parent.height
+                    visible: root.login.peek
+                    textFormat: Text.PlainText
+                    font.pixelSize: Math.round(18 * root.k)
+                    text: root.login.peek ? root.login.typed : ""
+                    // The end of a long one, where you are typing.
+                    elide: Text.ElideLeft
+                }
+                // Touching the line brings the keyboard, a mouse click does not.
+                TapHandler { acceptedDevices: PointerDevice.TouchScreen; onTapped: root.login.keys = true }
+                Label {
+                    x: card.text
                     height: parent.height
                     visible: root.login.typed === ""
                     font.pixelSize: Math.round(18 * root.k)
                     text: root.login.hint
                     color: Theme.dim
                 }
-                IconButton {
+                Row {
+                    id: tools
                     anchors.right: parent.right
                     anchors.rightMargin: Math.round(11 * root.k)
                     anchors.verticalCenter: parent.verticalCenter
-                    width: Math.round(40 * root.k)
-                    height: width
-                    radius: width / 2
+                    spacing: Math.round(4 * root.k)
                     visible: opacity > 0
                     opacity: root.login.typed !== "" && !root.login.busy ? 1 : 0
                     Behavior on opacity { NumberAnimation { duration: 140 } }
-                    active: true
-                    icon: "send"
-                    iconSize: Math.round(18 * root.k)
-                    onClicked: root.login.submit()
+                    IconButton {
+                        width: Math.round(40 * root.k)
+                        height: width
+                        radius: width / 2
+                        icon: root.login.peek ? "eyeOff" : "eye"
+                        iconSize: Math.round(18 * root.k)
+                        onClicked: {
+                            root.login.wake();
+                            root.login.peek = !root.login.peek;
+                        }
+                    }
+                    IconButton {
+                        width: Math.round(40 * root.k)
+                        height: width
+                        radius: width / 2
+                        active: true
+                        icon: "send"
+                        iconSize: Math.round(18 * root.k)
+                        onClicked: root.login.submit()
+                    }
                 }
             }
         }
@@ -279,8 +310,23 @@ Item {
         }
     }
 
+    IconButton {
+        visible: board.visible
+        x: board.x + board.width - width
+        y: board.y - height - 12
+        width: 46
+        height: 46
+        radius: 23
+        idle: Qt.alpha(Theme.panel, 0.74)
+        icon: "down"
+        onClicked: {
+            root.login.wake();
+            root.login.keys = false;
+        }
+    }
     LockKeys {
-        visible: root.login.tablet && root.main && !root.login.opening
+        id: board
+        visible: root.login.keys && root.main && !root.login.opening
         anchors.horizontalCenter: parent.horizontalCenter
         y: root.height - implicitHeight - 24
         width: Math.min(root.width - 48, 980)
@@ -291,7 +337,7 @@ Item {
     Item {
         id: extras
         anchors.fill: parent
-        visible: root.main && opacity > 0 && !root.login.tablet
+        visible: root.main && opacity > 0 && !root.login.keys
         enabled: root.awake
         opacity: root.awake ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 200 } }
@@ -330,6 +376,17 @@ Item {
                 idle: Qt.alpha(Theme.panel, 0.74)
                 icon: "fwd"
                 onClicked: root.login.nextVideo()
+            }
+            IconButton {
+                width: 46
+                height: 46
+                radius: 23
+                idle: Qt.alpha(Theme.panel, 0.74)
+                icon: "keys"
+                onClicked: {
+                    root.login.wake();
+                    root.login.keys = true;
+                }
             }
             PowerButtons { dry: root.login.preview }
         }

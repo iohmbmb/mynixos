@@ -120,6 +120,7 @@ If it does not start, a plain text login takes its place. If the screen stays bl
 - The greeter cannot read your home folder. Only the video folder is shown to it, read-only. The files in it must be readable by others (`chmod -R a+rX` on that folder), and other users of the computer could then see them.
 - Videos can be mp4, m4v, webm, mkv or mov. They play without sound.
 - If no video shows, a line at the bottom says why. The details are in the log: `/tmp/halfmoon-try.log` for the preview.
+- The eye beside your password shows it until you log in or clear it. The keyboard button at the bottom right opens a keyboard on the screen. Touching the password line opens it too, and so does tablet mode.
 - Colours follow the video, like Match does with a wallpaper.
 
 ## One calendar on two computers
