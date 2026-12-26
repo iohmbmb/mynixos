@@ -7,16 +7,6 @@
   ];
 
   programs.home-manager.enable = true;
-    services.wlsunset = {
-      enable = true;
-      sunrise = "06:00";
-      sunset = "23:00";
-
-      temperature = {
-        day = 6500;
-        night = 3500;
-      };
-    };
 
   home = {
     stateVersion = "24.05";
