@@ -201,7 +201,7 @@ Where you focus, and where Nival lives. Open it from its line in the control cen
 
 ## The news
 
-A short paper once a day, in English. Nival brings it, and a newspaper in the bar shows how many stories are left. It stays there, so you can read them again. It opens from there, from the launcher, or with `qs ipc -c halfmoon call shell news`.
+A short paper once a day, in English. Nival brings it, and a newspaper in the bar shows how many stories are left. It goes away when you are done; the launcher still opens the paper. It opens from there, from the launcher, or with `qs ipc -c halfmoon call shell news`.
 
 - The gear in it holds everything: subjects, how many stories, from what time, which papers, and which model writes. You can add any paper that has a news feed.
 - halfmoon reads the feeds and puts together what is about the same event. The model then writes from those articles only and has no tools while it does. A sentence with a number that is in none of the articles is taken out. It can still be wrong, so the papers are always one click away.

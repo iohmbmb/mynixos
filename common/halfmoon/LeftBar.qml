@@ -60,12 +60,12 @@ Row {
             onClicked: Ui.toggle("weather", root.screenName)
         }
     }
-    // Today's paper, and how many stories are left
+    // Today's paper, until you have read it
     Pill {
-        visible: News.on || News.stories.length > 0
+        visible: News.left > 0
         BarButton {
             icon: "news"
-            text: News.left > 0 ? String(News.left) : ""
+            text: String(News.left)
             active: Ui.newsWindow
             onClicked: Ui.newsWindow ? Ui.newsWindow = false : News.open()
         }
