@@ -26,7 +26,9 @@ After an update of the folder, rebuild and restart the shell: `qs kill -c halfmo
 
 ## Settings
 
-Copy `config.example.json` to `~/.config/halfmoon/config.json` and change what you want. Every key is optional and changes apply when you save. Each computer keeps its own file.
+Most of it is on the **Settings** page of the Command Center, with a search box. What you change there wins over the file below, and "Undo" beside it goes back to the file. It is kept on this computer, in `~/.local/state/quickshell`.
+
+To set things in a file instead, copy `config.example.json` to `~/.config/halfmoon/config.json` and change what you want. Every key is optional and changes apply when you save. Each computer keeps its own file.
 
 | Key | Meaning |
 |---|---|
@@ -177,7 +179,7 @@ The same colours are in `nvim.json` beside it, by name, for a Neovim theme to re
 
 ## The Command Center
 
-One app with a page for each: Focus, Den, Phone, Screens, Sleep, Print, Shortcuts and System. Open it with the button at the top right of the control centre, or type its name or that of a page in the launcher. The arrow at the top folds its left side down to icons.
+One app with a page for each: Focus, Den, Phone, Screens, Sleep, Print, Shortcuts, System and Settings. Open it with the button at the top right of the control centre, or type its name or that of a page in the launcher. The arrow at the top folds its left side down to icons.
 
 - **System** looks for updates without changing anything. *Update now* renews `flake.lock` and rebuilds in a terminal, where you type your password. If that fails, `flake.lock` goes back to what it was. It also shows what changed in each version, goes back to one, and removes old ones: those you tick under *Remove versions*, or all but the last few.
 - **Screens** arranges your monitors. A change goes back by itself after 15 seconds unless you keep it. What you keep belongs to exactly the screens that are connected, and wins over the monitor lines in your Hyprland settings.
@@ -188,7 +190,7 @@ One app with a page for each: Focus, Den, Phone, Screens, Sleep, Print, Shortcut
   - Click it to pet it, drag it to pick it up, right-click it (or press for a moment) for a snowball. Throw that and it brings it back.
   - From a key: `qs ipc -c halfmoon call shell nival` calls it or sends it home.
 
-From a key: `qs ipc -c halfmoon call shell commandCenter`, or straight to a page with `focusTimer`, `den`, `phone`, `screens`, `sleep`, `printer`, `shortcuts` or `system`.
+From a key: `qs ipc -c halfmoon call shell commandCenter`, or straight to a page with `focusTimer`, `den`, `phone`, `screens`, `sleep`, `printer`, `shortcuts`, `system` or `settings`.
 
 ## Printing
 

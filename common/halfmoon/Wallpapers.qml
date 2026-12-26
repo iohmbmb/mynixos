@@ -26,6 +26,10 @@ Singleton {
         preview = "";
     }
     function refresh() { finder.running = true; }
+    Connections {
+        target: Config
+        function onWallpaperFolderChanged() { root.refresh(); }
+    }
 
     Process {
         id: finder

@@ -87,5 +87,11 @@ Singleton {
         interval: 60000
         onTriggered: root.load()
     }
+    // Another place, or another way to write the hours
+    readonly property string about: Config.latitude + " " + Config.longitude + " " + Config.clock24
+    onAboutChanged: {
+        again.interval = 500;
+        again.restart();
+    }
     Component.onCompleted: load()
 }

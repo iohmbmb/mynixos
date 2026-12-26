@@ -49,6 +49,7 @@ Singleton {
     property alias strolls: file.strolls
     property alias naps: file.naps
     property alias den: file.den
+    property alias config: file.config
     property alias routines: file.routines
     property alias screens: file.screens
     property alias pins: file.pins
@@ -108,6 +109,7 @@ Singleton {
             property string strolls: "some"    // Nival walks on your windows: never, some or often
             property bool naps: true           // and naps there while you are away
             property var den: ({})             // { rounds, spots }, see Pal.qml
+            property var config: ({})          // what the Settings page changed in config.json, see Config.qml
             property bool lean: true           // on a processor, only offer the skills a question hints at
             property bool wasSlow: false       // the model ran on the processor last time
             property var routines: []          // [{ name, steps: [{ skill, args }] }], see Routines.qml

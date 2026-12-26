@@ -54,6 +54,10 @@ Item {
         }
     }
 
+    Connections {
+        target: Ui
+        function onAssistantAsked(page) { if (root.open && root.view !== page) root.show(page); }
+    }
     function show(name) {
         view = view === name ? "chat" : name;
         deleting = "";

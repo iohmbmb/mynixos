@@ -106,6 +106,7 @@ ShellRoot {
         function commandCenter(): void { Ui.toggleCommand(Ui.command || Ui.lastCommand); }
         function system(): void { Ui.toggleCommand("system"); }
         function screens(): void { Ui.toggleCommand("screens"); }
+        function settings(): void { Ui.toggleCommand("settings"); }
         function den(): void { Ui.toggleCommand("den"); }
         function nival(): void { Pal.out ? Pal.home() : Pal.call(false); }
         function phone(): void { Ui.toggleCommand("phone"); }

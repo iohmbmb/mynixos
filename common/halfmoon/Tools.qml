@@ -46,7 +46,24 @@ Singleton {
     Process { id: recorder }
 
     // Clipboard history, through cliphist. scripts/clip.sh leaves passwords out.
+    // Another list of private apps only counts for a new watcher.
+    readonly property string secret: Config.privateApps.join("\n")
+    onSecretChanged: {
+        if (!watcher.running)
+            return;
+        watcher.running = false;
+        renew.restart();
+    }
+    Timer {
+        id: renew
+        interval: 400
+        onTriggered: {
+            starting.restart();
+            watcher.running = true;
+        }
+    }
     Process {
+        id: watcher
         running: true
         command: ["wl-paste", "--watch", "sh", Quickshell.shellPath("scripts/clip.sh")].concat(Config.privateApps.map(a => a.toLowerCase()))
         stdout: SplitParser {

@@ -5,37 +5,53 @@ import Quickshell.Io
 
 // Your settings live in ~/.config/halfmoon/config.json. Every key is optional,
 // so each computer can have its own file and share the rest of the shell.
+// What you change on the Settings page wins over that file, which stays as it is.
 Singleton {
     id: root
 
+    readonly property var mine: Settings.config
+    function isMine(key) { return mine[key] !== undefined; }
+    function change(key, value) {
+        if (JSON.stringify(file[key]) === JSON.stringify(value))
+            forget([key]);
+        else
+            Settings.config = Object.assign({}, mine, { [key]: value });
+    }
+    function forget(keys) {
+        const left = Object.assign({}, mine);
+        for (const key of keys)
+            delete left[key];
+        Settings.config = left;
+    }
+
     property alias mainScreen: file.mainScreen
-    property alias workspacesPerScreen: file.workspacesPerScreen
-    property alias latitude: file.latitude
-    property alias longitude: file.longitude
-    property alias clock24: file.clock24
-    property alias wallpapers: file.wallpapers
-    property alias terminal: file.terminal
-    property alias rebuild: file.rebuild
-    property alias flake: file.flake
-    property alias ollamaUrl: file.ollamaUrl
+    readonly property int workspacesPerScreen: mine.workspacesPerScreen ?? file.workspacesPerScreen
+    readonly property real latitude: mine.latitude ?? file.latitude
+    readonly property real longitude: mine.longitude ?? file.longitude
+    readonly property bool clock24: mine.clock24 ?? file.clock24
+    readonly property string wallpapers: mine.wallpapers ?? file.wallpapers
+    readonly property string terminal: mine.terminal ?? file.terminal
+    readonly property string rebuild: mine.rebuild ?? file.rebuild
+    readonly property string flake: mine.flake ?? file.flake
+    readonly property string ollamaUrl: mine.ollamaUrl ?? file.ollamaUrl
     property alias model: file.model
-    property alias holidays: file.holidays
-    property alias passwordPrompts: file.passwordPrompts
-    property alias remindBefore: file.remindBefore
-    property alias sharedFolder: file.sharedFolder
+    readonly property string holidays: mine.holidays ?? file.holidays
+    readonly property bool passwordPrompts: mine.passwordPrompts ?? file.passwordPrompts
+    readonly property int remindBefore: mine.remindBefore ?? file.remindBefore
+    readonly property string sharedFolder: mine.sharedFolder ?? file.sharedFolder
     property alias lockAfter: file.lockAfter
     property alias screenOffAfter: file.screenOffAfter
     property alias sleepAfter: file.sleepAfter
-    property alias ollamaFar: file.ollamaFar
+    readonly property string ollamaFar: mine.ollamaFar ?? file.ollamaFar
     property alias calendars: file.calendars
-    property alias hotEdge: file.hotEdge
-    property alias font: file.font
-    property alias mono: file.mono
-    property alias textScale: file.textScale
-    property alias languages: file.languages
-    property alias context: file.context
-    property alias searchUrl: file.searchUrl
-    property alias privateApps: file.privateApps
+    readonly property bool hotEdge: mine.hotEdge ?? file.hotEdge
+    readonly property string font: mine.font ?? file.font
+    readonly property string mono: mine.mono ?? file.mono
+    readonly property real textScale: mine.textScale ?? file.textScale
+    readonly property var languages: mine.languages ?? file.languages
+    readonly property int context: mine.context ?? file.context
+    readonly property string searchUrl: mine.searchUrl ?? file.searchUrl
+    readonly property var privateApps: mine.privateApps ?? file.privateApps
 
     readonly property string home: Quickshell.env("HOME") ?? ""
     readonly property string wallpaperFolder: wallpapers.replace(/^~/, home)

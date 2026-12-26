@@ -153,6 +153,7 @@ Singleton {
         target: Config
         function onCalendarsChanged() { Qt.callLater(root.restart); }
         function onHolidaysChanged() { Qt.callLater(root.rebuild); }
+        function onClock24Changed() { Qt.callLater(root.rebuild); }
     }
     Timer {
         interval: 15 * 60 * 1000

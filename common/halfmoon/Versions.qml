@@ -37,6 +37,7 @@ Singleton {
     function line(words) { return script(words).map(quote).join(" "); }
 
     function look() { reader.running = true; }
+    onWantedChanged: Qt.callLater(look)
     function check() {
         problem = "";
         finder.running = true;
