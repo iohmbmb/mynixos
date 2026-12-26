@@ -105,6 +105,8 @@ Singleton {
         found = [];
         broken = {};
         const all = used.slice();
+        // Not what an earlier paper told, unless this one takes the place of today's.
+        const before = file.day === today() ? file.used.filter(u => !stories.some(s => s.papers.some(p => p.url === u))) : file.used;
         const next = () => {
             if (ticket !== t)
                 return;
@@ -119,7 +121,7 @@ Singleton {
                 const got = problem === "" ? Paper.parse(text, Logic.pageText).items : [];
                 // Some subjects have news every day, others every week.
                 const oldest = Date.now() - (["World", "France", "Tech", "Business", "Sport"].includes(p.subject) ? 36 : 24 * 8) * 3600000;
-                const fresh = got.filter(a => (a.at === 0 || a.at > oldest) && !file.used.includes(a.url) && !/\/(video|videos|live|liveblog|podcasts?|gallery|in-pictures)\//i.test(a.url)
+                const fresh = got.filter(a => (a.at === 0 || a.at > oldest) && !before.includes(a.url) && !/horoscope|astrology/i.test(a.title) && !/\/(video|videos|live|liveblog|podcasts?|gallery|in-pictures)\//i.test(a.url)
                     && (p.subject === "Sport" || !/\/(sports?|football)\//i.test(a.url)));
                 if (got.length === 0)
                     broken = Object.assign({}, broken, { [p.url]: problem !== "" ? problem : "There is no news feed at this address" });

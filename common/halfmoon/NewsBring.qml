@@ -28,22 +28,11 @@ PanelWindow {
         y: parent.height - height - 14
     }
     // The paper itself, in the same pixels
-    Item {
+    Newspaper {
         visible: Pal.there
-        x: pal.x + pal.width - 5 * pal.cell
-        y: pal.y + pal.height - 14 * pal.cell
-        Repeater {
-            model: [["#F4F1E6", 0, 0, 16, 12], ["#C9C4B2", 0, 12, 16, 1], ["#2B2F3A", 2, 2, 12, 2], ["#8E8A7C", 2, 6, 5, 4], ["#8E8A7C", 9, 6, 5, 1], ["#8E8A7C", 9, 8, 5, 1], ["#8E8A7C", 9, 10, 4, 1]]
-            Rectangle {
-                required property var modelData
-                x: modelData[1] * pal.cell
-                y: modelData[2] * pal.cell
-                width: modelData[3] * pal.cell
-                height: modelData[4] * pal.cell
-                antialiasing: false
-                color: modelData[0]
-            }
-        }
+        cell: pal.cell
+        x: pal.x + pal.width - 5 * cell
+        y: pal.y + pal.height - 14 * cell
     }
     Rectangle {
         id: card

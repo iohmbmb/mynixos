@@ -8,21 +8,20 @@ const papers = [
     { name: "BBC News", url: "https://feeds.bbci.co.uk/news/world/rss.xml", subject: "World" },
     { name: "Al Jazeera", url: "https://www.aljazeera.com/xml/rss/all.xml", subject: "World" },
     { name: "France 24", url: "https://www.france24.com/en/rss", subject: "World" },
-    { name: "The Guardian", url: "https://www.theguardian.com/world/rss", subject: "World" },
+    { name: "NPR", url: "https://feeds.npr.org/1004/rss.xml", subject: "World" },
     { name: "franceinfo", url: "https://www.franceinfo.fr/france.rss", subject: "France" },
     { name: "Le Monde", url: "https://www.lemonde.fr/societe/rss_full.xml", subject: "France" },
     { name: "France 24, France", url: "https://www.france24.com/en/france/rss", subject: "France" },
     { name: "Ars Technica", url: "https://feeds.arstechnica.com/arstechnica/index", subject: "Tech" },
     { name: "BleepingComputer", url: "https://www.bleepingcomputer.com/feed/", subject: "Tech" },
-    { name: "The Register", url: "https://www.theregister.com/headlines.atom", subject: "Tech" },
+    { name: "LWN", url: "https://lwn.net/headlines/rss", subject: "Tech" },
     { name: "ScienceDaily", url: "https://www.sciencedaily.com/rss/top/science.xml", subject: "Science" },
-    { name: "The Guardian, science", url: "https://www.theguardian.com/science/rss", subject: "Science" },
+    { name: "Phys.org", url: "https://phys.org/rss-feed/", subject: "Science" },
     { name: "BBC Business", url: "https://feeds.bbci.co.uk/news/business/rss.xml", subject: "Business" },
-    { name: "The Guardian, business", url: "https://www.theguardian.com/business/rss", subject: "Business" },
-    { name: "The Guardian, culture", url: "https://www.theguardian.com/culture/rss", subject: "Culture" },
+    { name: "NPR, business", url: "https://feeds.npr.org/1006/rss.xml", subject: "Business" },
+    { name: "NPR, culture", url: "https://feeds.npr.org/1008/rss.xml", subject: "Culture" },
     { name: "BBC Sport", url: "https://feeds.bbci.co.uk/sport/rss.xml", subject: "Sport" },
-    { name: "The Guardian, sport", url: "https://www.theguardian.com/sport/rss", subject: "Sport" },
-    { name: "Positive News", url: "https://www.positive.news/feed/", subject: "Something good" }
+    { name: "Good News Network", url: "https://www.goodnewsnetwork.org/feed/", subject: "Something good" }
 ];
 
 function short(text, most) {

@@ -60,7 +60,7 @@ FloatingWindow {
             width: 270
             height: parent.height
             color: Theme.deep
-            MoonPhase { id: moon; x: 20; y: 18; share: News.share }
+            NewsMoon { id: moon; x: 20; y: 18; share: News.share }
             Column {
                 anchors.verticalCenter: moon.verticalCenter
                 x: 128
