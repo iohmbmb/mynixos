@@ -82,20 +82,8 @@
             }
             {
                 _args = [
-                    (lib.generators.mkLuaInline "mod .. \" + S\"")
-                    (lib.generators.mkLuaInline "hl.dsp.exec_cmd(\"kitty wiremix\")")
-                ];
-            }
-            {
-                _args = [
                     (lib.generators.mkLuaInline "mod .. \" + B\"")
                     (lib.generators.mkLuaInline "hl.dsp.exec_cmd(\"blender\")")
-                ];
-            }
-            {
-                _args = [
-                    (lib.generators.mkLuaInline "mod .. \" + SHIFT + B\"")
-                    (lib.generators.mkLuaInline "hl.dsp.exec_cmd(\"kitty bluetuith\")")
                 ];
             }
             {

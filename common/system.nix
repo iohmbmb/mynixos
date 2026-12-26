@@ -337,14 +337,12 @@ in
             tree
             gnumake
             cmake
-            bluetuith
             btop
             unzip
             zip
             p7zip
             unrar
             hyfetch
-            wiremix
             sxiv
             zathura
             seahorse
