@@ -1259,6 +1259,13 @@ function kittySize(text, cells) {
         edge: (parseFloat(got.window_padding_width) || 0) + (parseFloat(got.window_margin_width) || 0),
         cells: size.map((v, i) => /^\d+c$/.test(v) ? parseInt(v) : cells[i]), pixels: own ? size.map(v => parseInt(v)) : [0, 0] };
 }
+// The size of a floating window that just opened, from "hyprctl -j clients".
+function openedSize(text, address) {
+    let all = [];
+    try { all = JSON.parse(text); } catch (e) {}
+    const w = all.find(w => String(w.address).replace(/^0x/, "") === address.replace(/^0x/, ""));
+    return w && w.floating && !w.fullscreen && Array.isArray(w.size) && w.size[0] >= 300 && w.size[1] >= 200 ? [Math.round(w.size[0]), Math.round(w.size[1])] : null;
+}
 // Files a selection box touches. The cells fill rows of "across"; "gap" is how
 // much of a cell's edge does not count.
 function swept(count, across, wide, high, gap, a, b) {

@@ -183,7 +183,7 @@ The same colours are in `nvim.json` beside it, by name, for a Neovim theme to re
 
 ## The size of the apps
 
-Halfmoon's own apps open as large as a new kitty window. The size and font come from your `kitty.conf` (`initial_window_width 78c`, `initial_window_height 23c`), so each computer has its own. Without them it is 78 by 23 letters, and 60 by 16 on a laptop. An app that needs more room opens at the smallest size it can use. You can still resize any of them.
+Halfmoon's own apps open as large as a new kitty window. Each time a floating kitty window opens, halfmoon takes over its size, on each computer apart. Before the first one, it works the size out from your `kitty.conf`. An app that needs more room opens at the smallest size it can use. You can still resize any of them.
 
 ## The Command Center
 
