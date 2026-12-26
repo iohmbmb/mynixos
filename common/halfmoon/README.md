@@ -181,6 +181,10 @@ Open windows follow by themselves. Without halfmoon, the theme above that line s
 
 The same colours are in `nvim.json` beside it, by name, for a Neovim theme to read. opencode follows the terminal with its `system` theme.
 
+## The size of the apps
+
+Halfmoon's own apps open as large as a new kitty window. The size and font come from your `kitty.conf` (`initial_window_width 78c`, `initial_window_height 23c`), so each computer has its own. Without them it is 78 by 23 letters, and 60 by 16 on a laptop. An app that needs more room opens at the smallest size it can use. You can still resize any of them.
+
 ## The Command Center
 
 One app with a page for each: Settings, Phone, Screens, Sleep, Print, Shortcuts and System. Open it with the button at the top right of the control centre, or type its name or that of a page in the launcher. The arrow at the top folds its left side down to icons.

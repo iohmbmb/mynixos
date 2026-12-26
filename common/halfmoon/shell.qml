@@ -95,6 +95,7 @@ ShellRoot {
     readonly property bool focus: Focus.on
     readonly property bool pal: Pal.walks
     readonly property bool news: News.on
+    readonly property int apps: AppSize.width
     readonly property string holidays: Holidays.key
     readonly property string paint: Paint.kitty
     readonly property string chooser: Chooser.last

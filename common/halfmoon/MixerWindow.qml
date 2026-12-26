@@ -5,9 +5,9 @@ import Quickshell
 FloatingWindow {
     id: win
     title: "Halfmoon Mixer"
-    implicitWidth: 1040
-    implicitHeight: 700
-    minimumSize: Qt.size(780, 420)
+    implicitWidth: Math.max(AppSize.width, minimumSize.width)
+    implicitHeight: Math.max(AppSize.height, minimumSize.height)
+    minimumSize: Qt.size(700, 360)
     color: Theme.panel
     onVisibleChanged: if (!visible) Ui.mixerWindow = false
     onClosed: Ui.mixerWindow = false

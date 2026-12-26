@@ -5,9 +5,9 @@ import "lib/logic.js" as Logic
 FloatingWindow {
     id: win
     title: "Halfmoon Files"
-    implicitWidth: 1100
-    implicitHeight: 700
-    minimumSize: Qt.size(720, 440)
+    implicitWidth: Math.max(AppSize.width, minimumSize.width)
+    implicitHeight: Math.max(AppSize.height, minimumSize.height)
+    minimumSize: Qt.size(720, 380)
     color: Theme.panel
     onVisibleChanged: if (!visible) leave()
     onClosed: leave()

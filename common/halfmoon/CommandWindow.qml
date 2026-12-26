@@ -5,9 +5,9 @@ import Quickshell
 FloatingWindow {
     id: win
     title: "Halfmoon Command Center"
-    implicitWidth: 960
-    implicitHeight: 780
-    minimumSize: Qt.size(760, 600)
+    implicitWidth: Math.max(AppSize.width, minimumSize.width)
+    implicitHeight: Math.max(AppSize.height, minimumSize.height)
+    minimumSize: Qt.size(720, 410)
     color: Theme.panel
     onVisibleChanged: if (!visible) Ui.command = ""
     onClosed: Ui.command = ""

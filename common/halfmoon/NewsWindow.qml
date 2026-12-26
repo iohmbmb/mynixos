@@ -5,9 +5,9 @@ import Quickshell
 FloatingWindow {
     id: win
     title: "Halfmoon News"
-    implicitWidth: 980
-    implicitHeight: 740
-    minimumSize: Qt.size(700, 460)
+    implicitWidth: Math.max(AppSize.width, minimumSize.width)
+    implicitHeight: Math.max(AppSize.height, minimumSize.height)
+    minimumSize: Qt.size(640, 380)
     color: Theme.panel
     onVisibleChanged: if (!visible) Ui.newsWindow = false
     onClosed: Ui.newsWindow = false

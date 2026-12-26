@@ -6,9 +6,9 @@ import "lib/den.js" as Rooms
 FloatingWindow {
     id: win
     title: "Halfmoon Den"
-    implicitWidth: 832
-    implicitHeight: 640
-    minimumSize: Qt.size(520, 460)
+    implicitWidth: Math.max(AppSize.width, minimumSize.width)
+    implicitHeight: Math.max(AppSize.height, minimumSize.height)
+    minimumSize: Qt.size(520, 400)
     color: Theme.panel
     onVisibleChanged: if (!visible) Ui.denWindow = false
     onClosed: Ui.denWindow = false

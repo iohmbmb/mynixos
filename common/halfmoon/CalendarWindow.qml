@@ -5,8 +5,8 @@ import "lib/logic.js" as Logic
 FloatingWindow {
     id: win
     title: "Halfmoon Calendar"
-    implicitWidth: 1100
-    implicitHeight: 660
+    implicitWidth: Math.max(AppSize.width, minimumSize.width)
+    implicitHeight: Math.max(AppSize.height, minimumSize.height)
     minimumSize: Qt.size(760, 520)
     color: Theme.panel
     onVisibleChanged: if (!visible) Ui.calendarWindow = false

@@ -1243,6 +1243,22 @@ function spaces(names, count, rules, live) {
     return out;
 }
 
+// The size of a new kitty window, from scripts/kitty.sh. "cells" stands in when
+// its settings do not give one in letters and lines, such as "78c".
+function kittySize(text, cells) {
+    const got = {};
+    for (const line of String(text).split("\n")) {
+        const at = line.indexOf(" ");
+        if (at > 0)
+            got[line.slice(0, at)] = line.slice(at + 1).trim();
+    }
+    const family = (got.font_family || "").replace(/^family=/, "").replace(/^(["'])(.*?)\1.*$/, "$2").trim();
+    const size = ["initial_window_width", "initial_window_height"].map(k => got[k] || "");
+    const own = size.every(v => /^\d+(px)?$/.test(v));
+    return { font: family === "" || family === "auto" ? "monospace" : family, points: parseFloat(got.font_size) > 0 ? parseFloat(got.font_size) : 11,
+        edge: (parseFloat(got.window_padding_width) || 0) + (parseFloat(got.window_margin_width) || 0),
+        cells: size.map((v, i) => /^\d+c$/.test(v) ? parseInt(v) : cells[i]), pixels: own ? size.map(v => parseInt(v)) : [0, 0] };
+}
 // Files a selection box touches. The cells fill rows of "across"; "gap" is how
 // much of a cell's edge does not count.
 function swept(count, across, wide, high, gap, a, b) {
