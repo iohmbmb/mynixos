@@ -1,18 +1,18 @@
 import QtQuick
 import "lib/settings.js" as Check
 
-// One line of the Settings page. What it is comes from SettingsPage.qml:
+// One setting, on the Settings page or in the panel it belongs to:
 //   switch  on or off               pick   one of a few
 //   text    something you type      level  a bar
-//   town    where you are           go     opens another page
+//   town    where you are
 Rectangle {
     id: root
 
     property var row: ({ kind: "", title: "" })
-    property bool tagged: false        // found by searching, so it says where it belongs
     readonly property var now: row.get ? row.get() : undefined
     readonly property bool changed: row.keys ? row.keys.some(k => Config.isMine(k)) : false
 
+    visible: row.show ? row.show() : true
     height: page.implicitHeight + 26
     radius: 14
     color: Theme.deep
@@ -30,7 +30,7 @@ Rectangle {
                 id: words
                 width: parent.width - side.width - 14
                 spacing: 3
-                Label { width: parent.width; text: (root.tagged ? root.row.group + ": " : "") + root.row.title; font.weight: Font.DemiBold; elide: Text.ElideRight }
+                Label { width: parent.width; text: root.row.title; font.weight: Font.DemiBold; elide: Text.ElideRight }
                 Label { width: parent.width; visible: text !== ""; wrapMode: Text.WordWrap; font.pixelSize: Theme.px(13); color: Theme.dim; text: root.row.note ?? "" }
             }
             Row {
@@ -40,7 +40,6 @@ Rectangle {
                 // Back to what config.json says, or the usual
                 TextButton { visible: root.changed; height: 28; size: 13; text: "Undo"; onClicked: Config.forget(root.row.keys.concat(root.row.kind === "town" ? ["town"] : [])) }
                 Toggle { visible: root.row.kind === "switch"; on: root.now === true; onFlipped: root.row.set(!root.now) }
-                TextButton { visible: root.row.kind === "go"; height: 34; text: root.row.button ?? "Open"; onClicked: root.row.run() }
             }
         }
 

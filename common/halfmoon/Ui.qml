@@ -112,14 +112,6 @@ Singleton {
         assistantScreen = on;
         assistant = true;
     }
-    // Opens it on one of its pages: "manner", "models", "folders"...
-    signal assistantAsked(string page)
-    function openAssistant(page) {
-        close();
-        assistantScreen = focusedScreen();
-        assistant = true;
-        Qt.callLater(() => assistantAsked(page));
-    }
     function flash(kind) {
         osd = kind;
         osdTimer.restart();

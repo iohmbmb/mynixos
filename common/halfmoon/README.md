@@ -22,11 +22,11 @@ The buttons are real in both: volume, Wi-Fi, Bluetooth, Restart, Shut down and R
 3. Stop what this replaces: your bar, rofi, notification daemon (mako, dunst, swaync), wallpaper daemon (hyprpaper, swww) and hyprsunset. Two notification daemons cannot run together.
 4. Add one line to your Hyprland configuration (see below), rebuild, then log out and in.
 
-After an update of the folder, rebuild and restart the shell: `qs kill -c halfmoon; qs -d -c halfmoon`
+After an update of the folder, rebuild and restart the shell: `qs kill -c halfmoon; qs -d -c halfmoon`. New keys only work once Hyprland reads its settings again: `hyprctl reload`
 
 ## Settings
 
-Most of it is on the **Settings** page of the Command Center, with a search box. What you change there wins over the file below, and "Undo" beside it goes back to the file. It is kept on this computer, in `~/.local/state/quickshell`.
+What has no panel of its own is on the **Settings** page of the Command Center: look, time and place, files and copies, terminal and rebuild command. Workspaces per screen is on its Screens page, and what concerns the assistant is in its panel: click the model's name, then "More settings". What you change in these places wins over the file below, and "Undo" beside it goes back to the file. It is kept on this computer, in `~/.local/state/quickshell`.
 
 To set things in a file instead, copy `config.example.json` to `~/.config/halfmoon/config.json` and change what you want. Every key is optional and changes apply when you save. Each computer keeps its own file.
 

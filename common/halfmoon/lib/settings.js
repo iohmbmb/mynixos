@@ -1,6 +1,6 @@
 .pragma library
 
-// Small checks for the Settings page. Each gives { value } or { error }.
+// Small checks for what you type in a setting. Each gives { value } or { error }.
 function folder(text, empty) {
     const t = text.trim().replace(/(.)\/+$/, "$1");
     if (t === "" && empty)
@@ -42,10 +42,4 @@ function towns(text) {
     try { raw = JSON.parse(text); } catch (e) { return []; }
     return (raw.results || []).filter(p => isFinite(p.latitude) && isFinite(p.longitude) && p.name).slice(0, 6)
         .map(p => ({ name: String(p.name).slice(0, 60), where: [p.admin1, p.country].filter(x => x).join(", ").slice(0, 80), latitude: p.latitude, longitude: p.longitude }));
-}
-// Accents and capitals do not matter when you search.
-function plain(text) { return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
-function fits(row, typed) {
-    const text = plain([row.title, row.note, row.words, row.group].filter(x => x).join(" "));
-    return plain(typed).split(/\s+/).filter(w => w !== "").every(w => text.includes(w));
 }

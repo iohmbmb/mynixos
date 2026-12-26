@@ -1,11 +1,12 @@
 import QtQuick
 import "lib/logic.js" as Logic
+import "lib/settings.js" as Check
 
 // Your own Ollama model, in a drawer on the left.
 Item {
     id: root
     property bool open: false
-    property string view: "chat"       // chat, models, chats, skills, folders, pick, manner, memory or routines
+    property string view: "chat"       // chat, models, chats, skills, folders, pick, manner, memory, routines or more
     property string deleting: ""       // the chat, or "all", waiting for a second click
     readonly property bool empty: Ollama.messages.count === 0
     // The answer Nival sits on: always the latest one.
@@ -54,10 +55,6 @@ Item {
         }
     }
 
-    Connections {
-        target: Ui
-        function onAssistantAsked(page) { if (root.open && root.view !== page) root.show(page); }
-    }
     function show(name) {
         view = view === name ? "chat" : name;
         deleting = "";
@@ -403,7 +400,11 @@ Item {
                     ToggleRow { width: parent.width; text: "Use its skills"; on: Settings.skills; onFlipped: Settings.skills = !Settings.skills }
                     ToggleRow { width: parent.width; visible: Ollama.slow && Settings.skills; text: "Only the skills a question needs"; on: Settings.lean; onFlipped: Settings.lean = !Settings.lean }
                     ToggleRow { width: parent.width; text: "Get ready when the panel opens"; on: Settings.preload; onFlipped: Settings.preload = !Settings.preload }
-                    TextButton { height: 34; size: 13; visible: Ollama.reachable && Ollama.own !== ""; text: Ollama.loaded ? "Unload " + Ollama.loaded.name : "Load it now"; onClicked: Ollama.loaded ? Ollama.unload() : Ollama.load() }
+                    Row {
+                        spacing: 8
+                        TextButton { height: 34; size: 13; text: "More settings"; onClicked: root.show("more") }
+                        TextButton { height: 34; size: 13; visible: Ollama.reachable && Ollama.own !== ""; width: Math.min(implicitWidth, 250); clip: true; text: Ollama.loaded ? "Unload " + Ollama.loaded.name : "Load it now"; onClicked: Ollama.loaded ? Ollama.unload() : Ollama.load() }
+                    }
                     ToggleRow { width: parent.width; visible: Ollama.canThink; text: "Think before answering"; on: Settings.think; onFlipped: Settings.think = !Settings.think }
                     Label {
                         width: parent.width
@@ -511,6 +512,42 @@ Item {
             }
 
             MemoryList { x: 16; y: 116; width: 388; height: ask.y - y - 12; visible: root.view === "memory" }
+            // What you set once and forget
+            Item {
+                x: 16
+                y: 116
+                width: 388
+                height: ask.y - y - 12
+                visible: root.view === "more"
+                Flickable {
+                    anchors.fill: parent
+                    clip: true
+                    boundsBehavior: Flickable.StopAtBounds
+                    contentWidth: width
+                    contentHeight: more.implicitHeight
+                    Column {
+                        id: more
+                        width: 388
+                        spacing: 8
+                        Repeater {
+                            model: [
+                                { title: "Translate to", kind: "text", keys: ["languages"], check: Check.line, get: () => Config.languages[0] ?? "English", set: v => Config.change("languages", [v, Config.languages[1] ?? "French"]) },
+                                { title: "And from that language to", kind: "text", keys: ["languages"], check: Check.line, get: () => Config.languages[1] ?? "French", set: v => Config.change("languages", [Config.languages[0] ?? "English", v]) },
+                                Config.row("context", "How much of a chat it keeps in mind", "More uses more memory on the graphics card, and is slower", "pick", { choices: [[4096, "Little"], [8192, "Normal"], [16384, "Much"], [32768, "Very much"]] }),
+                                Config.row("ollamaUrl", "Address of Ollama", "", "text", { check: t => Check.address(t, false) }),
+                                Config.row("ollamaFar", "Ollama on another computer", "Used whenever it answers. Leave it empty to stay on this one", "text", { hint: "http://192.168.1.20:11434", check: t => Check.address(t, true) }),
+                                Config.row("searchUrl", "Address of the search engine", "A SearXNG of yours. halfmoon.nix starts one", "text", { check: t => Check.address(t, false) })
+                            ]
+                            SettingRow {
+                                required property var modelData
+                                width: more.width
+                                row: modelData
+                            }
+                        }
+                        TextButton { height: 40; active: true; text: "Done"; onClicked: root.show("models") }
+                    }
+                }
+            }
             RoutineList { x: 16; y: 116; width: 388; height: ask.y - y - 12; visible: root.view === "routines" }
 
             // Where it may write. Only a click here changes it.

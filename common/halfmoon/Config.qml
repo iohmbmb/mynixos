@@ -17,6 +17,10 @@ Singleton {
         else
             Settings.config = Object.assign({}, mine, { [key]: value });
     }
+    // One of them as a line for SettingRow.qml
+    function row(key, title, note, kind, more) {
+        return Object.assign({ title: title, note: note, kind: kind, keys: [key], get: () => root[key], set: v => change(key, v) }, more ?? {});
+    }
     function forget(keys) {
         const left = Object.assign({}, mine);
         for (const key of keys)

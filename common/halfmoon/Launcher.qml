@@ -38,7 +38,7 @@ Item {
         { name: "Files", note: "Shell app", icon: "file", run: () => Ui.filesWindow = true },
         { name: "Shortcuts", note: "Keyboard and touch", icon: "keys", extra: "gestures touch tablet keyboard keys binds", run: () => Ui.command = "shortcuts" },
         { name: "Quick question", note: "Ask " + Persona.name, icon: "spark", extra: "assistant ai ask routine", run: () => Ui.quick = true },
-        { name: "Settings", note: "Everything in one place", icon: "gear", extra: "options preferences config reglages parametres", run: () => Ui.command = "settings" },
+        { name: "Settings", note: "Look, time, files and more", icon: "gear", extra: "options preferences config reglages parametres", run: () => Ui.command = "settings" },
         { name: "Command Center", note: "Focus, phone, screens and more", icon: "grid", extra: "control centre settings reglages", run: () => Ui.command = Ui.lastCommand },
         { name: "Sleep and lock", note: "Command Center", icon: "moon", extra: "awake screen suspend veille", run: () => Ui.command = "sleep" },
         { name: "System", note: "Updates and versions", icon: "flake", extra: "nixos update upgrade generation rollback clean mise a jour", run: () => Ui.command = "system" },
