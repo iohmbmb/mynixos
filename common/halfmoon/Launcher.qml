@@ -36,7 +36,7 @@ Item {
         { name: "Mixer", note: "Shell app", icon: "sound", run: () => Ui.mixerWindow = true },
         { name: "Network", note: "Shell app", icon: "wifi", run: () => Ui.networkWindow = true },
         { name: "Files", note: "Shell app", icon: "file", run: () => Ui.filesWindow = true },
-        { name: "Gestures", note: "Shell app", icon: "gear", extra: "touch tablet keyboard", run: () => Ui.gesturesWindow = true },
+        { name: "Shortcuts", note: "Keyboard and touch", icon: "keys", extra: "gestures touch tablet keyboard keys binds", run: () => Ui.command = "shortcuts" },
         { name: "Quick question", note: "Ask " + Persona.name, icon: "spark", extra: "assistant ai ask routine", run: () => Ui.quick = true },
         { name: "Command Center", note: "Focus, phone, screens and more", icon: "grid", extra: "control centre settings reglages", run: () => Ui.command = Ui.lastCommand },
         { name: "Sleep and lock", note: "Command Center", icon: "moon", extra: "awake screen suspend veille", run: () => Ui.command = "sleep" },

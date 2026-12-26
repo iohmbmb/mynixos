@@ -55,10 +55,6 @@ ShellRoot {
     }
 
     LazyLoader {
-        active: Ui.gesturesWindow
-        GesturesWindow {}
-    }
-    LazyLoader {
         active: Ui.command !== ""
         CommandWindow {}
     }
@@ -103,7 +99,8 @@ ShellRoot {
         function mixer(): void { Ui.mixerWindow = !Ui.mixerWindow; }
         function network(): void { Ui.networkWindow = !Ui.networkWindow; }
         function files(): void { Ui.filesWindow = !Ui.filesWindow; }
-        function gestures(): void { Ui.gesturesWindow = !Ui.gesturesWindow; }
+        function gestures(): void { Ui.toggleShortcuts("touch"); }
+        function shortcuts(): void { Ui.toggleShortcuts("keys"); }
         function sleep(): void { Ui.toggleCommand("sleep"); }
         function printer(): void { Ui.toggleCommand("print"); }
         function commandCenter(): void { Ui.toggleCommand(Ui.command || Ui.lastCommand); }

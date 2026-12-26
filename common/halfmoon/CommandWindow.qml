@@ -19,6 +19,7 @@ FloatingWindow {
         { name: "screens", text: "Screens", icon: "screen", note: "" },
         { name: "sleep", text: "Sleep", icon: "moon", note: !Tools.awake ? "" : Rest.until > 0 ? Rest.left : "Awake" },
         { name: "print", text: "Print", icon: "print", note: Printers.sent.length > 0 ? "Printing" : "" },
+        { name: "shortcuts", text: "Shortcuts", icon: "keys", note: "" },
         { name: "system", text: "System", icon: "flake", note: Versions.busy !== "" ? "Working" : Versions.restart ? "Restart" : (Versions.newer ?? []).length > 0 ? String(Versions.newer.length) : "" }
     ]
 
@@ -76,7 +77,7 @@ FloatingWindow {
         width: parent.width - side.width
         height: parent.height
         // Closing it empties the name first, so the last page stays until then.
-        sourceComponent: ({ focus: focusPage, den: denPage, phone: phonePage, screens: screensPage, sleep: sleepPage, print: printPage, system: systemPage })[Ui.command || Ui.lastCommand] ?? focusPage
+        sourceComponent: ({ focus: focusPage, den: denPage, phone: phonePage, screens: screensPage, sleep: sleepPage, print: printPage, shortcuts: shortcutsPage, system: systemPage })[Ui.command || Ui.lastCommand] ?? focusPage
     }
     Component { id: focusPage; FocusPage {} }
     Component { id: denPage; DenPage {} }
@@ -84,6 +85,7 @@ FloatingWindow {
     Component { id: screensPage; ScreensPage {} }
     Component { id: sleepPage; SleepPage {} }
     Component { id: printPage; PrintPage {} }
+    Component { id: shortcutsPage; ShortcutsPage {} }
     Component { id: systemPage; SystemPage {} }
 
     IconButton { anchors.right: parent.right; anchors.rightMargin: 22; y: 14; width: 40; height: 40; icon: "x"; iconSize: 15; onClicked: Ui.command = "" }

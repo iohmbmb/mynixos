@@ -17,7 +17,6 @@ Singleton {
     property bool mixerWindow: false
     property bool networkWindow: false
     property bool filesWindow: false
-    property bool gesturesWindow: false
     // Where Files opens, once: { path, picked }
     property var filesAt: null
     function openFiles(path, picked) {
@@ -31,6 +30,12 @@ Singleton {
     property string lastCommand: "focus"
     onCommandChanged: if (command !== "") lastCommand = command
     function toggleCommand(name) { command = command === name ? "" : name; }
+    property string shortcutsTab: Touch.tablet ? "touch" : "keys"
+    function toggleShortcuts(tab) {
+        const there = command === "shortcuts" && shortcutsTab === tab;
+        shortcutsTab = tab;
+        command = there ? "" : "shortcuts";
+    }
     // The shell's own windows by one name, for the assistant: "filesWindow", or
     // "command:print" for a page.
     function shown(name) { return name.startsWith("command:") ? command === name.slice(8) : name !== "" && !!root[name]; }

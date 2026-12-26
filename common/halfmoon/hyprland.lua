@@ -14,6 +14,7 @@ hl.bind("SUPER + SHIFT + W", shell("shell toggle wallpaper"), { description = "W
 hl.bind("SUPER + L", shell("shell lock"), { description = "Lock the screen" })
 hl.bind("SUPER + TAB", shell("shell overview"), { description = "All windows" })
 hl.bind("SUPER + F1", shell("shell keys"), { description = "This list of shortcuts" })
+hl.bind("SUPER + SHIFT + C", shell("shell commandCenter"), { description = "Command Center" })
 hl.bind("SUPER + PERIOD", shell("shell emoji"), { description = "Emoji" })
 
 local held = { locked = true, repeating = true }

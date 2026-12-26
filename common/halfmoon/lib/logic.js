@@ -514,7 +514,7 @@ function readShared(text) {
 
 // Shortcuts, from what "hyprctl binds" prints and the text of your Lua files.
 function keyName(key) {
-    const names = { "return": "Enter", space: "Space", escape: "Esc", left: "Left", right: "Right", up: "Up", down: "Down", tab: "Tab", backspace: "Backspace",
+    const names = { "return": "Enter", period: ".", comma: ",", slash: "/", minus: "-", equal: "=", grave: "`", space: "Space", escape: "Esc", left: "Left", right: "Right", up: "Up", down: "Down", tab: "Tab", backspace: "Backspace",
         "mouse:272": "Left click", "mouse:273": "Right click", "mouse:274": "Middle click", mouse_down: "Scroll down", mouse_up: "Scroll up", print: "Print Screen",
         xf86audioraisevolume: "Volume up", xf86audiolowervolume: "Volume down", xf86audiomute: "Mute", xf86audiomicmute: "Mute microphone",
         xf86monbrightnessup: "Brightness up", xf86monbrightnessdown: "Brightness down", xf86audioplay: "Play", xf86audionext: "Next", xf86audioprev: "Previous" };
@@ -1050,4 +1050,70 @@ function hinted(turns, routines) {
         }
     }
     return out;
+}
+
+// The same list, sorted for reading: [{ name, rows: [{ keys: [], does, twice }] }].
+// A row of numbers becomes one line, and what has no name comes last.
+function shortcutGroups(list, typed) {
+    const own = ["launcher", "assistant", "quick question", "control centre", "command center", "clipboard", "files", "wallpaper", "lock the screen", "all windows", "this list of shortcuts", "emoji"];
+    const names = ["Halfmoon", "Apps and more", "Windows", "Workspaces", "Sound, light and media", "Without a description"];
+    const place = k => {
+        const d = k.does.toLowerCase();
+        if (/volume|mute|brightness|^play$|^next$|^previous$|audio|media/i.test(k.keys.split(" + ").pop())) return 4;
+        if (d === "no description") return 5;
+        if (own.includes(d) || /halfmoon/.test(d)) return 0;
+        if (/workspace/.test(d)) return 3;
+        if (/^run |^open |^start /.test(d)) return 1;
+        if (/window|float|full ?screen|split|focus|resize|swap|kill|close|group|pseudo|\bmove|layout/.test(d)) return 2;
+        return 1;
+    };
+    const uses = {};
+    for (const k of list)
+        uses[k.keys] = (uses[k.keys] || 0) + 1;
+    const groups = names.map(n => ({ name: n, rows: [] }));
+    const series = {};
+    for (const k of list) {
+        const at = place(k);
+        const parts = k.keys.split(" + ");
+        const key = parts[parts.length - 1];
+        const row = { keys: parts, does: k.does.replace(/^Window close$/i, "Close the window").replace(/^Run qs (?:-c halfmoon )?ipc (?:-c halfmoon )?call (?:shell )?/, "Halfmoon: "), twice: uses[k.keys] > 1 };
+        // These keys say themselves what they do.
+        if (at === 4 && k.does === "No description") {
+            row.does = key;
+            row.keys = parts.slice(0, -1).concat(["Media key"]);
+        }
+        const n = k.does.match(/^(.*\D)(\d+)$/);
+        if (/^\d$/.test(key) && !row.twice && (at === 5 || n)) {
+            const id = at + parts.slice(0, -1).join() + (n ? n[1] : "");
+            const s = series[id] = series[id] || { group: at, mods: parts.slice(0, -1), text: n ? n[1] : "", rows: [], numbers: [], spot: groups[at].rows.length };
+            if (s.rows.length === 0)
+                groups[at].rows.push({ series: s });
+            s.rows.push(row);
+            s.numbers.push([Number(key) || 10, n ? n[2] : ""]);
+            continue;
+        }
+        groups[at].rows.push(row);
+    }
+    const words = String(typed || "").toLowerCase().split(/[\s+]+/).filter(w => w !== "");
+    const fits = r => {
+        const text = (r.keys.join(" ") + " " + r.does).toLowerCase();
+        return words.every(w => text.includes(w));
+    };
+    for (const g of groups) {
+        const rows = [];
+        for (const r of g.rows) {
+            if (!r.series) {
+                rows.push(r);
+            } else if (r.series.rows.length < 3) {
+                r.series.rows.forEach(x => rows.push(x));
+            } else {
+                const s = r.series;
+                s.numbers.sort((a, b) => a[0] - b[0]);
+                const first = s.numbers[0], last = s.numbers[s.numbers.length - 1];
+                rows.push({ keys: s.mods.concat([first[0] % 10 + " to " + last[0] % 10]), does: s.text ? s.text + first[1] + " to " + last[1] : "No description", twice: false });
+            }
+        }
+        g.rows = rows.filter(fits);
+    }
+    return groups.filter(g => g.rows.length > 0);
 }

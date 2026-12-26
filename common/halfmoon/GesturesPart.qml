@@ -2,41 +2,16 @@ import QtQuick
 import Quickshell
 import "lib/logic.js" as Logic
 
-// What each touch gesture does. Sized for fingers.
-FloatingWindow {
+// What each touch gesture does, on the Shortcuts page. Sized for fingers.
+Item {
     id: win
-    title: "Halfmoon Gestures"
-    implicitWidth: 760
-    implicitHeight: 760
-    minimumSize: Qt.size(560, 420)
-    color: Theme.panel
-    onVisibleChanged: if (!visible) Ui.gesturesWindow = false
-    onClosed: Ui.gesturesWindow = false
     Component.onDestruction: Touch.practise = false
 
     property string changing: ""       // the gesture whose choices are open
     property bool apps: false          // choosing an app for it
 
-    Heading { x: 24; y: 14; height: 40; text: "Gestures" }
-    Row {
-        anchors.right: parent.right
-        anchors.rightMargin: 22
-        y: 14
-        spacing: 8
-        TextButton {
-            height: 40
-            text: Touch.practise ? "Practising" : "Practise"
-            active: Touch.practise
-            onClicked: Touch.practise = !Touch.practise
-        }
-        IconButton { width: 40; height: 40; icon: "x"; iconSize: 15; onClicked: Ui.gesturesWindow = false }
-    }
-
     Flickable {
-        x: 22
-        y: 66
-        width: parent.width - 44
-        height: parent.height - y
+        anchors.fill: parent
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         contentWidth: width
@@ -66,6 +41,13 @@ FloatingWindow {
                         : Touch.practise ? "Try your gestures: each one lights up below, and does nothing else."
                         : Touch.tablet ? "Tablet mode. Gestures are on." : Settings.touchAlways ? "Laptop mode. Gestures are on." : "Laptop mode. Gestures wait until you fold the screen back."
                 }
+            }
+            TextButton {
+                height: 44
+                visible: Touch.installed
+                text: Touch.practise ? "Stop practising" : "Practise"
+                active: Touch.practise
+                onClicked: Touch.practise = !Touch.practise
             }
             ToggleRow { width: parent.width; height: 40; text: "Only in tablet mode"; on: !Settings.touchAlways; onFlipped: Settings.touchAlways = !Settings.touchAlways }
             ToggleRow { width: parent.width; height: 40; text: "Turn the picture in tablet mode"; on: Settings.rotate; onFlipped: Settings.rotate = !Settings.rotate }

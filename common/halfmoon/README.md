@@ -70,6 +70,7 @@ One line starts the shell and sets the keys.
 | Super + E | Files |
 | Super + Shift + W | Wallpaper |
 | Super + L | Lock |
+| Super + Shift + C | Command Center |
 
 Remove your own binds for the same keys, or both will run. To change a key, copy the lines you want into your own file instead of using the one-line version.
 
@@ -80,7 +81,7 @@ for i = 1, 3 do hl.workspace_rule({ workspace = tostring(i), monitor = "DP-1", d
 for i = 4, 6 do hl.workspace_rule({ workspace = tostring(i), monitor = "HDMI-A-1", default = i == 4 }) end
 ```
 
-Any part of the shell can have a key: `qs ipc -c halfmoon call shell toggle weather`. Other panels for `shell toggle`: `workspaces`, `weather`, `system`, `sound`, `light`, `bluetooth`, `network`, `battery`, `center`. Also `shell clipboard`, `shell calendar`, `shell monitor`, `shell mixer`, `shell network` `shell files`, `shell gestures` and `shell keyboard`.
+Any part of the shell can have a key: `qs ipc -c halfmoon call shell toggle weather`. Other panels for `shell toggle`: `workspaces`, `weather`, `system`, `sound`, `light`, `bluetooth`, `network`, `battery`, `center`. Also `shell clipboard`, `shell calendar`, `shell monitor`, `shell mixer`, `shell network` `shell files`, `shell shortcuts`, `shell gestures` and `shell keyboard`.
 
 ## The lock screen
 
@@ -140,7 +141,7 @@ The screen locks after 10 minutes, and before the computer sleeps, also when you
 
 ## Shortcuts
 
-Super+Tab shows all windows, Super+F1 lists every shortcut, Super+. finds an emoji. `timer 10 pizza` in the launcher sets a timer.
+The **Shortcuts** page of the Command Center lists every key Hyprland knows, and holds the touch gestures. Super+Tab shows all windows, Super+F1 searches the shortcuts in the launcher, Super+. finds an emoji. `timer 10 pizza` in the launcher sets a timer.
 
 ## Touch and tablet mode
 
@@ -152,13 +153,13 @@ halfmoon.touch.enable = true;
 # halfmoon.touch.module = "pinctrl_intel_platform";
 ```
 
-Then rebuild and restart the computer. Open "Gestures" in the launcher to choose what each one does, to practise them, or to use them in laptop mode too.
+Then rebuild and restart the computer. Open Shortcuts in the Command Center, then Touch, to choose what each one does, to practise them, or to use them in laptop mode too.
 
 - From the edge with one finger: up for the keyboard (again to hide it), down for the calendar, in from the left for the assistant, in from the right for the control centre.
 - With two fingers, long and quick: down closes what is on top, a panel first and the app otherwise. A slow one still scrolls.
 - With three fingers: left and right change workspace, up opens the launcher, down closes panels. Four fingers up shows all windows, the others are free for you.
 - A small helper, `scripts/touch.c`, reads the touchscreen and the tablet switch. It has no access to your keyboards. It does not hold touches back, so the app under your fingers sees them too.
-- The picture turns with the tablet. Turn that off in Gestures.
+- The picture turns with the tablet. Turn that off under Shortcuts, Touch.
 - The keyboard is wvkbd. The lock and login screens have their own.
 - To check the switch: `sudo libinput debug-events`, fold the screen, and look for `SWITCH_TOGGLE`.
 
@@ -176,7 +177,7 @@ The same colours are in `nvim.json` beside it, by name, for a Neovim theme to re
 
 ## The Command Center
 
-One app with a page for each: Focus, Den, Phone, Screens, Sleep, Print and System. Open it with the button at the top right of the control centre, or type its name or that of a page in the launcher. The arrow at the top folds its left side down to icons.
+One app with a page for each: Focus, Den, Phone, Screens, Sleep, Print, Shortcuts and System. Open it with the button at the top right of the control centre, or type its name or that of a page in the launcher. The arrow at the top folds its left side down to icons.
 
 - **System** looks for updates without changing anything. *Update now* renews `flake.lock` and rebuilds in a terminal, where you type your password. If that fails, `flake.lock` goes back to what it was. It also shows what changed in each version, goes back to one, and removes old ones: those you tick under *Remove versions*, or all but the last few.
 - **Screens** arranges your monitors. A change goes back by itself after 15 seconds unless you keep it. What you keep belongs to exactly the screens that are connected, and wins over the monitor lines in your Hyprland settings.
@@ -187,7 +188,7 @@ One app with a page for each: Focus, Den, Phone, Screens, Sleep, Print and Syste
   - Click it to pet it, drag it to pick it up, right-click it (or press for a moment) for a snowball. Throw that and it brings it back.
   - From a key: `qs ipc -c halfmoon call shell nival` calls it or sends it home.
 
-From a key: `qs ipc -c halfmoon call shell commandCenter`, or straight to a page with `focusTimer`, `den`, `phone`, `screens`, `sleep`, `printer` or `system`.
+From a key: `qs ipc -c halfmoon call shell commandCenter`, or straight to a page with `focusTimer`, `den`, `phone`, `screens`, `sleep`, `printer`, `shortcuts` or `system`.
 
 ## Printing
 
