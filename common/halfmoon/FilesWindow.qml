@@ -536,7 +536,6 @@ FloatingWindow {
                 model: files.entries
                 onMovementEnded: keep = contentY
                 SelectBox {
-                    id: sweep
                     property var before: ({})
                     list: view
                     count: files.entries.length
@@ -564,19 +563,21 @@ FloatingWindow {
                         keys.forceActiveFocus();
                     }
                     onOpened: index => { if (win.choosing) win.enter(); else files.open(files.entries[index]); }
-                    onMenu: (index, x, y) => win.emptyMenu(x, y)
-                }
-                Rectangle {
-                    visible: sweep.on && sweep.to !== null
-                    z: 5
-                    x: sweep.on ? Math.min(sweep.from.x, sweep.to.x) : 0
-                    y: sweep.on ? Math.min(sweep.from.y, sweep.to.y) : 0
-                    width: sweep.on ? Math.abs(sweep.to.x - sweep.from.x) : 0
-                    height: sweep.on ? Math.abs(sweep.to.y - sweep.from.y) : 0
-                    radius: 6
-                    color: Qt.alpha(Theme.accent, 0.2)
-                    border.width: 2
-                    border.color: Theme.accent
+                    onMenu: (index, x, y) => {
+                        const e = files.entries[index];
+                        if (!e) {
+                            win.emptyMenu(x, y);
+                            return;
+                        }
+                        if (!files.picked[e.path])
+                            win.pick(index, "one");
+                        win.itemMenu(x, y);
+                    }
+                    // Dragging a picked file takes everything that is picked.
+                    carry: index => {
+                        const e = files.entries[index];
+                        return !e || files.inTrash ? null : files.picked[e.path] ? files.chosen.map(c => c.path) : [e.path];
+                    }
                 }
                 delegate: FileItem {
                     required property var modelData
@@ -587,19 +588,8 @@ FloatingWindow {
                     row: win.rows
                     picked: files.picked[modelData.path] ?? false
                     faded: FileJobs.held?.move ? FileJobs.held.paths.includes(modelData.path) : false
-                    onChosen: how => {
-                        win.pick(index, how);
-                        keys.forceActiveFocus();
-                    }
-                    onOpened: if (win.choosing) win.enter(); else files.open(modelData)
-                    // Dragging a picked file takes everything that is picked.
-                    carried: files.inTrash ? null : () => picked ? files.chosen.map(e => e.path) : [modelData.path]
+                    takes: !files.inTrash
                     onReceived: drop => files.receive(drop, modelData.path)
-                    onMenu: (x, y) => {
-                        if (!picked)
-                            win.pick(index, "one");
-                        win.itemMenu(x, y);
-                    }
                 }
             }
             Label {

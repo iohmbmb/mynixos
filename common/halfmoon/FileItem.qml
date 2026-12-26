@@ -8,10 +8,7 @@ Item {
     property bool row: false
     property bool picked: false
     property bool faded: false
-    signal chosen(string how)
-    signal opened()
-    signal menu(real x, real y)
-    property var carried: null         // gives the paths to drag, null where nothing may be dragged
+    property bool takes: false         // files may be dropped here
     property bool landing: false       // something is held over this folder
     signal received(var drop)
 
@@ -50,6 +47,7 @@ Item {
             sourceSize.height: 116
         }
     }
+    // The picture and the name. Beside them you draw a selection box, see SelectBox.qml.
     function solid(px, py) {
         if (row)
             return px < 56 + Math.min(called.contentWidth, called.width);
@@ -94,64 +92,9 @@ Item {
     }
 
     HoverHandler { id: hover }
-    // A MouseArea, because double clicks do not reach a TapHandler inside a grid.
-    MouseArea {
-        id: area
-        Finger { id: finger }
-        anchors.fill: parent
-        preventStealing: true
-        drag.target: root.carried && pressedButtons === Qt.LeftButton ? ghost : null
-        drag.threshold: 8
-        onPressed: mouse => {
-            // Beside the picture and the name, a mouse draws a selection box, see
-            // SelectBox.qml.
-            if (mouse.button === Qt.LeftButton && !finger.active && !root.solid(mouse.x, mouse.y)) {
-                mouse.accepted = false;
-                return;
-            }
-            if (mouse.button !== Qt.LeftButton || !root.carried)
-                return;
-            ghost.paths = root.carried();
-            ghost.how = mouse.modifiers & Qt.ControlModifier ? "copy" : "move";
-        }
-        acceptedButtons: Qt.LeftButton | Qt.RightButton
-        onClicked: mouse => {
-            if (mouse.button === Qt.RightButton) {
-                const p = mapToItem(null, mouse.x, mouse.y);
-                root.menu(p.x, p.y);
-            } else {
-                root.chosen(mouse.modifiers & Qt.ControlModifier ? "add" : mouse.modifiers & Qt.ShiftModifier ? "range" : "one");
-            }
-        }
-        onDoubleClicked: mouse => {
-            if (mouse.button === Qt.LeftButton && !(mouse.modifiers & (Qt.ControlModifier | Qt.ShiftModifier)))
-                root.opened();
-        }
-    }
-
-    // What you hold while dragging. The system carries it, so it can also be
-    // dropped in other apps.
-    Item {
-        id: ghost
-        property var paths: []
-        property string how: "move"
-        width: 1
-        height: 1
-        Drag.active: area.drag.active
-        Drag.dragType: Drag.Automatic
-        Drag.supportedActions: Qt.CopyAction | Qt.MoveAction
-        Drag.proposedAction: Qt.MoveAction
-        Drag.imageSource: Qt.resolvedUrl("drag.svg")
-        Drag.hotSpot.x: 16
-        Drag.hotSpot.y: 16
-        Drag.mimeData: ({
-            "text/uri-list": paths.map(p => Logic.address(p)).join("\r\n") + "\r\n",
-            "application/x-halfmoon-files": how
-        })
-    }
     DropArea {
         anchors.fill: parent
-        enabled: root.entry.folder && root.carried !== null
+        enabled: root.entry.folder && root.takes
         onEntered: drag => {
             // A folder does not go into itself.
             if (!drag.hasUrls || Logic.paths(drag.urls).includes(root.entry.path))
