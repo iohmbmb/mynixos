@@ -1117,3 +1117,152 @@ function shortcutGroups(list, typed) {
     }
     return groups.filter(g => g.rows.length > 0);
 }
+
+// ---- Calendar: countries and quick typing
+
+// Those halfmoon works out by itself. The others come from Nager.Date, see Holidays.qml.
+const homelands = { "FR": "France", "FR-ALSACE": "Alsace", "BE": "Belgium", "LU": "Luxembourg", "DE": "Germany" };
+// Enough to search in while the full list has not been read yet.
+const lands = { AR: "Argentina", AU: "Australia", AT: "Austria", BR: "Brazil", BG: "Bulgaria", CA: "Canada", CL: "Chile", CN: "China", CO: "Colombia", HR: "Croatia", CY: "Cyprus", CZ: "Czechia", DK: "Denmark", EE: "Estonia", FI: "Finland", GR: "Greece", HU: "Hungary", IS: "Iceland", ID: "Indonesia", IE: "Ireland", IT: "Italy", JP: "Japan", LV: "Latvia", LI: "Liechtenstein", LT: "Lithuania", MT: "Malta", MX: "Mexico", MA: "Morocco", MC: "Monaco", NL: "Netherlands", NZ: "New Zealand", NO: "Norway", PE: "Peru", PL: "Poland", PT: "Portugal", RO: "Romania", RS: "Serbia", SG: "Singapore", SK: "Slovakia", SI: "Slovenia", ZA: "South Africa", KR: "South Korea", ES: "Spain", SE: "Sweden", CH: "Switzerland", TN: "Tunisia", TR: "Türkiye", UA: "Ukraine", GB: "United Kingdom", US: "United States", VN: "Vietnam" };
+
+// "FR", "FR, ES" or a list, as clean codes without doubles.
+function countries(value) {
+    const all = (typeof value === "string" ? value.split(",") : Array.from(value || [])).map(c => String(c).trim().toUpperCase());
+    return all.filter((c, i) => (homelands[c] || /^[A-Z]{2}$/.test(c)) && all.indexOf(c) === i).slice(0, 20);
+}
+function landNames(text) {
+    let raw;
+    try { raw = JSON.parse(text); } catch (e) { return {}; }
+    const out = {};
+    for (const c of Array.isArray(raw) ? raw : [])
+        if (c && /^[A-Z]{2}$/.test(c.countryCode) && typeof c.name === "string" && c.name !== "")
+            out[c.countryCode] = c.name.slice(0, 60);
+    return out;
+}
+// Days off in the whole country. Those of one region only are left out.
+function landHolidays(text, year) {
+    let raw;
+    try { raw = JSON.parse(text); } catch (e) { return null; }
+    if (!Array.isArray(raw))
+        return null;
+    const out = [];
+    for (const h of raw) {
+        const m = String(h && h.date).match(/^(\d{4})-(\d{2})-(\d{2})/);
+        const kinds = [].concat((h && h.holidayTypes) || []);
+        if (!m || Number(m[1]) !== year || h.nationalHoliday === false || (kinds.length > 0 && !kinds.includes("Public")))
+            continue;
+        out.push({ day: Number(m[1] + m[2] + m[3]), title: String(h.name || "Holiday").replace(/\s+/g, " ").trim().slice(0, 100) });
+    }
+    return out;
+}
+// The same day off in several countries is one line: { day, title, where: [] }
+function mergedHolidays(all) {
+    const by = {};
+    const out = [];
+    for (const h of all) {
+        const id = h.day + h.title.toLowerCase();
+        if (by[id]) {
+            if (!by[id].where.includes(h.where))
+                by[id].where.push(h.where);
+        } else {
+            by[id] = { day: h.day, title: h.title, where: [h.where] };
+            out.push(by[id]);
+        }
+    }
+    return out;
+}
+// "18:00 Dinner", "Dinner 18h", "Dinner": { title, minutes }, -1 for all day.
+function eventText(text) {
+    const t = String(text || "").replace(/\s+/g, " ").trim();
+    const first = t.match(/^(\d{1,2})(?::(\d{2})|h(\d{2})?)\s+(.+)$/i);
+    const last = t.match(/^(.+?)\s+(\d{1,2})(?::(\d{2})|h(\d{2})?)$/i);
+    const h = first ? first[1] : last ? last[2] : "";
+    const m = first ? first[2] || first[3] : last ? last[3] || last[4] : "";
+    if (h === "" || Number(h) > 23 || Number(m || 0) > 59)
+        return { title: t, minutes: -1 };
+    return { title: (first ? first[4] : last[1]).trim(), minutes: Number(h) * 60 + Number(m || 0) };
+}
+// Your tags: the first one is always there, whatever you call it.
+function tags(items) {
+    const base = items.find(t => t.id === "tag-mine");
+    const clean = (t, id) => ({ id: id, name: String(t.name || "").trim().slice(0, 24) || "Tag", colour: Math.max(0, Math.min(7, Math.round(Number(t.colour) || 0))) });
+    return [base ? clean(base, "mine") : { id: "mine", name: "Mine", colour: 0 }]
+        .concat(items.filter(t => t.id !== "tag-mine").sort((a, b) => (a.made || 0) - (b.made || 0) || (a.id < b.id ? -1 : 1)).map(t => clean(t, t.id)));
+}
+function searched(names, typed, without) {
+    const flat = x => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const want = flat(String(typed || "").trim());
+    return Object.keys(names).filter(c => !without.includes(c) && (flat(names[c]).includes(want) || c.toLowerCase() === want))
+        .sort((a, b) => (flat(names[b]).startsWith(want) ? 1 : 0) - (flat(names[a]).startsWith(want) ? 1 : 0) || names[a].localeCompare(names[b]));
+}
+
+// ---- Workspaces of each screen
+// What Hyprland's own rules tie to a screen: number -> name.
+function spaceRules(text, screens) {
+    let raw;
+    try { raw = JSON.parse(text); } catch (e) { return {}; }
+    const out = {};
+    for (const r of Array.isArray(raw) ? raw : []) {
+        const id = String(r && r.workspaceString);
+        const on = String((r && r.monitor) || "");
+        const s = screens.find(x => on === x.name || (on.startsWith("desc:") && x.about !== "" && x.about.startsWith(on.slice(5).trim())));
+        if (/^[1-9]\d{0,3}$/.test(id) && s && on !== "desc:")
+            out[id] = s.name;
+    }
+    return out;
+}
+// names: the screens, main one first. live: { number: screen } for those that
+// exist. Where a workspace really is comes first, then the rules. Free numbers
+// fill up the rest, so each screen has at least "count".
+function spaces(names, count, rules, live) {
+    const where = {};
+    for (const id in rules)
+        if (names.includes(rules[id]))
+            where[id] = rules[id];
+    for (const id in live)
+        if (names.includes(live[id]))
+            where[id] = live[id];
+        else
+            delete where[id];
+    const out = {};
+    names.forEach(n => out[n] = Object.keys(where).filter(id => where[id] === n).map(Number));
+    const block = id => names[Math.floor((id - 1) / count)];
+    const taken = id => where[id] !== undefined || live[id] !== undefined;
+    // 1 2 3 and 4 5 6, as long as nothing sits in another one's row.
+    const rows = Object.keys(where).every(id => block(Number(id)) === undefined || block(Number(id)) === where[id]);
+    if (rows)
+        names.forEach((n, i) => {
+            for (let id = i * count + 1; id <= (i + 1) * count && out[n].length < count; id++)
+                if (!taken(id)) {
+                    where[id] = n;
+                    out[n].push(id);
+                }
+        });
+    // Otherwise they take turns, the way Hyprland hands them out.
+    let id = 1;
+    while (names.some(n => out[n].length < count)) {
+        const least = Math.min(...names.map(n => out[n].length));
+        const n = names.find(x => out[x].length === least);
+        while (taken(id))
+            id++;
+        where[id] = n;
+        out[n].push(id);
+    }
+    names.forEach(n => out[n].sort((a, b) => a - b));
+    return out;
+}
+
+// Files a selection box touches. The cells fill rows of "across"; "gap" is how
+// much of a cell's edge does not count.
+function swept(count, across, wide, high, gap, a, b) {
+    const x1 = Math.min(a.x, b.x), x2 = Math.max(a.x, b.x), y1 = Math.min(a.y, b.y), y2 = Math.max(a.y, b.y);
+    const out = [];
+    const last = Math.min(Math.ceil(count / across) - 1, Math.floor((y2 - gap) / high));
+    for (let r = Math.max(0, Math.floor((y1 + gap) / high)); r <= last; r++)
+        for (let c = 0; c < across; c++) {
+            const i = r * across + c;
+            if (i < count && x2 > c * wide + gap && x1 < (c + 1) * wide - gap && y2 > r * high + gap && y1 < (r + 1) * high - gap)
+                out.push(i);
+        }
+    return out;
+}

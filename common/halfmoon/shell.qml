@@ -50,6 +50,10 @@ ShellRoot {
         FilesWindow {}
     }
     LazyLoader {
+        active: Ui.denWindow
+        DenWindow {}
+    }
+    LazyLoader {
         active: Chooser.request !== null
         FilesWindow { choice: Chooser.request }
     }
@@ -82,6 +86,7 @@ ShellRoot {
     readonly property bool phone: Phone.on
     readonly property bool focus: Focus.on
     readonly property bool pal: Pal.walks
+    readonly property string holidays: Holidays.key
     readonly property string paint: Paint.kitty
     readonly property string chooser: Chooser.last
 
@@ -103,14 +108,14 @@ ShellRoot {
         function shortcuts(): void { Ui.toggleShortcuts("keys"); }
         function sleep(): void { Ui.toggleCommand("sleep"); }
         function printer(): void { Ui.toggleCommand("print"); }
-        function commandCenter(): void { Ui.toggleCommand(Ui.command || Ui.lastCommand); }
+        function commandCenter(): void { Ui.toggleCommand(Ui.command || "settings"); }
         function system(): void { Ui.toggleCommand("system"); }
         function screens(): void { Ui.toggleCommand("screens"); }
         function settings(): void { Ui.toggleCommand("settings"); }
-        function den(): void { Ui.toggleCommand("den"); }
+        function den(): void { Ui.denWindow = !Ui.denWindow; }
         function nival(): void { Pal.out ? Pal.home() : Pal.call(false); }
         function phone(): void { Ui.toggleCommand("phone"); }
-        function focusTimer(): void { Ui.toggleCommand("focus"); }
+        function focusTimer(): void { Ui.denWindow = !Ui.denWindow; }
         function keyboard(): void { Touch.perform("keyboard"); }
         function overview(): void { Ui.toggleOverview(Ui.focusedScreen()); }
         function keys(): void { Ui.openLauncher(Ui.focusedScreen(), "Keys"); }

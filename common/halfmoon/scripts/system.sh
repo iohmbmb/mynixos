@@ -3,11 +3,9 @@
 #   system.sh info FOLDER             what is installed, as JSON
 #   system.sh check FOLDER            what is newer, without changing anything
 #   system.sh diff OLD NEW            what changed between two versions
-# These run in a terminal, where sudo asks for your password:
+# This one runs in a terminal, where sudo asks for your password:
 #   system.sh update FOLDER COMMAND   newer inputs, then the rebuild command
-#   system.sh back NUMBER             use an older version again
-#   system.sh clean KEEP              remove all but the last versions
-#   system.sh remove NUMBER...        remove these versions
+# Removing versions and going back to one is in versions.sh.
 export LC_ALL=C.UTF-8
 root=${HALFMOON_ROOT:-}
 all=$root/nix/var/nix/profiles
@@ -91,29 +89,5 @@ update)
     echo "The update did not work. Your flake.lock is back as it was, and the computer keeps its current version."
   fi
   exit 1
-  ;;
-back)
-  number "$2" && [ -e "$all/system-$2-link" ] || { echo "There is no version $2."; exit 1; }
-  echo "Going back to version $2..."
-  sudo nix-env --profile "$all/system" --switch-generation "$2" && sudo "$all/system/bin/switch-to-configuration" switch
-  ;;
-remove)
-  shift
-  now=$(readlink "$all/system")
-  [ $# -gt 0 ] || exit 1
-  for n in "$@"; do
-    number "$n" && [ -e "$all/system-$n-link" ] || { echo "There is no version $n."; exit 1; }
-    [ "$now" != "system-$n-link" ] || { echo "Version $n is in use, so it stays."; exit 1; }
-  done
-  echo "Removing: $*"
-  sudo nix-env --profile "$all/system" --delete-generations "$@" && sudo nix-collect-garbage \
-    && sudo "$all/system/bin/switch-to-configuration" boot
-  ;;
-clean)
-  number "$2" && [ "$2" -ge 1 ] || exit 1
-  echo "Keeping the last $2 versions..."
-  # The last line takes the removed ones out of the start menu too.
-  sudo nix-env --profile "$all/system" --delete-generations "+$2" && sudo nix-collect-garbage \
-    && sudo "$all/system/bin/switch-to-configuration" boot
   ;;
 esac

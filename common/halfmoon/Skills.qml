@@ -15,7 +15,7 @@ import "lib/logic.js" as Logic
 Singleton {
     id: root
 
-    readonly property var windows: ({ calendar: "calendarWindow", monitor: "monitorWindow", mixer: "mixerWindow", network: "networkWindow", files: "filesWindow", gestures: "command:shortcuts", shortcuts: "command:shortcuts", print: "command:print", sleep: "command:sleep", system: "command:system", screens: "command:screens", phone: "command:phone", focus: "command:focus", den: "command:den", settings: "command:settings" })
+    readonly property var windows: ({ calendar: "calendarWindow", monitor: "monitorWindow", mixer: "mixerWindow", network: "networkWindow", files: "filesWindow", gestures: "command:shortcuts", shortcuts: "command:shortcuts", print: "command:print", sleep: "command:sleep", system: "command:system", screens: "command:screens", phone: "command:phone", focus: "denWindow", den: "denWindow", settings: "command:settings" })
     // What a routine may hold. Nothing that writes, reads your files or powers off.
     readonly property var steps: ["open_app", "close_app", "show_workspace", "set_switch", "set_level", "play_sound_on", "control_music", "set_timer", "focus_timer"]
     readonly property var switches: ({
@@ -80,14 +80,7 @@ Singleton {
         return n === "assistant" || n === Persona.name.toLowerCase() ? "assistant" : windows[n] ?? "";
     }
     // Which screen a workspace belongs to, or "" when there is no such workspace.
-    function screenOf(number) {
-        for (const s of Quickshell.screens) {
-            const first = Ui.firstWorkspace(s.name);
-            if (number >= first && number < first + Ui.workspaceCount())
-                return s.name;
-        }
-        return "";
-    }
+    function screenOf(number) { return Spaces.screenOf(number); }
 
     readonly property var all: ({
         web_search: {
@@ -321,8 +314,8 @@ Singleton {
                     const d = new Date(first.getFullYear(), first.getMonth(), first.getDate() + i);
                     const events = Agenda.on(d);
                     if (events.length > 0) Web.personal = true;
-                    if (events.some(e => e.calendar !== "Mine")) Ollama.outside = true;
-                    out.push(root.nice(d) + ": " + (events.map(e => e.time + " " + e.title.slice(0, 120) + (e.calendar !== "Mine" ? " (" + e.calendar + ")" : "")).join("; ") || "nothing"));
+                    if (events.some(e => !e.own)) Ollama.outside = true;
+                    out.push(root.nice(d) + ": " + (events.map(e => e.time + " " + e.title.slice(0, 120) + (!e.own || e.tag !== "mine" ? " (" + e.calendar + ")" : "")).join("; ") || "nothing"));
                 }
                 return out.join("\n");
             }

@@ -48,9 +48,15 @@ Rectangle {
             id: thing
             required property var modelData
             property real moved: 0
+            property real above: 0
+            // A new thing comes down from the ceiling.
+            readonly property bool fresh: Pal.gift === modelData.name.toLowerCase()
+            onFreshChanged: if (fresh) fall.restart()
+            Component.onCompleted: if (fresh) fall.restart()
+            NumberAnimation { id: fall; target: thing; property: "above"; from: 90; to: 0; duration: 900; easing.type: Easing.OutBounce }
             readonly property real at: Math.max(18, Math.min(190, root.spot(modelData) + moved))
             x: Math.round(at) * root.cell
-            y: modelData.y * root.cell
+            y: Math.round(modelData.y - above) * root.cell
             z: grip.pressedButtons ? 20 : modelData.z
             Pixels { cell: root.cell; cells: Rooms.draw(thing.modelData.id, root.beat, root.busy) }
             MouseArea {

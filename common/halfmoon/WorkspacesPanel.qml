@@ -15,11 +15,11 @@ Column {
         columns: 3
         spacing: 10
         Repeater {
-            model: Ui.workspaceCount()
+            model: Spaces.of(root.screenName)
             Press {
                 id: tile
-                required property int index
-                readonly property int number: Ui.firstWorkspace(root.screenName) + index
+                required property int modelData
+                readonly property int number: modelData
                 readonly property var space: Hyprland.workspaces.values.find(w => w.id === number) ?? null
                 readonly property var windows: space?.toplevels.values ?? []
                 readonly property var monitor: space?.monitor ?? null

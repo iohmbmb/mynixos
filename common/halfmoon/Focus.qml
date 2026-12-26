@@ -24,6 +24,7 @@ Singleton {
     readonly property string brief: seconds >= 60 ? Math.ceil(seconds / 60) + " min" : seconds + " s"
     readonly property string mood: !on ? "ready" : paused ? "sleep" : resting ? "happy" : "ready"
     readonly property string words: !on ? "Ready when you are" : paused ? "Paused" : resting ? (round % rounds === 0 ? "A long break. Go for a walk" : "Take a break") : "Round " + round + ". I am keeping quiet"
+    readonly property string short_: !on ? "Ready when you are" : paused ? "Paused" : resting ? "Take a break" : "Round " + round
     function length(phase, n) { return (phase === "work" ? work : n % rounds === 0 ? longRest : rest) * 60000; }
 
     function set(what) { Settings.focusTimes = Object.assign({}, Settings.focusTimes, what); }
@@ -69,7 +70,7 @@ Singleton {
         const n = round;
         if (resting) {
             if (told)
-                Reminders.ring("focus", "Back to work", "Round " + (n + 1) + ", " + work + " min", () => Ui.command = "focus");
+                Reminders.ring("focus", "Back to work", "Round " + (n + 1) + ", " + work + " min", () => Ui.denWindow = true);
             enter("work", n + 1);
         } else {
             hush(false);
@@ -78,7 +79,7 @@ Singleton {
             if (told) {
                 Pal.finished();
                 const gift = Rooms.things.find(t => t.n === Pal.rounds);
-                Reminders.ring("focus", "Time for a break", Math.round(length("rest", n) / 60000) + " min. Well done" + (gift && Pal.there ? ". New in " + Pal.name + "'s den: " + gift.name.toLowerCase() : ""), () => Ui.command = gift && Pal.there ? "den" : "focus");
+                Reminders.ring("focus", "Time for a break", Math.round(length("rest", n) / 60000) + " min. Well done" + (gift ? ". New in " + Pal.name + "'s den: " + gift.name.toLowerCase() : ""), () => Ui.denWindow = true);
             }
         }
     }

@@ -29,7 +29,7 @@ Column {
             idle: Theme.raised
             onClicked: {
                 Ui.close();
-                Ui.command = Ui.lastCommand;
+                Ui.command = "settings";
             }
             Row {
                 id: opener
@@ -47,6 +47,14 @@ Column {
         Tile { width: 91; icon: "moon"; text: "Night light"; active: Settings.nightLight; onClicked: Settings.nightLight = !Settings.nightLight }
         Tile { width: 91; icon: "cup"; text: "Stay awake"; active: Tools.awake; onClicked: Tools.awake = !Tools.awake }
         Tile { width: 91; icon: "rec"; text: Tools.recording ? "Stop" : "Record"; active: Tools.recording; onClicked: Tools.toggleRecording() }
+    }
+
+    FocusStrip {
+        width: parent.width
+        onOpened: {
+            Ui.close();
+            Ui.denWindow = true;
+        }
     }
 
     // Timers that are running

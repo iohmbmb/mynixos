@@ -39,7 +39,7 @@ Singleton {
     readonly property string flake: mine.flake ?? file.flake
     readonly property string ollamaUrl: mine.ollamaUrl ?? file.ollamaUrl
     property alias model: file.model
-    readonly property string holidays: mine.holidays ?? file.holidays
+    readonly property var holidays: mine.holidays ?? file.holidays
     readonly property bool passwordPrompts: mine.passwordPrompts ?? file.passwordPrompts
     readonly property int remindBefore: mine.remindBefore ?? file.remindBefore
     readonly property string sharedFolder: mine.sharedFolder ?? file.sharedFolder
@@ -56,6 +56,10 @@ Singleton {
     readonly property int context: mine.context ?? file.context
     readonly property string searchUrl: mine.searchUrl ?? file.searchUrl
     readonly property var privateApps: mine.privateApps ?? file.privateApps
+
+    // What the weather calls the place
+    readonly property string town: (mine.town ?? "") !== "" ? mine.town
+        : Math.abs(latitude - 48.8566) < 0.01 && Math.abs(longitude - 2.3522) < 0.01 ? "Paris" : latitude.toFixed(2) + ", " + longitude.toFixed(2)
 
     readonly property string home: Quickshell.env("HOME") ?? ""
     readonly property string wallpaperFolder: wallpapers.replace(/^~/, home)
@@ -80,7 +84,7 @@ Singleton {
             property string flake: ""                 // folder of your NixOS configuration; empty: found by itself
             property string ollamaUrl: "http://127.0.0.1:11434"
             property bool passwordPrompts: true       // ask for admin rights in the shell's style
-            property string holidays: "FR"            // FR, FR-ALSACE, BE, LU, DE, or "" for none
+            property var holidays: "FR"               // countries, as "FR, ES". FR-ALSACE is known too. "" for none
             property int remindBefore: 10             // minutes before an event, 0 for never
             property string sharedFolder: ""          // where your events are, to share them another way
             property real lockAfter: 10               // minutes without touching anything, 0 for never

@@ -8,13 +8,18 @@ let
   sync = config.halfmoon.sync;
   me = config.halfmoon.user;
   home = config.users.users.${me}.home;
-  # Home Manager may run one already. Two would fight over the same address.
   # What other apps call. The shell's own version of qs goes first, so both speak
   # the same language.
   chooser = pkgs.writeShellScript "halfmoon-choose" ''
     export PATH=/run/current-system/sw/bin:/etc/profiles/per-user/$(${pkgs.coreutils}/bin/id -un)/bin:${lib.makeBinPath [ pkgs.quickshell pkgs.coreutils pkgs.zenity ]}:$PATH
     exec ${pkgs.bash}/bin/bash ${./scripts/choose.sh} "$@"
   '';
+  # What scripts/versions.sh may use as root, and nothing else.
+  versions = pkgs.writeShellScript "halfmoon-versions" ''
+    export PATH=${lib.makeBinPath [ config.nix.package pkgs.coreutils pkgs.systemd ]}
+    ${builtins.readFile ./scripts/versions.sh}
+  '';
+  # Home Manager may run one already. Two would fight over the same address.
   own = (config.home-manager.users.${me} or { }).services.syncthing.enable or false;
 in
 {
@@ -82,8 +87,28 @@ in
       source = "${config.system.build.manual.optionsJSON}/share/doc/nixos/options.json";
     };
 
+    # Removes versions of NixOS and goes back to one, as root. Every program in it is
+    # named by its full place, and the password is asked each time.
+    environment.etc."halfmoon/versions".source = versions;
+
     environment.systemPackages = with pkgs; [
       quickshell
+      (writeTextDir "share/polkit-1/actions/org.halfmoon.versions.policy" ''
+        <?xml version="1.0" encoding="UTF-8"?>
+        <!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN" "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+        <policyconfig>
+          <action id="org.halfmoon.versions">
+            <description>Change the versions of NixOS</description>
+            <message>Halfmoon wants to change which versions of NixOS this computer keeps or uses</message>
+            <defaults>
+              <allow_any>no</allow_any>
+              <allow_inactive>no</allow_inactive>
+              <allow_active>auth_admin</allow_active>
+            </defaults>
+            <annotate key="org.freedesktop.policykit.exec.path">${versions}</annotate>
+          </action>
+        </policyconfig>
+      '')
       brightnessctl # laptop screen
       ddcutil # desktop monitors
       wl-clipboard

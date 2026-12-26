@@ -1,10 +1,8 @@
 import QtQuick
-import "lib/settings.js" as Check
 
 // One setting, on the Settings page or in the panel it belongs to:
 //   switch  on or off               pick   one of a few
 //   text    something you type      level  a bar
-//   town    where you are
 Rectangle {
     id: root
 
@@ -13,7 +11,7 @@ Rectangle {
     readonly property bool changed: row.keys ? row.keys.some(k => Config.isMine(k)) : false
 
     visible: row.show ? row.show() : true
-    height: page.implicitHeight + 26
+    implicitHeight: page.implicitHeight + 26
     radius: 14
     color: Theme.deep
 
@@ -38,7 +36,7 @@ Rectangle {
                 anchors.right: parent.right
                 spacing: 10
                 // Back to what config.json says, or the usual
-                TextButton { visible: root.changed; height: 28; size: 13; text: "Undo"; onClicked: Config.forget(root.row.keys.concat(root.row.kind === "town" ? ["town"] : [])) }
+                TextButton { visible: root.changed; height: 28; size: 13; text: "Undo"; onClicked: Config.forget(root.row.keys) }
                 Toggle { visible: root.row.kind === "switch"; on: root.now === true; onFlipped: root.row.set(!root.now) }
             }
         }
@@ -51,12 +49,16 @@ Rectangle {
                 // A value from config.json that is not in the list is shown too.
                 model: root.row.kind !== "pick" ? [] : root.row.choices.some(c => c[0] === root.now) ? root.row.choices : [[root.now, String(root.now)]].concat(root.row.choices)
                 TextButton {
+                    id: choice
                     required property var modelData
                     height: 38
                     size: 13
+                    width: implicitWidth + (modelData[2] ? 16 : 0)
                     active: root.now === modelData[0]
                     text: modelData[1]
                     onClicked: root.row.set(modelData[0])
+                    // The colour it stands for
+                    Rectangle { visible: choice.modelData[2] !== undefined; x: 10; anchors.verticalCenter: parent.verticalCenter; width: 10; height: 10; radius: 5; border.width: 1; border.color: Qt.alpha("#000000", 0.25); color: visible ? choice.modelData[2] : "transparent" }
                 }
             }
         }
@@ -75,7 +77,7 @@ Rectangle {
         Item {
             width: parent.width
             height: 42
-            visible: root.row.kind === "text" || root.row.kind === "town"
+            visible: root.row.kind === "text"
             Rectangle {
                 width: parent.width - (save.visible ? save.width + 8 : 0)
                 height: parent.height
@@ -93,7 +95,6 @@ Rectangle {
                     onTextEdited: {
                         root.typed = text !== root.shown;
                         root.problem = "";
-                        root.found = [];
                     }
                 }
             }
@@ -103,32 +104,15 @@ Rectangle {
                 height: parent.height
                 visible: root.typed
                 active: true
-                text: root.row.kind === "town" ? (root.busy ? "Searching" : "Find") : "Save"
+                text: "Save"
                 onClicked: root.keep()
             }
         }
         Label { width: parent.width; visible: root.problem !== ""; wrapMode: Text.WordWrap; font.pixelSize: Theme.px(13); color: Theme.warn; text: root.problem }
-        Flow {
-            width: parent.width
-            visible: root.found.length > 0
-            spacing: 8
-            Repeater {
-                model: root.found
-                TextButton {
-                    required property var modelData
-                    height: 38
-                    size: 13
-                    text: modelData.name + (modelData.where !== "" ? ", " + modelData.where : "")
-                    onClicked: root.settle(modelData.name, modelData)
-                }
-            }
-        }
     }
 
     property string problem: ""
-    property var found: []
-    property bool busy: false
-    readonly property string shown: (row.kind === "text" || row.kind === "town") && now !== undefined ? String(now) : ""
+    readonly property string shown: row.kind === "text" && now !== undefined ? String(now) : ""
     property bool typed: false         // something in the box is not saved yet
     function reset() {
         field.text = shown;
@@ -140,10 +124,6 @@ Rectangle {
         problem = "";
         if (!typed)
             return;
-        if (row.kind === "town") {
-            search();
-            return;
-        }
         const r = row.check ? row.check(field.text) : { value: field.text.trim() };
         if (r.error) {
             problem = r.error;
@@ -151,37 +131,5 @@ Rectangle {
         }
         row.set(r.value);
         reset();
-    }
-    function settle(name, at) {
-        found = [];
-        Config.change("latitude", at.latitude);
-        Config.change("longitude", at.longitude);
-        Settings.config = Object.assign({}, Settings.config, { town: name });
-        reset();
-    }
-    function search() {
-        const spot = Check.spot(field.text);
-        if (spot) {
-            settle("", spot);
-            return;
-        }
-        if (busy || field.text.trim().length < 2)
-            return;
-        busy = true;
-        const r = new XMLHttpRequest();
-        r.onreadystatechange = () => {
-            if (r.readyState !== XMLHttpRequest.DONE)
-                return;
-            busy = false;
-            if (r.status !== 200) {
-                problem = "The search did not answer. You can also type the coordinates, such as 48.85, 2.35";
-                return;
-            }
-            found = Check.towns(r.responseText);
-            if (found.length === 0)
-                problem = "No town by that name. You can also type the coordinates, such as 48.85, 2.35";
-        };
-        r.open("GET", "https://geocoding-api.open-meteo.com/v1/search?count=6&name=" + encodeURIComponent(field.text.trim()));
-        r.send();
     }
 }

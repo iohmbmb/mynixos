@@ -8,6 +8,7 @@ Column {
     readonly property real coldest: Math.min(...Weather.days.map(d => d.low))
     readonly property real span: Math.max(1, Math.max(...Weather.days.map(d => d.high)) - coldest)
 
+    TownPick { width: parent.width }
     Item {
         width: parent.width
         height: 52

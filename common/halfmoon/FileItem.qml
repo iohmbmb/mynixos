@@ -50,7 +50,13 @@ Item {
             sourceSize.height: 116
         }
     }
+    function solid(px, py) {
+        if (row)
+            return px < 56 + Math.min(called.contentWidth, called.width);
+        return Math.abs(px - width / 2) < Math.max(38, called.contentWidth / 2 + 4) && py > 10 && py < 82 + called.contentHeight;
+    }
     Label {
+        id: called
         x: root.row ? 48 : 8
         y: root.row ? 0 : 78
         width: root.row ? parent.width - 330 : parent.width - 16
@@ -95,6 +101,12 @@ Item {
         drag.target: root.carried && pressedButtons === Qt.LeftButton ? ghost : null
         drag.threshold: 8
         onPressed: mouse => {
+            // Beside the picture and the name, a mouse draws a selection box, see
+            // SelectBox.qml. A picked file can be held anywhere.
+            if (!root.picked && mouse.button === Qt.LeftButton && mouse.source === Qt.MouseEventNotSynthesized && !root.solid(mouse.x, mouse.y)) {
+                mouse.accepted = false;
+                return;
+            }
             if (mouse.button !== Qt.LeftButton || !root.carried)
                 return;
             ghost.paths = root.carried();

@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Services.UPower
+import "lib/den.js" as Rooms
 
 // When Nival comes out for a walk, and what its den holds. How it walks is in
 // lib/walk.js, and what you see of it in Stroll.qml.
@@ -47,7 +48,7 @@ Singleton {
     }
 
     Timer {
-        id: next
+        id: walk
         running: root.walks && !root.out
         interval: 300000
         repeat: true
@@ -58,7 +59,7 @@ Singleton {
                 root.come();
         }
     }
-    function wait() { next.interval = Math.round((Settings.strolls === "often" ? 1.5 + Math.random() * 2 : 5 + Math.random() * 5) * 60000); }
+    function wait() { walk.interval = Math.round((Settings.strolls === "often" ? 1.5 + Math.random() * 2 : 5 + Math.random() * 5) * 60000); }
 
     // You left: it naps on a window until you are back.
     onAwayChanged: if (away && walks && Settings.naps && !UPower.onBattery) come({ nap: true })
@@ -70,6 +71,19 @@ Singleton {
 
     // ---- The den: { rounds, spots: { rug: 90 } }
     readonly property int rounds: Settings.den.rounds ?? 0
-    function finished() { Settings.den = Object.assign({}, Settings.den, { rounds: rounds + 1 }); }
+    readonly property var next: Rooms.next(rounds)
+    readonly property string until: !next ? "The den is complete" : (next.n - rounds === 1 ? "One more round" : next.n - rounds + " more rounds") + " until the " + next.name.toLowerCase()
+    readonly property real progress: {
+        const have = Rooms.has(rounds);
+        const from = have.length > 0 ? have[have.length - 1].n : 0;
+        return next ? (rounds - from) / (next.n - from) : 1;
+    }
+    property string gift: ""           // what just arrived, until you have seen it
+    function finished() {
+        Settings.den = Object.assign({}, Settings.den, { rounds: rounds + 1 });
+        const g = Rooms.things.find(t => t.n === rounds);
+        if (g)
+            gift = g.name.toLowerCase();
+    }
     function put(id, x) { Settings.den = Object.assign({}, Settings.den, { spots: Object.assign({}, Settings.den.spots, { [id]: Math.round(x) }) }); }
 }

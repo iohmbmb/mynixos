@@ -17,6 +17,7 @@ Singleton {
     property bool mixerWindow: false
     property bool networkWindow: false
     property bool filesWindow: false
+    property bool denWindow: false
     // Where Files opens, once: { path, picked }
     property var filesAt: null
     function openFiles(path, picked) {
@@ -27,7 +28,7 @@ Singleton {
     }
     // The page of the Command Center that is open, or "" when it is closed.
     property string command: ""
-    property string lastCommand: "focus"
+    property string lastCommand: "settings"
     onCommandChanged: if (command !== "") lastCommand = command
     function toggleCommand(name) { command = command === name ? "" : name; }
     property string shortcutsTab: Touch.tablet ? "touch" : "keys"
@@ -64,15 +65,6 @@ Singleton {
 
     function focusedScreen() { return Hyprland.focusedMonitor?.name ?? mainScreen; }
     function isMain(name) { return name === mainScreen; }
-
-    // First workspace of a screen and how many it has. The main screen comes first.
-    function firstWorkspace(name) {
-        if (Quickshell.screens.length < 2)
-            return 1;
-        const order = [mainScreen].concat(Quickshell.screens.map(s => s.name).filter(n => n !== mainScreen));
-        return 1 + Math.max(0, order.indexOf(name)) * Config.workspacesPerScreen;
-    }
-    function workspaceCount() { return Config.workspacesPerScreen * (Quickshell.screens.length < 2 ? 2 : 1); }
 
     function toggle(name, on) {
         if (panel === name && screen === on) {

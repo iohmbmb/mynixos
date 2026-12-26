@@ -57,11 +57,45 @@ Item {
 
             Card {
                 width: parent.width
-                visible: Versions.busy !== ""
+                visible: Tools.working !== ""
                 icon: "restart"
                 title: Versions.busy + " is running"
                 note: "It runs in its own terminal. You get a message when it is done"
             }
+            Rectangle {
+                width: parent.width
+                height: 62
+                visible: Versions.job !== "" && Tools.working === ""
+                radius: 12
+                color: Theme.deep
+                Icon { x: 14; y: 13; name: "restart"; size: 20 }
+                Label { x: 48; y: 13; width: parent.width - 62; elide: Text.ElideRight; font.weight: Font.Bold; text: Versions.job }
+                Rectangle {
+                    id: rail
+                    x: 14
+                    y: 44
+                    width: parent.width - 28
+                    height: 6
+                    radius: 3
+                    clip: true
+                    color: Theme.raised
+                    Rectangle {
+                        id: runner
+                        width: parent.width * 0.35
+                        height: parent.height
+                        radius: 3
+                        color: Theme.accent
+                        SequentialAnimation {
+                            running: Versions.job !== "" && win.visible
+                            loops: Animation.Infinite
+                            NumberAnimation { target: runner; property: "x"; from: 0; to: rail.width * 0.65; duration: 1100; easing.type: Easing.InOutSine }
+                            NumberAnimation { target: runner; property: "x"; from: rail.width * 0.65; to: 0; duration: 1100; easing.type: Easing.InOutSine }
+                        }
+                    }
+                }
+            }
+            Card { width: parent.width; visible: Versions.done !== ""; icon: "flake"; title: Versions.done; note: "Version " + Versions.now + " is in use" }
+            Label { width: parent.width; visible: Versions.failed !== ""; wrapMode: Text.WordWrap; color: Theme.warn; text: Versions.failed }
             Card {
                 width: parent.width
                 visible: Versions.restart && Versions.busy === ""
@@ -153,12 +187,12 @@ Item {
                         visible: win.choosing && win.going.length > 0
                         size: 13
                         active: true
-                        text: win.sure === "remove" ? "Sure? No way back" : "Remove " + win.going.length
-                        onClicked: win.confirm("remove", () => {
+                        text: "Remove " + win.going.length
+                        onClicked: {
                             const numbers = win.going;
                             win.choose(false);
                             Versions.remove(numbers);
-                        })
+                        }
                     }
                 }
             }
@@ -206,8 +240,8 @@ Item {
                         spacing: 6
                         TextButton { visible: !one.first; size: 13; text: one.open ? "Close" : "What changed"
                             onClicked: { win.opened = one.open ? 0 : one.modelData.number; if (win.opened) Versions.compare(win.opened); } }
-                        TextButton { visible: !one.here && Versions.busy === ""; size: 13; active: win.sure === "v" + one.modelData.number; text: active ? "Sure?" : "Use this one"
-                            onClicked: win.confirm("v" + one.modelData.number, () => Versions.back(one.modelData.number)) }
+                        TextButton { visible: !one.here && Versions.busy === ""; size: 13; text: "Use this one"
+                            onClicked: Versions.back(one.modelData.number) }
                     }
                     Column {
                         id: inside
@@ -252,9 +286,8 @@ Item {
                     TextButton {
                         required property int modelData
                         height: 40
-                        active: win.sure === "clean" + modelData
-                        text: active ? "Sure? The older ones go" : "Keep the last " + modelData
-                        onClicked: win.confirm("clean" + modelData, () => Versions.clean(modelData))
+                        text: "Keep the last " + modelData
+                        onClicked: Versions.clean(modelData)
                     }
                 }
             }

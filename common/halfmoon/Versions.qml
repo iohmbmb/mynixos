@@ -5,8 +5,9 @@ import Quickshell.Io
 import "lib/logic.js" as Logic
 
 // The versions of this NixOS computer and its updates, through scripts/system.sh.
-// Looking never changes anything. What does change something runs in a terminal,
-// where you see it happen and type your password yourself.
+// Looking never changes anything. Updates and rebuilds run in a terminal, where you
+// can read what they say. Removing versions and going back to one is done by
+// scripts/versions.sh, once you typed your password in the window of Prompt.qml.
 Singleton {
     id: root
 
@@ -25,7 +26,7 @@ Singleton {
     property string problem: ""
     property real looked: 0
     readonly property bool looking: finder.running
-    readonly property string busy: Tools.working
+    readonly property string busy: Tools.working !== "" ? Tools.working : job
 
     // The rebuild command: yours if you wrote one, or else one that fits the folder.
     readonly property string command: Config.rebuild !== "sudo nixos-rebuild switch" || folder === "" || folder === "/etc/nixos" ? Config.rebuild
@@ -44,14 +45,77 @@ Singleton {
     }
     function update() { Tools.inTerminal("The update", line(["update", folder, command]), () => { newer = []; look(); }); }
     function rebuild() { Tools.inTerminal("The rebuild", command, look); }
-    function back(number) { Tools.inTerminal("Going back to version " + number, line(["back", String(number)]), look); }
-    function clean(keep) { Tools.inTerminal("The clean-up", line(["clean", String(keep)]), look); }
+    function back(number) {
+        change(["back", String(number)], "Go to another version", "The computer changes to version " + number + " now, and starts with it next time.",
+            "Going to version " + number, () => "Version " + number + " is in use");
+    }
+    function clean(keep) {
+        const n = list.filter((v, i) => i >= keep && v.number !== now).length;
+        change(["keep", String(keep)], "Remove old versions", "Everything but the last " + keep + " versions goes for good. The computer keeps running version " + now + ".",
+            "Removing old versions", said => "Removed " + count(n) + said);
+    }
+    function count(n) { return n + (n === 1 ? " version" : " versions"); }
 
     function remove(numbers) {
-        const old = numbers.filter(n => n !== now && list.some(v => v.number === n));
-        if (old.length > 0)
-            Tools.inTerminal(old.length === 1 ? "Removing version " + old[0] : "Removing " + old.length + " versions", line(["remove"].concat(old.map(String))), look);
+        const old = numbers.filter(n => n !== now && list.some(v => v.number === n)).sort((a, b) => a - b);
+        if (old.length === 0)
+            return;
+        const last = String(old[old.length - 1]);
+        const names = old.length === 1 ? "Version " + last + " goes" : old.length > 8 ? count(old.length) + " go" : "Versions " + old.slice(0, -1).join(", ") + " and " + last + " go";
+        change(["remove"].concat(old.map(String)), "Remove old versions", names + " for good. The computer keeps running version " + now + ".",
+            "Removing " + count(old.length), said => "Removed " + count(old.length) + said);
     }
+
+    // ---- With admin rights. Only the copy NixOS installed may run: it cannot be
+    // changed by other programs, unlike one in a folder of yours.
+    property string job: ""            // what is being done
+    property string title: ""          // what Prompt.qml says it is for
+    property string detail: ""
+    property string done: ""           // how it went, for a while
+    property string failed: ""
+    function change(words, name, why, doing, after) {
+        if (busy !== "")
+            return;
+        done = "";
+        failed = "";
+        title = name;
+        detail = why;
+        job = doing;
+        worker.after = after;
+        worker.words = words;
+        worker.command = ["sh", "-c", 'p=$(readlink -f /etc/halfmoon/versions) && [ -x "$p" ] || exit 99; exec pkexec "$p" "$@"', "_"].concat(words);
+        worker.running = true;
+    }
+    Process {
+        id: worker
+        property var after: null
+        property var words: []
+        stdout: StdioCollector { id: said }
+        stderr: StdioCollector { id: wrong }
+        onExited: code => {
+            root.job = "";
+            root.title = "";
+            root.detail = "";
+            root.look();
+            if (code === 0) {
+                const freed = said.text.match(/([\d.,]+) ([KMGT]iB) freed/);
+                root.done = worker.after(freed ? ", " + root.size(Number(freed[1].replace(",", ".")), freed[2]) + " free again" : "");
+                fade.restart();
+            } else if (code === 99) {
+                root.failed = "This part comes with your next rebuild. Then it works from here.";
+            } else if (code === 127) {
+                root.failed = "No password window answered. Rebuild and log in again, or see if another program asks for passwords.";
+            } else if (code !== 126) {
+                // 126 is you saying no.
+                root.failed = Logic.oneLine(wrong.text.trim().split("\n").pop() || "It did not work", 200);
+            }
+        }
+    }
+    function size(n, unit) {
+        const mb = n * ({ KiB: 1 / 1024, MiB: 1, GiB: 1024, TiB: 1048576 })[unit];
+        return mb >= 1000 ? (mb / 1024).toFixed(1) + " GB" : Math.round(mb) + " MB";
+    }
+    Timer { id: fade; interval: 12000; onTriggered: root.done = "" }
 
     // What changed in a version: number -> list, read once.
     property var changes: ({})

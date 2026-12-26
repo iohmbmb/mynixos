@@ -1,10 +1,11 @@
 import QtQuick
 import Quickshell
+import "lib/logic.js" as Logic
 
 FloatingWindow {
     id: win
     title: "Halfmoon Calendar"
-    implicitWidth: 1040
+    implicitWidth: 1100
     implicitHeight: 660
     minimumSize: Qt.size(760, 520)
     color: Theme.panel
@@ -14,78 +15,44 @@ FloatingWindow {
     SystemClock { id: clock; precision: SystemClock.Hours }
     MonthGrid { id: grid; today: clock.date }
 
+    property string tag: "mine"        // for the next event
     function add() {
-        Agenda.add(grid.chosen, field.text);
+        const e = Logic.eventText(field.text);
+        Agenda.add(grid.chosen, e.title, e.minutes, Agenda.tagOf(tag).id);
         field.text = "";
     }
 
     Rectangle {
         id: side
-        width: 224
+        width: 288
         height: parent.height
         color: Theme.deep
-        Column {
-            x: 12
-            y: 14
-            width: 200
-            spacing: 10
-            TextButton {
+        Flickable {
+            anchors.fill: parent
+            anchors.margins: 12
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            contentWidth: width
+            contentHeight: list.implicitHeight
+            Column {
+                id: list
                 width: parent.width
-                active: true
-                text: "Today"
-                onClicked: grid.reset()
-            }
-            CalendarChips { width: parent.width }
-            TextButton {
-                width: parent.width
-                height: 34
-                size: 13
-                text: "Connect a calendar"
-                onClicked: link.show()
-            }
-            Heading {
-                topPadding: 8
-                height: 30
-                text: grid.chosenTitle
-            }
-            Repeater {
-                model: Agenda.on(grid.chosen)
-                Rectangle {
-                    id: entry
-                    required property var modelData
-                    width: 200
-                    height: 50
-                    radius: 10
-                    color: Theme.panel
-                    Label {
-                        x: 10
-                        y: 7
-                        width: 150
-                        text: entry.modelData.title
-                        font.weight: Font.DemiBold
-                        elide: Text.ElideRight
-                    }
-                    Label {
-                        x: 10
-                        y: 27
-                        mono: true
-                        font.pixelSize: Theme.px(13)
-                        text: entry.modelData.time
-                        color: Theme.dim
-                    }
-                    // Only your own events can be removed here.
-                    IconButton {
-                        visible: entry.modelData.calendar === "Mine"
-                        anchors.right: parent.right
-                        anchors.rightMargin: 6
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 28
-                        height: 28
-                        icon: "x"
-                        iconSize: 13
-                        onClicked: Agenda.remove(entry.modelData)
+                spacing: 10
+                TextButton { width: parent.width; active: true; text: "Today"; onClicked: grid.reset() }
+                CalendarChips { id: chips; width: parent.width }
+                CalendarEditor { width: parent.width; what: chips.editing; onDone: chips.editing = "" }
+                Heading { topPadding: 8; height: 30; text: grid.chosenTitle }
+                Repeater {
+                    model: Agenda.on(grid.chosen)
+                    EventCard {
+                        required property var modelData
+                        width: list.width
+                        color: Theme.panel
+                        event: modelData
                     }
                 }
+                RemindRow { width: parent.width }
+                TextButton { width: parent.width; height: 34; size: 13; text: "Connect a calendar"; onClicked: link.show() }
             }
         }
     }
@@ -183,7 +150,7 @@ FloatingWindow {
                                 width: parent.width
                                 height: 20
                                 radius: 6
-                                color: Agenda.colour(modelData.calendar)
+                                color: Agenda.paint(modelData)
                                 Label {
                                     x: 7
                                     width: parent.width - 12
@@ -201,19 +168,52 @@ FloatingWindow {
             }
         }
         Rectangle {
+            id: picker
+            visible: false
+            z: 1
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 66
+            width: parent.width - 4
+            height: choices.implicitHeight + 20
+            radius: 12
+            color: Theme.deep
+            border.width: 1
+            border.color: Theme.raised
+            TagPick {
+                id: choices
+                x: 10
+                y: 10
+                width: parent.width - 20
+                now: Agenda.tagOf(win.tag).id
+                onPicked: id => {
+                    win.tag = id;
+                    picker.visible = false;
+                    field.forceActiveFocus();
+                }
+            }
+        }
+        Rectangle {
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 14
             width: parent.width - 4
             height: 46
             radius: 12
             color: Theme.deep
-            Icon { x: 14; anchors.verticalCenter: parent.verticalCenter; name: "plus" }
+            Press {
+                x: 5
+                anchors.verticalCenter: parent.verticalCenter
+                width: 40
+                height: 36
+                onClicked: picker.visible = !picker.visible
+                Rectangle { x: 9; anchors.verticalCenter: parent.verticalCenter; width: 12; height: 12; radius: 6; color: Agenda.shade(Agenda.tagOf(win.tag).colour) }
+                Icon { x: 25; anchors.verticalCenter: parent.verticalCenter; name: "down"; size: 11; color: Theme.dim }
+            }
             Field {
                 id: field
-                x: 44
-                width: parent.width - 130
+                x: 52
+                width: parent.width - 138
                 height: parent.height
-                hint: "Add an event on " + grid.chosen.toLocaleDateString(Qt.locale("en_GB"), "d MMMM")
+                hint: "Add an event on " + grid.chosen.toLocaleDateString(Qt.locale("en_GB"), "d MMMM") + ", for example 18:00 Dinner"
                 onAccepted: win.add()
             }
             TextButton {

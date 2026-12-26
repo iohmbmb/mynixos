@@ -11,9 +11,9 @@ PanelWindow {
     readonly property string name: Ui.overview
     readonly property var monitor: Hyprland.monitors.values.find(m => m.name === name) ?? null
     readonly property var facts: monitor?.lastIpcObject ?? null
-    readonly property int count: Ui.workspaceCount()
-    readonly property int first: Ui.firstWorkspace(name)
-    readonly property int active: monitor?.activeWorkspace?.id ?? first
+    readonly property var ids: Spaces.of(name)
+    readonly property int count: ids.length
+    readonly property int active: monitor?.activeWorkspace?.id ?? ids[0]
     // The screen as your windows see it, whichever way it is turned.
     readonly property bool sideways: (facts?.transform ?? 0) % 2 === 1
     readonly property real wide: (sideways ? facts?.height : facts?.width) / (facts?.scale ?? 1) || width
@@ -21,7 +21,7 @@ PanelWindow {
     readonly property int columns: width > height ? Math.ceil(count / 2) : 2
     readonly property int rows: Math.ceil(count / columns)
     readonly property real k: Math.min((width - 80 - (columns - 1) * 18) / columns / wide, (height - 130 - (rows - 1) * 44) / rows / tall)
-    readonly property var windows: Hyprland.toplevels.values.filter(w => w.lastIpcObject?.size && w.workspace && w.workspace.id >= first && w.workspace.id < first + count)
+    readonly property var windows: Hyprland.toplevels.values.filter(w => w.lastIpcObject?.size && w.workspace && ids.includes(w.workspace.id))
 
     screen: Quickshell.screens.find(s => s.name === name) ?? Quickshell.screens[0]
     anchors {
@@ -38,8 +38,10 @@ PanelWindow {
 
     function leave() { Ui.overview = ""; }
     function go(id) {
+        // Leaving empties the name.
+        const on = name;
         leave();
-        Hypr.show(id, name);
+        Hypr.show(id, on);
     }
     Component.onCompleted: {
         Hyprland.refreshMonitors();
@@ -61,10 +63,10 @@ PanelWindow {
             const n = event.key - Qt.Key_0;
             if (event.key === Qt.Key_Escape || event.key === Qt.Key_Return)
                 win.leave();
-            else if (n >= 1 && n <= Math.min(9, win.count))
-                win.go(win.first + n - 1);
+            else if (n >= 1 && n <= 9 && (win.ids.includes(n) || n <= win.count))
+                win.go(win.ids.includes(n) ? n : win.ids[n - 1]);
             else if (event.key === Qt.Key_Right || event.key === Qt.Key_Left)
-                win.go(Math.max(win.first, Math.min(win.first + win.count - 1, win.active + (event.key === Qt.Key_Right ? 1 : -1))));
+                win.go(win.ids[Math.max(0, Math.min(win.count - 1, win.ids.indexOf(win.active) + (event.key === Qt.Key_Right ? 1 : -1)))]);
         }
         TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: win.leave() }
 
@@ -79,7 +81,7 @@ PanelWindow {
                 Column {
                     id: cell
                     required property int index
-                    readonly property int workspace: win.first + index
+                    readonly property int workspace: win.ids[index] ?? 0
                     spacing: 4
                     Label { height: 22; text: "Workspace " + cell.workspace; font.pixelSize: Theme.px(13); font.weight: Font.DemiBold; color: cell.workspace === win.active ? Theme.accent : Theme.dim }
                     Rectangle {
@@ -108,7 +110,7 @@ PanelWindow {
             function under(x, y) {
                 const c = Math.floor(x / stepX), r = Math.floor(y / stepY);
                 const i = r * win.columns + c;
-                return x >= 0 && y >= 0 && c < win.columns && i < win.count ? win.first + i : 0;
+                return x >= 0 && y >= 0 && c < win.columns && i < win.count ? win.ids[i] : 0;
             }
             Repeater {
                 model: win.windows
@@ -117,7 +119,7 @@ PanelWindow {
                     required property var modelData
                     readonly property var at: modelData.lastIpcObject.at
                     readonly property var size: modelData.lastIpcObject.size
-                    readonly property int spot: modelData.workspace.id - win.first
+                    readonly property int spot: Math.max(0, win.ids.indexOf(modelData.workspace?.id ?? 0))
                     readonly property real homeX: spot % win.columns * stage.stepX + Math.max(0, at[0] - (win.facts?.x ?? 0)) * win.k
                     readonly property real homeY: Math.floor(spot / win.columns) * stage.stepY + 26 + Math.max(0, at[1] - (win.facts?.y ?? 0)) * win.k
                     x: homeX

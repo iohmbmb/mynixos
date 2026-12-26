@@ -26,14 +26,14 @@ After an update of the folder, rebuild and restart the shell: `qs kill -c halfmo
 
 ## Settings
 
-What has no panel of its own is on the **Settings** page of the Command Center: look, time and place, files and copies, terminal and rebuild command. Workspaces per screen is on its Screens page, and what concerns the assistant is in its panel: click the model's name, then "More settings". What you change in these places wins over the file below, and "Undo" beside it goes back to the file. It is kept on this computer, in `~/.local/state/quickshell`.
+Each setting is where it is used. The **Settings** page of the Command Center holds the look, the terminal and the rebuild command. The town is in the weather panel, the clock style, countries and reminders are in the calendar, workspaces per screen is on the Screens page, and what concerns the assistant is in its panel: click the model's name, then "More settings". What you change in these places wins over the file below, and "Undo" beside it goes back to the file. It is kept on this computer, in `~/.local/state/quickshell`.
 
 To set things in a file instead, copy `config.example.json` to `~/.config/halfmoon/config.json` and change what you want. Every key is optional and changes apply when you save. Each computer keeps its own file.
 
 | Key | Meaning |
 |---|---|
 | `mainScreen` | Name from `hyprctl monitors`. Without it, the first screen is the main one |
-| `workspacesPerScreen` | 3 by default. With one screen you get twice as many |
+| `workspacesPerScreen` | 3 by default. With one screen you get twice as many. Which ones a screen has comes from Hyprland: where they are now, then your workspace rules, then free numbers |
 | `latitude`, `longitude` | For the weather. Paris by default |
 | `wallpapers` | Folder of pictures |
 | `ollamaUrl`, `model` | On the laptop, this can point to the desktop. An empty model means the first one installed. The one you pick in the assistant wins over this |
@@ -43,7 +43,7 @@ To set things in a file instead, copy `config.example.json` to `~/.config/halfmo
 | `calendars` | `[{ "name": "Work", "url": "https://....ics" }]`. Easier: "Connect a calendar" in the Calendar window |
 | `hotEdge` | `false` stops the bottom edge from opening the launcher |
 | `searchUrl` | Where the assistant searches. `http://127.0.0.1:8899` by default, the SearXNG that `halfmoon.nix` starts |
-| `holidays` | Public holidays: `FR`, `FR-ALSACE`, `BE`, `LU`, `DE`, or empty for none |
+| `holidays` | Countries whose public holidays you see, such as `"FR, ES"`. `FR-ALSACE` works too, empty for none. Easier: the arrow on Holidays in the calendar |
 | `remindBefore` | Minutes before an event you are told, `0` for never |
 | `lockAfter`, `screenOffAfter`, `sleepAfter` | Minutes without touching anything: 10, 12 and 20. `0` for never. Sleep is for battery only here. What you choose on the Sleep page wins over these |
 | `passwordPrompts` | `false` keeps another program for admin passwords |
@@ -76,7 +76,7 @@ One line starts the shell and sets the keys.
 
 Remove your own binds for the same keys, or both will run. To change a key, copy the lines you want into your own file instead of using the one-line version.
 
-With two screens, tie the workspaces to them, with your own names from `hyprctl monitors`:
+With two screens you can tie the workspaces to them, with your own names from `hyprctl monitors`:
 
 ```lua
 for i = 1, 3 do hl.workspace_rule({ workspace = tostring(i), monitor = "DP-1", default = i == 1 }) end
@@ -137,6 +137,8 @@ Then on both computers, open Calendar, Connect a calendar, and choose the other 
 
 Changes travel when both are on. Nextcloud or another tool works too: point `sharedFolder` at a folder it already syncs. French school holidays are under Connect a calendar, School.
 
+Your tags travel too. The + makes one, its arrow renames, recolours or deletes it, and the dot beside an event changes its tag. Public holidays of France, Alsace, Belgium, Luxembourg and Germany are worked out on your computer. Those of other countries come from [Nager.Date](https://nagerholidays.com), which only learns the country, and are kept for half a year. Days off in a single region of those are left out.
+
 ## When you are away
 
 The screen locks after 10 minutes, and before the computer sleeps, also when you close the lid. Videos, calls, recording and "Stay awake" hold the timer back. The times, sleeping when plugged in and the closed lid are on the **Sleep** page of the Command Center (also in the battery panel). Until your password has opened the lock once, it lets go by itself after 30 seconds. If you use hypridle, remove it.
@@ -179,18 +181,21 @@ The same colours are in `nvim.json` beside it, by name, for a Neovim theme to re
 
 ## The Command Center
 
-One app with a page for each: Focus, Den, Phone, Screens, Sleep, Print, Shortcuts, System and Settings. Open it with the button at the top right of the control centre, or type its name or that of a page in the launcher. The arrow at the top folds its left side down to icons.
+One app with a page for each: Settings, Phone, Screens, Sleep, Print, Shortcuts and System. Open it with the button at the top right of the control centre, or type its name or that of a page in the launcher. The arrow at the top folds its left side down to icons.
 
-- **System** looks for updates without changing anything. *Update now* renews `flake.lock` and rebuilds in a terminal, where you type your password. If that fails, `flake.lock` goes back to what it was. It also shows what changed in each version, goes back to one, and removes old ones: those you tick under *Remove versions*, or all but the last few.
+- **System** looks for updates without changing anything. *Update now* renews `flake.lock` and rebuilds in a terminal, where you type your password. If that fails, `flake.lock` goes back to what it was. It also shows what changed in each version, goes back to one, and removes old ones: those you tick under *Remove versions*, or all but the last few. For that and for going back, halfmoon asks for your password itself. What then runs as root is only `scripts/versions.sh`, as installed by NixOS, and it takes nothing but version numbers.
 - **Screens** arranges your monitors. A change goes back by itself after 15 seconds unless you keep it. What you keep belongs to exactly the screens that are connected, and wins over the monitor lines in your Hyprland settings.
 - **Phone** needs `halfmoon.phone = true;` in your NixOS configuration, and the KDE Connect app on the phone. It opens ports 1714 to 1764.
-- **Focus** alternates work and breaks, silent while you work. A routine can start it too.
-- **Den** is where Nival lives. Each focus round that runs to its end counts, and brings furniture you can drag about. Nothing is lost when you skip a day. It is kept on this computer.
-  - *Walks on your desktop*: now and then it comes out from behind the half moon, walks along the tops of your windows, sits down, and goes home. It never goes over the window you are using, and stays home while you focus, in silent mode, on battery and in full screen. *Never* turns this off.
-  - Click it to pet it, drag it to pick it up, right-click it (or press for a moment) for a snowball. Throw that and it brings it back.
-  - From a key: `qs ipc -c halfmoon call shell nival` calls it or sends it home.
 
-From a key: `qs ipc -c halfmoon call shell commandCenter`, or straight to a page with `focusTimer`, `den`, `phone`, `screens`, `sleep`, `printer`, `shortcuts`, `system` or `settings`.
+From a key: `qs ipc -c halfmoon call shell commandCenter`, or straight to a page with `phone`, `screens`, `sleep`, `printer`, `shortcuts`, `system` or `settings`.
+
+## The den
+
+Where you focus, and where Nival lives. Open it from the Focus line of the control centre, whose round button starts at once, or with the launcher. Work and breaks alternate, silent while you work, and a routine can start it too. Each round that runs to its end counts, and brings furniture you can drag about. Nothing is lost when you skip a day. It is kept on this computer.
+
+- *Walks on your desktop*, under its name: now and then it comes out from behind the half moon, walks along the tops of your windows, sits down, and goes home. It never goes over the window you are using, and stays home while you focus, in silent mode, on battery and in full screen. *Never* turns this off.
+- Click it to pet it, drag it to pick it up, right-click it (or press for a moment) for a snowball. Throw that and it brings it back.
+- From a key: `qs ipc -c halfmoon call shell den`, and `shell nival` calls it or sends it home.
 
 ## Printing
 
@@ -240,6 +245,7 @@ It needs a model that can use tools to act, and one that can see for pictures. T
 
 - Monitor: just type to search by name, command, user or number. A click on a program shows its processes. End asks it to close, Force does not ask, and what belongs to the system takes your password.
 - Files is the file manager of every app: folders open in it, "Show in folder" goes there, and so do "Choose a file" and "Save as". Log out once after the first rebuild. Firefox needs `widget.use-xdg-desktop-portal.file-picker` set to `1` in `about:config`. If a folder still opens elsewhere, your own list decides: `xdg-mime default halfmoon-files.desktop inode/directory`. To leave all this out: `halfmoon.files = false;`.
+- In Files, drag over an empty part, or just beside a name, to select with a box. Ctrl adds to what is selected. Hold a file by its picture or name to move it.
 - In Files, Space shows a picture, PDF, text, a frame of a video or the size of a folder without opening it. The arrows go on to the next one. Right-click a folder to pin it to the side, a zip, tar, 7z or rar to extract it, anything else to compress it.
 - Files never overwrites: a second `photo.png` becomes `photo (2).png`. Delete goes to the Trash. "Delete forever" in the right-click menu, or Shift + Delete, skips it and asks first. It refuses your home folder and never goes into another disk mounted inside.
 - Clipboard history is stored on disk by cliphist. Passwords from a password manager are left out, but one you select and copy in a web page is not. "Clear all" empties it. Do not also start `wl-paste --watch cliphist store` yourself: that one could save them.

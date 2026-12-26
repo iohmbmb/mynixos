@@ -11,6 +11,9 @@ Scope {
     PolkitAgent { id: agent }
     readonly property var flow: agent.flow
     readonly property bool open: agent.isActive && flow !== null
+    // Halfmoon asked for it itself, so it can say it better. The system names the
+    // action, so nothing else can borrow these words.
+    readonly property bool ours: (flow?.actionId ?? "") === "org.halfmoon.versions" && Versions.title !== ""
 
     LazyLoader {
         active: root.open
@@ -67,7 +70,7 @@ Scope {
                             color: Theme.accent
                             Icon { anchors.centerIn: parent; name: "key"; size: 21; color: Theme.ink }
                         }
-                        Label { height: 42; text: "Admin rights needed"; font.pixelSize: Theme.px(18); font.weight: Font.Bold }
+                        Label { height: 42; text: root.ours ? Versions.title : "Admin rights needed"; font.pixelSize: Theme.px(18); font.weight: Font.Bold }
                     }
                     Label {
                         width: parent.width
@@ -75,10 +78,11 @@ Scope {
                         maximumLineCount: 6
                         elide: Text.ElideRight
                         lineHeight: 1.2
-                        text: root.flow?.message ?? ""
+                        text: root.ours ? Versions.detail : root.flow?.message ?? ""
                     }
                     Label {
                         width: parent.width
+                        visible: !root.ours
                         mono: true
                         font.pixelSize: Theme.px(12)
                         text: root.flow?.actionId ?? ""

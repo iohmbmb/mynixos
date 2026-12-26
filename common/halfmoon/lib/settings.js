@@ -21,15 +21,6 @@ function line(text) {
     const t = text.trim();
     return t !== "" && !/\n/.test(t) ? { value: t } : { error: "This cannot be empty" };
 }
-function names(text) {
-    const all = text.split(",").map(t => t.trim().toLowerCase()).filter(t => t !== "");
-    return { value: all.filter((t, i) => all.indexOf(t) === i) };
-}
-function font(text, known) {
-    const t = text.trim();
-    const found = Array.from(known).find(f => f.toLowerCase() === t.toLowerCase());
-    return found ? { value: found } : { error: "No font by that name is installed" };
-}
 // "48.85, 2.35", or null for the name of a town.
 function spot(text) {
     const m = text.trim().match(/^(-?\d+(?:\.\d+)?)\s*[,; ]\s*(-?\d+(?:\.\d+)?)$/);

@@ -29,15 +29,19 @@ PanelWindow {
     WlrLayershell.keyboardFocus: panel === "launcher" || panel === "wallpaper" ? WlrKeyboardFocus.Exclusive
         // The on-screen keyboard types into whatever has the focus, so in tablet
         // mode an open assistant holds on to it.
-        : (chatting || panel === "center") && Touch.tablet ? WlrKeyboardFocus.Exclusive
-        : chatting || panel === "center" ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+        : (chatting || moon.typing || panel === "center" || panel === "weather") && Touch.tablet ? WlrKeyboardFocus.Exclusive
+        : chatting || moon.typing || panel === "center" || panel === "weather" ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
     // The assistant takes the keyboard when it opens and keeps it, wherever the
     // mouse goes, until you click somewhere else. A click in it takes it back.
     HyprlandFocusGrab {
         id: keyboard
         windows: [win]
+        onCleared: moon.leave()
     }
+    // The same for a name you type in the calendar of the half moon.
+    readonly property bool moonTyping: moon.typing
+    onMoonTypingChanged: keyboard.active = (moonTyping || chatting) && !Touch.tablet
     onChattingChanged: keyboard.active = chatting && !Ui.carrying && !Touch.tablet
     Connections {
         target: Ui

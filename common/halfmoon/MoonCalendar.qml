@@ -7,9 +7,17 @@ Item {
     property alias today: grid.today
     readonly property var events: Agenda.on(grid.chosen)
 
-    implicitHeight: 38 + 22 + grid.rows * 34 + 10 + 32
+    readonly property real upper: Math.max(60 + grid.rows * 34, compact ? 0 : beside.implicitHeight) + 12
+    implicitHeight: upper + foot.height + (editor.visible ? editor.height + 12 : 0)
+    // Typing here needs the keyboard, and keeps it open, see HalfMoon.qml.
+    readonly property bool typing: chips.editing !== ""
 
-    function reset() { grid.reset(); }
+    function reset() {
+        grid.reset();
+        leave();
+        remind.open = false;
+    }
+    function leave() { chips.editing = ""; }
 
     MonthGrid { id: grid }
 
@@ -88,7 +96,7 @@ Item {
                             height: 6
                             radius: 3
                             visible: cell.events.length > 0
-                            color: cell.isToday ? Theme.ink : cell.events.length > 0 ? Agenda.colour(cell.events[0].calendar) : "transparent"
+                            color: cell.isToday ? Theme.ink : cell.events.length > 0 ? Agenda.paint(cell.events[cell.events.length - 1]) : "transparent"
                         }
                     }
                     HoverHandler { id: hover; enabled: cell.inside }
@@ -99,6 +107,7 @@ Item {
     }
 
     Column {
+        id: beside
         visible: !root.compact
         x: 308
         width: parent.width - x
@@ -120,20 +129,33 @@ Item {
             text: root.events.length === 0 ? "Nothing planned." : "And " + (root.events.length - 3) + " more"
             color: Theme.dim
         }
+        RemindRow { id: remind; width: parent.width }
     }
 
-    CalendarChips {
-        visible: !root.compact
-        anchors.bottom: parent.bottom
-        width: parent.width - open.width - 12
+    Item {
+        id: foot
+        y: root.upper
+        width: parent.width
+        height: root.compact ? 32 : Math.max(32, chips.implicitHeight)
+        CalendarChips {
+            id: chips
+            visible: !root.compact
+            width: parent.width - keys.width - 12
+        }
+        Row {
+            id: keys
+            x: root.compact ? (parent.width - width) / 2 : parent.width - width
+            anchors.bottom: parent.bottom
+            spacing: 6
+            TextButton { height: 32; size: 13; idle: "transparent"; text: Config.clock24 ? "24 h" : "12 h"; onClicked: Config.change("clock24", !Config.clock24) }
+            TextButton { height: 32; size: 13; text: "Open calendar"; onClicked: Ui.calendarWindow = true }
+        }
     }
-    TextButton {
-        id: open
-        x: root.compact ? (parent.width - width) / 2 : parent.width - width
-        anchors.bottom: parent.bottom
-        height: 32
-        size: 13
-        text: "Open calendar"
-        onClicked: Ui.calendarWindow = true
+    CalendarEditor {
+        id: editor
+        y: foot.y + foot.height + 12
+        width: parent.width
+        what: root.compact ? "" : chips.editing
+        onDone: root.leave()
     }
 }

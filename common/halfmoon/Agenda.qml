@@ -25,20 +25,52 @@ Singleton {
         });
     }
     readonly property var sources: Config.calendars.concat(feedsOwn)
-    readonly property bool festive: Config.holidays !== ""
-    readonly property var calendars: ["Mine"].concat(festive ? ["Holidays"] : []).concat(sources.map(c => c.name))
-    function colour(name) {
-        const i = Math.max(0, calendars.indexOf(name));
-        return [Theme.accent, Theme.second, Theme.warn, "#B9C98F", "#B7A6E0"][i % 5];
+    // Your own events carry a tag. They travel with the events, see Shared.qml.
+    readonly property var tags: Logic.tags(Shared.of("tag"))
+    readonly property var calendars: tags.map(t => t.name).concat(["Mine", "Holidays"]).concat(sources.map(c => c.name))
+    function tagOf(id) { return tags.find(t => t.id === id) ?? tags[0]; }
+    function shade(i) { return [Theme.accent, Theme.second, Theme.warn, "#B9C98F", "#B7A6E0", "#E6C778", "#E08FA8", "#7FC4B8"][i] ?? Theme.accent; }
+    function newTag() {
+        const used = tags.map(t => t.colour);
+        const id = Shared.fresh();
+        Shared.put({ id: id, kind: "tag", name: "New tag", colour: Math.max(0, [0, 1, 2, 3, 4, 5, 6, 7].findIndex(i => !used.includes(i))), made: Date.now() });
+        return id;
     }
-    function visible(name) { return !Settings.hiddenCalendars.includes(name); }
-    function toggle(name) {
-        Settings.hiddenCalendars = visible(name) ? Settings.hiddenCalendars.concat([name]) : Settings.hiddenCalendars.filter(n => n !== name);
+    function changeTag(id, what) {
+        if (!tags.some(x => x.id === id))
+            return;
+        const t = tagOf(id);
+        const next = { name: String(what.name ?? t.name).trim() || t.name, colour: what.colour ?? t.colour };
+        if (next.name !== t.name || next.colour !== t.colour)
+            Shared.put(Object.assign({ kind: "tag" }, Shared.items[id] ?? {}, next, { id: id === "mine" ? "tag-mine" : id }));
     }
-    function on(date) { return (days[Logic.key(date)] ?? []).filter(e => visible(e.calendar)); }
-    function add(date, title, minutes) {
+    // An event whose tag is gone shows up under your first one.
+    function removeTag(id) {
+        if (id === "mine")
+            return;
+        Settings.hiddenCalendars = Settings.hiddenCalendars.filter(n => n !== tagKey(id));
+        Shared.drop(id);
+    }
+    function retag(event, id) {
+        const item = Shared.items[event.id];
+        if (item && !item.gone && item.tag !== id)
+            Shared.put(Object.assign({}, item, { tag: id }));
+    }
+    // Connected calendars
+    function number(name) { return 1 + Math.max(0, sources.findIndex(c => c.name === name)) % 5; }
+    function colour(name) { return shade(number(name)); }
+    function paint(event) { return event.shade < 0 ? Theme.dim : shade(event.shade); }
+
+    // What each one is hidden by: a tag by itself, a calendar by its name.
+    function tagKey(id) { return id === "mine" ? "Mine" : "tag:" + id; }
+    function visible(key) { return !Settings.hiddenCalendars.includes(key); }
+    function toggle(key) {
+        Settings.hiddenCalendars = visible(key) ? Settings.hiddenCalendars.concat([key]) : Settings.hiddenCalendars.filter(n => n !== key);
+    }
+    function on(date) { return (days[Logic.key(date)] ?? []).filter(e => visible(e.key)); }
+    function add(date, title, minutes, tag) {
         if (title.trim() !== "")
-            Shared.put({ kind: "event", day: Logic.key(date), title: title.trim(), minutes: minutes ?? -1 });
+            Shared.put({ kind: "event", day: Logic.key(date), title: title.trim(), minutes: minutes ?? -1, tag: tag ?? "mine" });
     }
     function remove(event) { Shared.drop(event.id); }
     function clock(minutes) {
@@ -54,18 +86,18 @@ Singleton {
         const from = new Date(now.getFullYear(), now.getMonth() - 6, 1);
         const to = new Date(now.getFullYear() + 1, now.getMonth() + 1, 1);
         const out = {};
-        const put = (e, calendar) => (out[e.day] = out[e.day] ?? []).push({
-            day: e.day, title: e.title, minutes: e.minutes, time: clock(e.minutes), calendar: calendar, id: e.id ?? ""
-        });
-        for (const e of Shared.of("event"))
-            put({ day: e.day, title: e.title, minutes: e.minutes ?? -1, id: e.id }, "Mine");
-        if (festive)
-            for (let y = now.getFullYear() - 1; y <= now.getFullYear() + 2; y++)
-                for (const e of Logic.holidays(y, Config.holidays))
-                    put({ day: e.day, title: e.title, minutes: -1 }, "Holidays");
+        const put = (e, more) => (out[e.day] = out[e.day] ?? []).push(Object.assign({
+            day: e.day, title: e.title, minutes: e.minutes, time: clock(e.minutes), id: "", tag: "", own: false
+        }, more));
+        for (const e of Shared.of("event")) {
+            const t = tagOf(e.tag);
+            put({ day: e.day, title: e.title, minutes: e.minutes ?? -1 }, { id: e.id, tag: t.id, own: true, calendar: t.name, key: tagKey(t.id), shade: t.colour });
+        }
+        for (const e of Holidays.between(now.getFullYear() - 1, now.getFullYear() + 2))
+            put({ day: e.day, title: e.title, minutes: -1 }, { calendar: e.where.join(", "), key: "Holidays", shade: -1 });
         for (const name in feeds)
             for (const e of Logic.parseIcs(feeds[name], from, to))
-                put(e, name);
+                put(e, { calendar: name, key: name, shade: number(name) });
         for (const d in out)
             out[d].sort((a, b) => a.minutes - b.minutes);
         days = out;
@@ -152,8 +184,11 @@ Singleton {
     Connections {
         target: Config
         function onCalendarsChanged() { Qt.callLater(root.restart); }
-        function onHolidaysChanged() { Qt.callLater(root.rebuild); }
         function onClock24Changed() { Qt.callLater(root.rebuild); }
+    }
+    Connections {
+        target: Holidays
+        function onChanged() { Qt.callLater(root.rebuild); }
     }
     Timer {
         interval: 15 * 60 * 1000

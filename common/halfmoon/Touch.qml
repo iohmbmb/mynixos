@@ -140,10 +140,10 @@ Singleton {
     }
     // Stays within the workspaces of this screen, and stops at both ends.
     function step(by) {
-        const first = Ui.firstWorkspace(screen);
-        const now = monitor?.activeWorkspace?.id ?? first;
-        const to = Math.max(first, Math.min(first + Ui.workspaceCount() - 1, now + by));
-        if (to !== now)
+        const ids = Spaces.of(screen);
+        const now = ids.indexOf(monitor?.activeWorkspace?.id ?? ids[0]);
+        const to = ids[Math.max(0, now) + by];
+        if (to !== undefined)
             Hypr.show(to, screen);
     }
     Timer {

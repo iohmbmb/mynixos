@@ -10,7 +10,9 @@ Item {
     property bool main: true
     property bool pinned: false
     property bool hovering: false
-    readonly property bool open: pinned || hovering
+    readonly property bool open: pinned || hovering || typing
+    readonly property bool typing: calendar.typing
+    function leave() { calendar.leave(); }
     readonly property bool level: Ui.osd !== "" && !open
     readonly property var toast: main && !open && !level ? Notifs.toast : null
     readonly property string mode: open ? "calendar" : level ? "level" : toast ? "toast" : "clock"

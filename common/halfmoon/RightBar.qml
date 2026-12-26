@@ -24,7 +24,7 @@ Row {
         BarButton {
             icon: Focus.paused ? "pause" : Focus.resting ? "cup" : "focus"
             text: root.tighter ? "" : Focus.brief
-            onClicked: Ui.toggleCommand("focus")
+            onClicked: Ui.denWindow = !Ui.denWindow
         }
     }
     Pill {

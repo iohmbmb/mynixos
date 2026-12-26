@@ -461,6 +461,7 @@ FloatingWindow {
                 }
             }
             IconButton { icon: "plus"; onClicked: win.newFolder() }
+            IconButton { icon: Settings.filesHidden ? "eye" : "eyeOff"; active: Settings.filesHidden; onClicked: Settings.filesHidden = !Settings.filesHidden }
             IconButton { icon: win.rows ? "grid" : "note"; onClicked: Settings.filesList = !Settings.filesList }
             IconButton { icon: "x"; iconSize: 15; onClicked: win.leave() }
         }
@@ -507,21 +508,6 @@ FloatingWindow {
             y: columns.y + columns.height
             width: parent.width - 236
             height: parent.height - y - 38 - bar.height
-            Item {
-                anchors.fill: parent
-                TapHandler {
-                    gesturePolicy: TapHandler.ReleaseWithinBounds
-                    onTapped: {
-                        files.picked = {};
-                        keys.forceActiveFocus();
-                    }
-                }
-                TapHandler {
-                    acceptedButtons: Qt.RightButton
-                    gesturePolicy: TapHandler.ReleaseWithinBounds
-                    onTapped: point => win.emptyMenu(point.scenePosition.x, point.scenePosition.y)
-                }
-            }
             // Dropping on the empty part puts it in the folder you are looking at.
             DropArea {
                 id: here
@@ -549,6 +535,49 @@ FloatingWindow {
                 cellHeight: win.rows ? 38 : 124
                 model: files.entries
                 onMovementEnded: keep = contentY
+                SelectBox {
+                    id: sweep
+                    property var before: ({})
+                    list: view
+                    count: files.entries.length
+                    across: win.rows ? 1 : view.across
+                    rows: win.rows
+                    several: !win.choosing || win.choice.multiple
+                    onBegan: adding => {
+                        before = adding ? files.picked : {};
+                        keys.forceActiveFocus();
+                    }
+                    onSwept: indexes => {
+                        const next = Object.assign({}, before);
+                        for (const e of indexes.map(i => files.entries[i]).filter(e => e))
+                            next[e.path] = true;
+                        // Only when it really changed: every file looks at this.
+                        if (Object.keys(next).join("\n") !== Object.keys(files.picked).join("\n"))
+                            files.picked = next;
+                    }
+                    onEnded: view.keep = view.contentY
+                    onTapped: (index, how) => {
+                        if (index >= 0)
+                            win.pick(index, how);
+                        else
+                            files.picked = {};
+                        keys.forceActiveFocus();
+                    }
+                    onOpened: index => { if (win.choosing) win.enter(); else files.open(files.entries[index]); }
+                    onMenu: (index, x, y) => win.emptyMenu(x, y)
+                }
+                Rectangle {
+                    visible: sweep.on && sweep.to !== null
+                    z: 5
+                    x: sweep.on ? Math.min(sweep.from.x, sweep.to.x) : 0
+                    y: sweep.on ? Math.min(sweep.from.y, sweep.to.y) : 0
+                    width: sweep.on ? Math.abs(sweep.to.x - sweep.from.x) : 0
+                    height: sweep.on ? Math.abs(sweep.to.y - sweep.from.y) : 0
+                    radius: 6
+                    color: Qt.alpha(Theme.accent, 0.12)
+                    border.width: 1
+                    border.color: Theme.accent
+                }
                 delegate: FileItem {
                     required property var modelData
                     required property int index

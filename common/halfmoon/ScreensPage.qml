@@ -222,7 +222,7 @@ Item {
             TextButton { visible: Screens.saved !== null; height: 38; size: 13; text: "Forget it for these screens"; onClicked: Screens.forgetSaved() }
             SettingRow {
                 width: parent.width
-                row: Config.row("workspacesPerScreen", "Workspaces per screen", "With one screen you get twice as many. Change the workspace rules in your Hyprland settings to match", "pick", { choices: [2, 3, 4, 5].map(n => [n, String(n)]) })
+                row: Config.row("workspacesPerScreen", "Workspaces per screen", "At least this many. With one screen you get twice as many. Those your Hyprland settings tie to a screen stay with it", "pick", { choices: [2, 3, 4, 5].map(n => [n, String(n)]) })
             }
         }
     }

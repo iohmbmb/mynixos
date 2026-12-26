@@ -6,13 +6,10 @@ Item {
 
     property string screenName: ""
     readonly property int slot: 22
-    readonly property int count: Ui.workspaceCount()
-    readonly property int first: Ui.firstWorkspace(screenName)
-    readonly property int active: Hyprland.monitors.values.find(m => m.name === screenName)?.activeWorkspace?.id ?? first
-    // If you go past the last dot, the row moves on to the next group.
-    readonly property int base: active >= first && active < first + count ? first
-        : active > 0 ? Math.floor((active - 1) / count) * count + 1 : first
-    readonly property int index: Math.max(0, active - base)
+    readonly property var ids: Spaces.of(screenName)
+    readonly property int count: ids.length
+    readonly property int active: Hyprland.monitors.values.find(m => m.name === screenName)?.activeWorkspace?.id ?? ids[0]
+    readonly property int index: Math.max(0, ids.indexOf(active))
 
     property int previous: 0
     property bool forward: true
@@ -48,7 +45,7 @@ Item {
         Item {
             id: dot
             required property int index
-            readonly property int workspace: root.base + index
+            readonly property int workspace: root.ids[index] ?? 0
             readonly property var found: Hyprland.workspaces.values.find(w => w.id === workspace) ?? null
 
             x: index * root.slot
@@ -74,8 +71,8 @@ Item {
     }
     Scroll {
         onStep: direction => {
-            const next = root.active - direction;
-            if (next >= root.first && next < root.first + root.count)
+            const next = root.ids[root.index - direction];
+            if (next !== undefined)
                 Hypr.show(next, root.screenName);
         }
     }
