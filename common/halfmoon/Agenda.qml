@@ -51,11 +51,6 @@ Singleton {
         Settings.hiddenCalendars = Settings.hiddenCalendars.filter(n => n !== tagKey(id));
         Shared.drop(id);
     }
-    function retag(event, id) {
-        const item = Shared.items[event.id];
-        if (item && !item.gone && item.tag !== id)
-            Shared.put(Object.assign({}, item, { tag: id }));
-    }
     // Connected calendars
     function number(name) { return 1 + Math.max(0, sources.findIndex(c => c.name === name)) % 5; }
     function colour(name) { return shade(number(name)); }
@@ -68,11 +63,35 @@ Singleton {
         Settings.hiddenCalendars = visible(key) ? Settings.hiddenCalendars.concat([key]) : Settings.hiddenCalendars.filter(n => n !== key);
     }
     function on(date) { return (days[Logic.key(date)] ?? []).filter(e => visible(e.key)); }
+    // ---- Your own events, see savedEvent() in lib/logic.js
+    function item(id) {
+        const x = Shared.items[id];
+        return x && !x.gone && x.kind === "event" ? x : null;
+    }
     function add(date, title, minutes, tag) {
         if (title.trim() !== "")
-            Shared.put({ kind: "event", day: Logic.key(date), title: title.trim(), minutes: minutes ?? -1, tag: tag ?? "mine" });
+            save({ day: Logic.key(date), title: title, minutes: minutes ?? -1, end: (minutes ?? -1) < 0 ? -1 : minutes + 60, tag: tag ?? "mine", note: "", rep: null }, "");
     }
-    function remove(event) { Shared.drop(event.id); }
+    function save(draft, which) {
+        const old = item(draft.id ?? "");
+        for (const x of Logic.savedEvent(old, draft, which, Shared.fresh()))
+            Shared.put(x);
+        // A hidden tag would hide what you just saved.
+        const key = tagKey(tagOf(draft.tag).id);
+        if (!visible(key))
+            toggle(key);
+    }
+    function erase(id, on, which) {
+        const old = item(id);
+        if (!old)
+            return;
+        const what = Logic.erasedEvent(old, on, which);
+        for (const x of what.put)
+            Shared.put(x);
+        if (what.drop !== "")
+            Shared.drop(what.drop);
+    }
+    function span(minutes, end) { return minutes < 0 ? "All day" : clock(minutes) + (end > minutes ? " to " + clock(end % 1440) : ""); }
     function clock(minutes) {
         if (minutes < 0)
             return "All day";
@@ -87,11 +106,14 @@ Singleton {
         const to = new Date(now.getFullYear() + 1, now.getMonth() + 1, 1);
         const out = {};
         const put = (e, more) => (out[e.day] = out[e.day] ?? []).push(Object.assign({
-            day: e.day, title: e.title, minutes: e.minutes, time: clock(e.minutes), id: "", tag: "", own: false
+            day: e.day, title: e.title, minutes: e.minutes, end: e.end ?? -1, time: span(e.minutes, e.end ?? -1), id: "", tag: "", own: false, often: "", note: ""
         }, more));
         for (const e of Shared.of("event")) {
             const t = tagOf(e.tag);
-            put({ day: e.day, title: e.title, minutes: e.minutes ?? -1 }, { id: e.id, tag: t.id, own: true, calendar: t.name, key: tagKey(t.id), shade: t.colour });
+            const rep = Logic.clean(e.rep, e.day);
+            const one = { day: e.day, rep: rep, skip: Array.isArray(e.skip) ? e.skip : [] };
+            for (const day of Logic.occurrences(one, (now.getFullYear() - 1) * 10000 + 101, (now.getFullYear() + 2) * 10000 + 1231))
+                put({ day: day, title: e.title, minutes: e.minutes ?? -1, end: e.end ?? -1 }, { often: Logic.often(rep), note: typeof e.note === "string" ? e.note : "", id: e.id, tag: t.id, own: true, calendar: t.name, key: tagKey(t.id), shade: t.colour });
         }
         for (const e of Holidays.between(now.getFullYear() - 1, now.getFullYear() + 2))
             put({ day: e.day, title: e.title, minutes: -1 }, { calendar: e.where.join(", "), key: "Holidays", shade: -1 });

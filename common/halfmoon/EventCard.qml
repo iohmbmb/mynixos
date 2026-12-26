@@ -1,54 +1,36 @@
 import QtQuick
 
-// One event. The dot of your own ones changes their tag.
-Rectangle {
+// One event. Your own ones open in the editor.
+Press {
     id: root
-    property var event: ({ title: "", time: "", calendar: "", own: false, id: "", tag: "", shade: -1, minutes: -1 })
-    property bool picking: false
+    property var event: ({ title: "", time: "", calendar: "", own: false, id: "", shade: -1, minutes: -1, often: "", note: "" })
+    signal changed()
 
-    implicitHeight: 50 + (picking ? tags.implicitHeight + 10 : 0)
+    implicitHeight: page.implicitHeight + 16
     radius: 10
-    color: Theme.deep
-    clip: true
-    Press {
-        width: 34
-        height: 50
-        enabled: root.event.own
-        onClicked: root.picking = !root.picking
-        Rectangle { anchors.centerIn: parent; width: 11; height: 11; radius: 6; color: Agenda.paint(root.event) }
-    }
-    Label { x: 36; y: 7; width: parent.width - x - (root.event.own ? 40 : 10); text: root.event.title; font.weight: Font.DemiBold; elide: Text.ElideRight }
-    Label {
+    idle: Theme.deep
+    onClicked: if (event.own) changed()
+    Rectangle { x: 13; anchors.verticalCenter: parent.verticalCenter; width: 11; height: 11; radius: 6; color: Agenda.paint(root.event) }
+    Column {
+        id: page
         x: 36
-        y: 27
+        y: 8
         width: parent.width - x - 10
-        font.pixelSize: Theme.px(13)
-        color: Theme.dim
-        elide: Text.ElideRight
-        text: root.event.own ? root.event.time : root.event.minutes < 0 ? root.event.calendar : root.event.time + ", " + root.event.calendar
-    }
-    // Only your own events can be removed here.
-    IconButton {
-        visible: root.event.own
-        anchors.right: parent.right
-        anchors.rightMargin: 6
-        y: 11
-        width: 28
-        height: 28
-        icon: "x"
-        iconSize: 13
-        onClicked: Agenda.remove(root.event)
-    }
-    TagPick {
-        id: tags
-        visible: root.picking
-        x: 12
-        y: 50
-        width: parent.width - 24
-        now: root.event.tag ?? ""
-        onPicked: id => {
-            root.picking = false;
-            Agenda.retag(root.event, id);
+        spacing: 2
+        Label { width: parent.width; text: root.event.title; font.weight: Font.DemiBold; elide: Text.ElideRight }
+        Label {
+            width: parent.width
+            font.pixelSize: Theme.px(13)
+            color: Theme.dim
+            elide: Text.ElideRight
+            text: root.event.own ? root.event.time : root.event.minutes < 0 ? root.event.calendar : root.event.time + ", " + root.event.calendar
         }
+        Row {
+            visible: root.event.often !== ""
+            spacing: 5
+            Icon { anchors.verticalCenter: parent.verticalCenter; name: "restart"; size: 12; color: Theme.dim }
+            Label { width: page.width - 17; font.pixelSize: Theme.px(13); color: Theme.dim; elide: Text.ElideRight; text: root.event.often }
+        }
+        Label { width: parent.width; visible: text !== ""; font.pixelSize: Theme.px(13); color: Theme.dim; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight; text: root.event.note }
     }
 }

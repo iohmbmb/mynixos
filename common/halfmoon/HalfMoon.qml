@@ -224,6 +224,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             width: root.compact ? 292 : 592
             compact: root.compact
+            most: (root.parent ? root.parent.height : 1000) - 100
             today: clock.date
             enabled: root.open
             opacity: root.open ? 1 : 0

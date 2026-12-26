@@ -1,4 +1,5 @@
 import QtQuick
+import "lib/logic.js" as Logic
 
 Item {
     id: root
@@ -10,14 +11,24 @@ Item {
     readonly property real upper: Math.max(60 + grid.rows * 34, compact ? 0 : beside.implicitHeight) + 12
     implicitHeight: upper + foot.height + (editor.visible ? editor.height + 12 : 0)
     // Typing here needs the keyboard, and keeps it open, see HalfMoon.qml.
-    readonly property bool typing: chips.editing !== ""
+    readonly property bool typing: chips.editing !== "" || maker.active
+    property real most: 900            // how tall it may get
 
     function reset() {
         grid.reset();
         leave();
         remind.open = false;
     }
-    function leave() { chips.editing = ""; }
+    function leave() {
+        chips.editing = "";
+        maker.leave();
+    }
+    function pick(day) {
+        if (maker.took(day))
+            return;
+        maker.leave();
+        grid.show(day);
+    }
 
     MonthGrid { id: grid }
 
@@ -100,7 +111,7 @@ Item {
                         }
                     }
                     HoverHandler { id: hover; enabled: cell.inside }
-                    TapHandler { enabled: cell.inside; onTapped: grid.chosen = cell.day }
+                    TapHandler { enabled: cell.inside; onTapped: root.pick(Logic.key(cell.day)) }
                 }
             }
         }
@@ -112,24 +123,49 @@ Item {
         x: 308
         width: parent.width - x
         spacing: 6
-        Heading {
+        Item {
+            width: parent.width
             height: 34
-            text: grid.chosenTitle
+            Heading { height: parent.height; text: maker.active ? (maker.v.id === "" ? "New event" : "Change the event") : grid.chosenTitle }
+            IconButton {
+                visible: !maker.active
+                anchors.right: parent.right
+                icon: "plus"
+                iconSize: 15
+                onClicked: {
+                    chips.editing = "";
+                    maker.make(Logic.key(grid.chosen), 1080, 1140, "mine");
+                }
+            }
+        }
+        Flickable {
+            visible: maker.active
+            width: parent.width
+            height: Math.min(maker.implicitHeight, root.most - 110)
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            contentWidth: width
+            contentHeight: maker.implicitHeight
+            EventEditor { id: maker; width: parent.width; onShowed: day => grid.show(day) }
         }
         Repeater {
-            model: root.events.slice(0, 3)
+            model: maker.active ? [] : root.events.slice(0, 3)
             EventCard {
                 required property var modelData
-                width: parent.width
+                width: beside.width
                 event: modelData
+                onChanged: {
+                    chips.editing = "";
+                    maker.change(modelData.id, modelData.day);
+                }
             }
         }
         Label {
-            visible: root.events.length !== 1 && root.events.length !== 2 && root.events.length !== 3
+            visible: !maker.active && (root.events.length === 0 || root.events.length > 3)
             text: root.events.length === 0 ? "Nothing planned." : "And " + (root.events.length - 3) + " more"
             color: Theme.dim
         }
-        RemindRow { id: remind; width: parent.width }
+        RemindRow { id: remind; visible: !maker.active; width: parent.width }
     }
 
     Item {
@@ -141,6 +177,7 @@ Item {
             id: chips
             visible: !root.compact
             width: parent.width - keys.width - 12
+            onEditingChanged: if (editing !== "") maker.leave()
         }
         Row {
             id: keys

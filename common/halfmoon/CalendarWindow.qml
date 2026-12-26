@@ -16,10 +16,28 @@ FloatingWindow {
     MonthGrid { id: grid; today: clock.date }
 
     property string tag: "mine"        // for the next event
+    readonly property bool week: Settings.weekView
+    readonly property var typed: Logic.readEvent(field.text, Logic.key(grid.chosen))
     function add() {
-        const e = Logic.eventText(field.text);
-        Agenda.add(grid.chosen, e.title, e.minutes, Agenda.tagOf(tag).id);
+        if (typed.title === "")
+            return;
+        const day = typed.day;
+        Agenda.save(Object.assign({ note: "", tag: Agenda.tagOf(tag).id }, typed), "");
         field.text = "";
+        maker.leave();
+        grid.show(day);
+    }
+    function pick(day) {
+        if (maker.took(day))
+            return;
+        maker.leave();
+        grid.show(day);
+    }
+    function turn(by) {
+        if (!week)
+            grid.shift += by;
+        else
+            grid.show(Logic.dayKey(Logic.dayNumber(Logic.key(grid.chosen)) + by * 7));
     }
 
     Rectangle {
@@ -41,17 +59,24 @@ FloatingWindow {
                 TextButton { width: parent.width; active: true; text: "Today"; onClicked: grid.reset() }
                 CalendarChips { id: chips; width: parent.width }
                 CalendarEditor { width: parent.width; what: chips.editing; onDone: chips.editing = "" }
-                Heading { topPadding: 8; height: 30; text: grid.chosenTitle }
+                Item {
+                    width: parent.width
+                    height: 36
+                    Heading { height: parent.height; text: maker.active ? (maker.v.id === "" ? "New event" : "Change the event") : grid.chosenTitle }
+                    IconButton { visible: !maker.active; anchors.right: parent.right; icon: "plus"; iconSize: 15; onClicked: maker.make(Logic.key(grid.chosen), 1080, 1140, Agenda.tagOf(win.tag).id) }
+                }
+                EventEditor { id: maker; width: parent.width; color: Theme.panel; onShowed: day => grid.show(day) }
                 Repeater {
-                    model: Agenda.on(grid.chosen)
+                    model: maker.active ? [] : Agenda.on(grid.chosen)
                     EventCard {
                         required property var modelData
                         width: list.width
-                        color: Theme.panel
+                        idle: Theme.panel
                         event: modelData
+                        onChanged: maker.change(modelData.id, modelData.day)
                     }
                 }
-                RemindRow { width: parent.width }
+                RemindRow { width: parent.width; visible: !maker.active }
                 TextButton { width: parent.width; height: 34; size: 13; text: "Connect a calendar"; onClicked: link.show() }
             }
         }
@@ -75,12 +100,47 @@ FloatingWindow {
         Row {
             anchors.right: parent.right
             y: 12
-            IconButton { icon: "prev"; onClicked: grid.shift-- }
-            IconButton { icon: "next"; onClicked: grid.shift++ }
+            spacing: 4
+            TextButton { height: 34; size: 13; idle: win.week ? "transparent" : Theme.raised; text: "Month"; onClicked: Settings.weekView = false }
+            TextButton { height: 34; size: 13; idle: win.week ? Theme.raised : "transparent"; text: "Week"; onClicked: { maker.untilPick = false; Settings.weekView = true; } }
+            Item { width: 6; height: 1 }
+            IconButton { icon: "prev"; onClicked: win.turn(-1) }
+            IconButton { icon: "next"; onClicked: win.turn(1) }
             Item { width: 10; height: 1 }
             IconButton { icon: "x"; iconSize: 15; onClicked: Ui.calendarWindow = false }
         }
+        WeekView {
+            visible: win.week
+            y: 54
+            width: parent.width
+            height: parent.height - y - 100
+            chosen: grid.chosen
+            today: grid.today
+            draft: maker.active && maker.v.id === "" ? maker.v : null
+            shade: Agenda.shade(Agenda.tagOf(win.tag).colour)
+            onPicked: day => win.pick(day)
+            onMade: (day, minutes, end) => {
+                if (maker.took(day))
+                    return;
+                grid.show(day);
+                maker.make(day, minutes, end, Agenda.tagOf(win.tag).id);
+            }
+            onOpened: (id, day) => {
+                if (maker.took(day))
+                    return;
+                grid.show(day);
+                maker.change(id, day);
+            }
+            // A repeated one asks first which ones should move.
+            onMoved: (id, from, day, minutes, end) => {
+                maker.change(id, from);
+                maker.put({ day: day, minutes: minutes, end: end });
+                maker.save("");
+                grid.show(day);
+            }
+        }
         Row {
+            visible: !win.week
             y: 52
             Repeater {
                 model: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
@@ -97,9 +157,10 @@ FloatingWindow {
         }
         Item {
             id: month
+            visible: !win.week
             y: 80
             width: parent.width
-            height: parent.height - 80 - 74
+            height: parent.height - 80 - 96
             Scroll { onStep: direction => grid.shift -= direction }
             Repeater {
                 model: grid.rows * 7
@@ -117,10 +178,10 @@ FloatingWindow {
                     radius: 10
                     clip: true
                     color: hover.hovered ? Theme.raised : Theme.deep
-                    border.width: grid.same(day, grid.chosen) ? 2 : 0
-                    border.color: Theme.accent
+                    border.width: grid.same(day, grid.chosen) || (maker.untilPick && hover.hovered) ? 2 : 0
+                    border.color: maker.untilPick && hover.hovered ? Theme.warn : Theme.accent
                     HoverHandler { id: hover }
-                    TapHandler { onTapped: grid.chosen = cell.day }
+                    TapHandler { onTapped: win.pick(Logic.key(cell.day)) }
 
                     Rectangle {
                         x: 6
@@ -172,7 +233,7 @@ FloatingWindow {
             visible: false
             z: 1
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: 66
+            anchors.bottomMargin: 88
             width: parent.width - 4
             height: choices.implicitHeight + 20
             radius: 12
@@ -194,7 +255,7 @@ FloatingWindow {
         }
         Rectangle {
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: 14
+            anchors.bottomMargin: 36
             width: parent.width - 4
             height: 46
             radius: 12
@@ -213,7 +274,7 @@ FloatingWindow {
                 x: 52
                 width: parent.width - 138
                 height: parent.height
-                hint: "Add an event on " + grid.chosen.toLocaleDateString(Qt.locale("en_GB"), "d MMMM") + ", for example 18:00 Dinner"
+                hint: "Add an event on " + grid.chosen.toLocaleDateString(Qt.locale("en_GB"), "d MMMM")
                 onAccepted: win.add()
             }
             TextButton {
@@ -224,6 +285,23 @@ FloatingWindow {
                 onClicked: win.add()
             }
         }
+    }
+
+    // What it understood, before you press Enter
+    Label {
+        anchors.left: side.right
+        anchors.leftMargin: 32
+        anchors.right: parent.right
+        anchors.rightMargin: 32
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 8
+        height: 22
+        elide: Text.ElideRight
+        font.pixelSize: Theme.px(13)
+        color: Theme.dim
+        text: field.text.trim() === "" ? "For example: 18:00-19:30 Gym every Tuesday and Thursday"
+            : (win.typed.title || "...") + ", " + Agenda.span(win.typed.minutes, win.typed.end).toLowerCase() + ", " + (win.typed.rep ? Logic.often(win.typed.rep).replace("Every", "every") + ", from " : "")
+                + Logic.dateOf(win.typed.day).toLocaleDateString(Qt.locale("en_GB"), "dddd d MMMM")
     }
 
     CalendarLink {

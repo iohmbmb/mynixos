@@ -44,7 +44,7 @@ Item {
         { name: "System", note: "Updates and versions", icon: "flake", extra: "nixos update upgrade generation rollback clean mise a jour", run: () => Ui.command = "system" },
         { name: "Screens", note: "Command Center", icon: "screen", extra: "monitor display resolution scale ecran", run: () => Ui.command = "screens" },
         { name: "Phone", note: "Command Center", icon: "phone", extra: "kde connect android telephone", run: () => Ui.command = "phone" },
-        { name: "Focus", note: Focus.on ? Focus.brief : "Work and breaks", icon: "focus", extra: "pomodoro timer concentration den nival mascot walk snowball home", run: () => Ui.denWindow = true },
+        { name: "The den", note: Focus.on ? Focus.brief : "Focus, with " + Pal.name, icon: "focus", extra: "focus pomodoro timer concentration taniere nival mascot walk snowball home", run: () => Ui.denWindow = true },
         { name: "Print", note: "Command Center", icon: "print", extra: "printer imprimer imprimante", run: () => Ui.command = "print" },
         { name: Persona.name, note: "Your assistant", extra: "assistant ai", icon: "spark", run: () => { Ui.assistantScreen = Ui.screen; Ui.assistant = true; } },
         { name: "All windows", note: "Overview", icon: "grid", extra: "workspaces overview", run: () => Ui.toggleOverview(Ui.screen || Ui.focusedScreen()) },

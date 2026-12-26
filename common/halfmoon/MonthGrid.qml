@@ -16,6 +16,11 @@ QtObject {
     function day(index) { return new Date(first.getFullYear(), first.getMonth(), index - lead + 1); }
     function inside(index) { return index >= lead && index < lead + days; }
     function same(a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
+    // Goes to a day, given as 20261226.
+    function show(k) {
+        chosen = new Date(Math.floor(k / 10000), Math.floor(k / 100) % 100 - 1, k % 100);
+        shift = (chosen.getFullYear() - today.getFullYear()) * 12 + chosen.getMonth() - today.getMonth();
+    }
     function reset() {
         shift = 0;
         chosen = today;

@@ -137,7 +137,9 @@ Then on both computers, open Calendar, Connect a calendar, and choose the other 
 
 Changes travel when both are on. Nextcloud or another tool works too: point `sharedFolder` at a folder it already syncs. French school holidays are under Connect a calendar, School.
 
-Your tags travel too. The + makes one, its arrow renames, recolours or deletes it, and the dot beside an event changes its tag. Public holidays of France, Alsace, Belgium, Luxembourg and Germany are worked out on your computer. Those of other countries come from [Nager.Date](https://nagerholidays.com), which only learns the country, and are kept for half a year. Days off in a single region of those are left out.
+Click an event to change its hours, repeats, tag and notes, or type it in one go: `18:00-19:30 Gym every Tuesday`. The week view shows the hours: drag to make, move or lengthen an event.
+
+Your tags travel too. The + makes one, its arrow renames, recolours or deletes it. Public holidays of France, Alsace, Belgium, Luxembourg and Germany are worked out on your computer. Those of other countries come from [Nager.Date](https://nagerholidays.com), which only learns the country, and are kept for half a year. Days off in a single region of those are left out.
 
 ## When you are away
 
@@ -191,7 +193,7 @@ From a key: `qs ipc -c halfmoon call shell commandCenter`, or straight to a page
 
 ## The den
 
-Where you focus, and where Nival lives. Open it from the Focus line of the control centre, whose round button starts at once, or with the launcher. Work and breaks alternate, silent while you work, and a routine can start it too. Each round that runs to its end counts, and brings furniture you can drag about. Nothing is lost when you skip a day. It is kept on this computer.
+Where you focus, and where Nival lives. Open it from its line in the control centre, whose round button starts at once, or with the launcher. Work and breaks alternate, silent while you work, and a routine can start it too. Each round that runs to its end counts, and brings furniture you can drag about. Nothing is lost when you skip a day. It is kept on this computer.
 
 - *Walks on your desktop*, under its name: now and then it comes out from behind the half moon, walks along the tops of your windows, sits down, and goes home. It never goes over the window you are using, and stays home while you focus, in silent mode, on battery and in full screen. *Never* turns this off.
 - Click it to pet it, drag it to pick it up, right-click it (or press for a moment) for a snowball. Throw that and it brings it back.

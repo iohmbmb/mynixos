@@ -194,7 +194,8 @@ function parseIcs(text, from, to) {
         for (let i = 0; i < Math.min(days, 75); i++) {
             const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + i, d.getHours(), d.getMinutes());
             if (x >= from && x < to)
-                out.push({ day: key(x), minutes: whole ? -1 : x.getHours() * 60 + x.getMinutes(), title: e.title || "Untitled" });
+                out.push({ day: key(x), minutes: whole ? -1 : x.getHours() * 60 + x.getMinutes(), title: e.title || "Untitled",
+                    end: whole || !e.end ? -1 : Math.min(1440, x.getHours() * 60 + x.getMinutes() + Math.round((e.end - e.start) / 60000)) });
         }
     }
     for (const e of events) {
@@ -508,6 +509,7 @@ function readShared(text) {
     return data.items.filter(x => x && typeof x.id === "string" && x.id.length < 80 && typeof x.stamp === "number"
         && (x.gone === true
             || (x.kind === "event" && Number.isInteger(x.day) && typeof x.title === "string")
+            || (x.kind === "tag" && typeof x.name === "string" && x.name.length <= 100)
             || (x.kind === "memory" && typeof x.text === "string" && x.text.length <= 300)
             || (x.kind === "feed" && typeof x.name === "string" && /^(https?|webcal):\/\/\S+$/i.test(x.url))));
 }
@@ -1171,17 +1173,6 @@ function mergedHolidays(all) {
     }
     return out;
 }
-// "18:00 Dinner", "Dinner 18h", "Dinner": { title, minutes }, -1 for all day.
-function eventText(text) {
-    const t = String(text || "").replace(/\s+/g, " ").trim();
-    const first = t.match(/^(\d{1,2})(?::(\d{2})|h(\d{2})?)\s+(.+)$/i);
-    const last = t.match(/^(.+?)\s+(\d{1,2})(?::(\d{2})|h(\d{2})?)$/i);
-    const h = first ? first[1] : last ? last[2] : "";
-    const m = first ? first[2] || first[3] : last ? last[3] || last[4] : "";
-    if (h === "" || Number(h) > 23 || Number(m || 0) > 59)
-        return { title: t, minutes: -1 };
-    return { title: (first ? first[4] : last[1]).trim(), minutes: Number(h) * 60 + Number(m || 0) };
-}
 // Your tags: the first one is always there, whatever you call it.
 function tags(items) {
     const base = items.find(t => t.id === "tag-mine");
@@ -1265,4 +1256,153 @@ function swept(count, across, wide, high, gap, a, b) {
                 out.push(i);
         }
     return out;
+}
+
+// ---- Your own events: { day, minutes, end, rep, skip }. Days are written as
+// 20261226. rep is { every: day, week, month or year, n, days: [0 to 6], until }.
+const weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+function dayNumber(k) { return Math.round(Date.UTC(Math.floor(k / 10000), Math.floor(k / 100) % 100 - 1, k % 100) / 864e5); }
+function dayKey(n) { const d = new Date(n * 864e5); return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); }
+function weekday(k) { return (dayNumber(k) + 3) % 7; }
+function dateOf(k) { return new Date(Math.floor(k / 10000), Math.floor(k / 100) % 100 - 1, k % 100); }
+function clean(rep, day) {
+    if (!rep || !["day", "week", "month", "year"].includes(rep.every))
+        return null;
+    const days = Array.from(rep.days || []).map(Number).filter((d, i, l) => d >= 0 && d < 7 && l.indexOf(d) === i).sort();
+    return { every: rep.every, n: Math.max(1, Math.min(99, Math.round(Number(rep.n) || 1))), days: rep.every !== "week" ? [] : days.length > 0 ? days : [weekday(day)],
+        until: Number(rep.until) > 0 ? Math.max(day, Number(rep.until)) : 0 };
+}
+function falls(e, k) {
+    if (k < e.day || (e.skip || []).includes(k))
+        return false;
+    const p = e.rep;
+    if (!p)
+        return k === e.day;
+    if (p.until && k > p.until)
+        return false;
+    const a = dayNumber(e.day), b = dayNumber(k);
+    if (p.every === "day")
+        return (b - a) % p.n === 0;
+    if (p.every === "week")
+        return p.days.includes((b + 3) % 7) && ((b - (b + 3) % 7) - (a - (a + 3) % 7)) / 7 % p.n === 0;
+    if (k % 100 !== e.day % 100)
+        return false;
+    const months = (Math.floor(k / 10000) - Math.floor(e.day / 10000)) * 12 + Math.floor(k / 100) % 100 - Math.floor(e.day / 100) % 100;
+    return p.every === "month" ? months % p.n === 0 : months % (12 * p.n) === 0;
+}
+// Every day it is on, between two days.
+function occurrences(e, first, last) {
+    if (!e.rep)
+        return falls(e, e.day) ? [e.day] : [];
+    const out = [];
+    const end = dayNumber(e.rep.until ? Math.min(last, e.rep.until) : last);
+    for (let n = dayNumber(Math.max(first, e.day)); n <= end; n++) {
+        const k = dayKey(n);
+        if (falls(e, k))
+            out.push(k);
+    }
+    return out;
+}
+function listed(a) { return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; }
+function often(p) {
+    if (!p)
+        return "";
+    const every = p.every === "week" ? (p.n > 1 ? "Every " + p.n + " weeks, " : "Every ") + listed(p.days.map(d => weekdays[d])) : p.n > 1 ? "Every " + p.n + " " + p.every + "s" : "Every " + p.every;
+    return every + (p.until ? ", until " + dateOf(p.until).getDate() + " " + ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][Math.floor(p.until / 100) % 100 - 1] + " " + Math.floor(p.until / 10000) : "");
+}
+
+// "18:30", "1830", "18h30", "18h", "6:30 pm" as minutes, or -1.
+function readTime(text) {
+    const m = String(text).trim().toLowerCase().match(/^(\d{1,2})(?:[:h. ]?(\d{2}))?h?\s*(am|pm)?$/);
+    if (!m)
+        return -1;
+    let h = Number(m[1]);
+    if (m[3] && (h < 1 || h > 12))
+        return -1;
+    if (m[3] === "pm" && h < 12)
+        h += 12;
+    if (m[3] === "am" && h === 12)
+        h = 0;
+    return h < 24 && Number(m[2] || 0) < 60 ? h * 60 + Number(m[2] || 0) : -1;
+}
+// "18:00-19:30 Gym every Tuesday and Thursday": { title, minutes, end, rep }.
+function readEvent(text, day) {
+    let t = " " + String(text || "").replace(/\s+/g, " ").trim() + " ";
+    let rep = null, a = -1, b = -1;
+    const names = { monday: 0, tuesday: 1, wednesday: 2, thursday: 3, friday: 4, saturday: 5, sunday: 6, lundi: 0, mardi: 1, mercredi: 2, jeudi: 3, vendredi: 4, samedi: 5, dimanche: 6 };
+    const units = { day: "day", week: "week", month: "month", year: "year", jour: "day", semaine: "week", moi: "month", mois: "month", an: "year" };
+    const any = Object.keys(names).join("|");
+    let m = t.match(new RegExp("\\s(?:every|each|tous les|chaque)\\s((?:(?:" + any + ")s?(?:\\s?,\\s?|\\s(?:and|et)\\s)?)+)(?=\\s)", "i"));
+    if (m) {
+        rep = { every: "week", n: 1, days: m[1].toLowerCase().match(new RegExp(any, "g")).map(x => names[x]) };
+        t = t.replace(m[0], "");
+    } else if ((m = t.match(/\s(?:every|each|tous les|toutes les|chaque)\s(?:(\d{1,2})\s)?(day|week|month|year|jour|semaine|mois|an)s?(?=\s)/i))) {
+        rep = { every: units[m[2].toLowerCase()], n: Number(m[1] || 1), days: [] };
+        t = t.replace(m[0], "");
+    }
+    const time = "(\\d{1,2}(?::\\d{2}|h\\d{2}|h))";
+    if ((m = t.match(new RegExp("\\s" + time + "\\s?(?:-|\u2013|to|\u00e0)\\s?" + time + "(?=\\s)", "i")))) {
+        a = readTime(m[1]);
+        b = readTime(m[2]);
+        if (b === 0)
+            b = 1440;
+    } else if ((m = t.match(new RegExp("\\s" + time + "(?=\\s)", "i")))) {
+        a = readTime(m[1]);
+    }
+    if (a >= 0)
+        t = t.replace(m[0], "");
+    // A repeat on certain days starts on the first of them.
+    rep = clean(rep, day);
+    let start = day;
+    while (rep && rep.every === "week" && !rep.days.includes(weekday(start)))
+        start = dayKey(dayNumber(start) + 1);
+    return { title: t.trim(), day: start, minutes: a, end: a < 0 ? -1 : b > a ? b : Math.min(1440, a + 60), rep: rep };
+}
+
+// What saving a changed event comes down to: the items to write. "which" says
+// what a repeated one means: one, later or all. draft.on is the day you opened.
+function savedEvent(item, draft, which, fresh) {
+    const body = { kind: "event", title: String(draft.title || "").replace(/\s+/g, " ").trim().slice(0, 300) || "Event", tag: draft.tag, note: String(draft.note || "").trim().slice(0, 4000),
+        minutes: draft.minutes, end: draft.minutes < 0 ? -1 : Math.max(draft.minutes + 5, Math.min(1440, draft.end)) };
+    const alone = (rep, id) => Object.assign({}, body, { id: id, day: draft.day, rep: clean(rep, draft.day), skip: [] });
+    if (!item)
+        return [alone(draft.rep, fresh)];
+    if (!item.rep)
+        return [Object.assign({}, item, alone(draft.rep, item.id))];
+    if (which === "one")
+        return [Object.assign({}, item, { skip: (item.skip || []).concat([draft.on]) }), alone(null, fresh)];
+    if (which === "later" && draft.on > item.day)
+        return [Object.assign({}, item, { rep: Object.assign({}, item.rep, { until: dayKey(dayNumber(draft.on) - 1) }) }), alone(draft.rep, fresh)];
+    if (!draft.rep)
+        return [Object.assign({}, item, alone(null, item.id))];
+    // All of them move by as many days as this one did.
+    const by = dayNumber(draft.day) - dayNumber(draft.on);
+    const move = k => dayKey(dayNumber(k) + by);
+    const day = move(item.day);
+    const rep = Object.assign({}, draft.rep, { days: Array.from(draft.rep.days || []).map(d => ((d + by) % 7 + 7) % 7) });
+    return [Object.assign({}, item, body, { day: day, rep: clean(rep, day), skip: (item.skip || []).map(move) })];
+}
+// The same for deleting: { put: [], drop: id or "" }.
+function erasedEvent(item, on, which) {
+    if (item.rep && which === "one")
+        return { put: [Object.assign({}, item, { skip: (item.skip || []).concat([on]) })], drop: "" };
+    if (item.rep && which === "later" && on > item.day)
+        return { put: [Object.assign({}, item, { rep: Object.assign({}, item.rep, { until: dayKey(dayNumber(on) - 1) }) })], drop: "" };
+    return { put: [], drop: item.id };
+}
+// Events at the same time stand side by side: adds lane and lanes to each.
+function lanes(events) {
+    const sorted = events.map(e => ({ event: e, a: e.minutes, b: Math.max(e.minutes + 25, e.end > 0 ? e.end : e.minutes + 60), lane: 0, lanes: 1 })).sort((x, y) => x.a - y.a || y.b - x.b);
+    let group = [], until = -1;
+    const close = () => { const n = Math.max(1, ...group.map(x => x.lane + 1)); group.forEach(x => x.lanes = n); group = []; };
+    for (const x of sorted) {
+        if (x.a >= until)
+            close();
+        while (group.some(o => o.lane === x.lane && o.b > x.a))
+            x.lane++;
+        group.push(x);
+        until = Math.max(until, x.b);
+    }
+    close();
+    return sorted;
 }
