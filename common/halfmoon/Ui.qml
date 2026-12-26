@@ -18,6 +18,14 @@ Singleton {
     property bool networkWindow: false
     property bool filesWindow: false
     property bool gesturesWindow: false
+    // Where Files opens, once: { path, picked }
+    property var filesAt: null
+    function openFiles(path, picked) {
+        // Opened again, so it comes to the workspace you are on.
+        filesWindow = false;
+        filesAt = { path: path, picked: picked };
+        Qt.callLater(() => filesWindow = true);
+    }
     // The page of the Command Center that is open, or "" when it is closed.
     property string command: ""
     property string lastCommand: "focus"

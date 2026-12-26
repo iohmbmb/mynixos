@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import "lib/den.js" as Rooms
 
 // Work, then a break, and again. Silent while you work.
 Singleton {
@@ -73,8 +74,12 @@ Singleton {
         } else {
             hush(false);
             enter("rest", n);
-            if (told)
-                Reminders.ring("focus", "Time for a break", Math.round(length("rest", n) / 60000) + " min. Well done", () => Ui.command = "focus");
+            // Only a round that ran to its end counts for the den.
+            if (told) {
+                Pal.finished();
+                const gift = Rooms.things.find(t => t.n === Pal.rounds);
+                Reminders.ring("focus", "Time for a break", Math.round(length("rest", n) / 60000) + " min. Well done" + (gift && Pal.there ? ". New in " + Pal.name + "'s den: " + gift.name.toLowerCase() : ""), () => Ui.command = gift && Pal.there ? "den" : "focus");
+            }
         }
     }
     Timer {

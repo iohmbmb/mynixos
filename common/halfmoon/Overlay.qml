@@ -59,6 +59,11 @@ PanelWindow {
         Region { item: edge }
     }
 
+    // Nival walks between these, see Stroll.qml.
+    readonly property var spots: ({ left: leftBar.x + leftBar.width, right: rightBar.x, moon: { x: moon.x, w: moon.width, h: moon.height } })
+    onSpotsChanged: Pal.place(name, spots)
+    Component.onCompleted: Pal.place(name, spots)
+
     function covered(p) {
         return [leftBar, rightBar, moon, assistant, leftDrawer, rightDrawer, bottomDrawer].some(i =>
             i.visible && p.x >= i.x && p.x <= i.x + i.width && p.y >= i.y && p.y <= i.y + i.height);

@@ -43,6 +43,7 @@ Item {
         { name: "System", note: "Updates and versions", icon: "flake", extra: "nixos update upgrade generation rollback clean mise a jour", run: () => Ui.command = "system" },
         { name: "Screens", note: "Command Center", icon: "screen", extra: "monitor display resolution scale ecran", run: () => Ui.command = "screens" },
         { name: "Phone", note: "Command Center", icon: "phone", extra: "kde connect android telephone", run: () => Ui.command = "phone" },
+        { name: "Den", note: "Where " + Pal.name + " lives", icon: "snow", extra: "nival mascot walk pet snowball home", run: () => Ui.command = "den" },
         { name: "Focus", note: Focus.on ? Focus.brief : "Work and breaks", icon: "focus", extra: "pomodoro timer concentration", run: () => Ui.command = "focus" },
         { name: "Print", note: "Command Center", icon: "print", extra: "printer imprimer imprimante", run: () => Ui.command = "print" },
         { name: Persona.name, note: "Your assistant", extra: "assistant ai", icon: "spark", run: () => { Ui.assistantScreen = Ui.screen; Ui.assistant = true; } },

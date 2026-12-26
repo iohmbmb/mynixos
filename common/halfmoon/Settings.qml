@@ -46,8 +46,12 @@ Singleton {
     property alias botNote: file.botNote
     property alias mascot: file.mascot
     property alias dress: file.dress
+    property alias strolls: file.strolls
+    property alias naps: file.naps
+    property alias den: file.den
     property alias routines: file.routines
     property alias screens: file.screens
+    property alias pins: file.pins
     property alias commandSlim: file.commandSlim
     property alias mainScreen: file.mainScreen
     property alias focus: file.focus
@@ -101,9 +105,13 @@ Singleton {
             property string botLength: "short"
             property string botNote: ""        // in your own words
             property bool dress: true          // it dresses for the season
+            property string strolls: "some"    // Nival walks on your windows: never, some or often
+            property bool naps: true           // and naps there while you are away
+            property var den: ({})             // { rounds, spots }, see Pal.qml
             property bool lean: true           // on a processor, only offer the skills a question hints at
             property bool wasSlow: false       // the model ran on the processor last time
             property var routines: []          // [{ name, steps: [{ skill, args }] }], see Routines.qml
+            property var pins: []              // folders you pinned in Files
             property bool commandSlim: false   // the Command Center shows only icons on its left side
             property var screens: ({})         // the screens that are connected -> how they are arranged, see Screens.qml
             property string mainScreen: ""     // the one chosen there

@@ -14,6 +14,7 @@ FloatingWindow {
 
     readonly property var pages: [
         { name: "focus", text: "Focus", icon: "focus", note: Focus.on ? Focus.brief : "" },
+        { name: "den", text: "Den", icon: "snow", note: "" },
         { name: "phone", text: "Phone", icon: "phone", note: Phone.phone && Phone.phone.charge >= 0 ? Phone.phone.charge + "%" : "" },
         { name: "screens", text: "Screens", icon: "screen", note: "" },
         { name: "sleep", text: "Sleep", icon: "moon", note: !Tools.awake ? "" : Rest.until > 0 ? Rest.left : "Awake" },
@@ -75,9 +76,10 @@ FloatingWindow {
         width: parent.width - side.width
         height: parent.height
         // Closing it empties the name first, so the last page stays until then.
-        sourceComponent: ({ focus: focusPage, phone: phonePage, screens: screensPage, sleep: sleepPage, print: printPage, system: systemPage })[Ui.command || Ui.lastCommand] ?? focusPage
+        sourceComponent: ({ focus: focusPage, den: denPage, phone: phonePage, screens: screensPage, sleep: sleepPage, print: printPage, system: systemPage })[Ui.command || Ui.lastCommand] ?? focusPage
     }
     Component { id: focusPage; FocusPage {} }
+    Component { id: denPage; DenPage {} }
     Component { id: phonePage; PhonePage {} }
     Component { id: screensPage; ScreensPage {} }
     Component { id: sleepPage; SleepPage {} }

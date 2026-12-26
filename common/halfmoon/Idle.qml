@@ -40,6 +40,13 @@ Scope {
         onIsIdleChanged: if (isIdle) Rest.sleepNow()
     }
 
+    // Nival naps on a window while you are away.
+    IdleMonitor {
+        enabled: Pal.walks && !Ui.locked
+        timeout: 150
+        onIsIdleChanged: Pal.away = isIdle
+    }
+
     // Closing the lid or choosing sleep: the lock goes up first. Sleep waits for
     // a moment while "holder" runs, and holder ends once the lock is there.
     Process {

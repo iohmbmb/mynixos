@@ -5,6 +5,7 @@
 //   w bright   l snow   s shade   b frost   d dark   k eyes   c cheeks
 //   f faint   ! warning   o dots   . nothing
 // Two poses, each with five moods of two pictures. "ready" has a third: a blink.
+// The moving ones (walk, stand, held, pet) are made from the first, see moved().
 const art = {
     full: {
         ready: [
@@ -725,8 +726,71 @@ const art = {
     }
 };
 
-function width(pose) { return art[pose].ready[0][0].length; }
-function height(pose) { return art[pose].ready[0].length; }
+function width(pose) { return (art[pose] || art.full).ready[0][0].length; }
+function height(pose) { return (art[pose] || art.full).ready[0].length; }
+
+// The face slides to where it looks, dir -1, 0 or 1. The feet take turns when it
+// walks, and in your hand they dangle under two round eyes.
+const steps = { walk: 4, stand: 8, held: 2, pet: 2 };
+function moved(name, step, dir) {
+    const rows = art.full.ready[0].map(row => row.split(""));
+    const set = (x, y, c) => { if (rows[y] && rows[y][x] && rows[y][x] !== ".") rows[y][x] = c; };
+    const row = () => ".".repeat(29).split("");
+    // The old face goes
+    for (let y = 14; y < 17; y++)
+        for (const x of [10, 11, 17, 18])
+            set(x, y, "l");
+    for (const q of [[7, 18], [8, 18], [13, 18], [15, 18], [14, 19]])
+        set(q[0], q[1], "l");
+    set(20, 18, "s");
+    set(21, 18, "s");
+    // and a new one comes
+    const d = dir * 2;
+    for (const x of [10, 17]) {
+        if (name === "pet") {
+            [[-1, 16], [0, 15], [1, 15], [2, 16]].forEach(q => set(x + q[0] + d, q[1], "k"));
+        } else if (name === "stand" && step === 6) {
+            set(x + d, 16, "k");
+            set(x + 1 + d, 16, "k");
+        } else {
+            const top = name === "held" ? 13 : 14;
+            for (let y = top; y < 17; y++) {
+                set(x + d, y, "k");
+                set(x + 1 + d, y, "k");
+            }
+            set(x + d, top, "w");
+        }
+    }
+    for (const x of [7, 20])
+        for (let i = name === "pet" ? -1 : 0; i < 2; i++) {
+            set(x + i + d, 18, "c");
+            if (name === "pet")
+                set(x + i + d, 19, "c");
+        }
+    for (const q of name === "held" ? [[13, 19], [14, 18], [14, 20], [15, 19]] : [[13, 18], [15, 18], [14, 19]].concat(name === "pet" ? [[14, 18]] : []))
+        set(q[0] + d, q[1], "k");
+    const foot = (y, x) => { for (let i = 0; i < 3; i++) rows[y][x + i] = "d"; };
+    rows[27] = row();
+    rows[28] = row();
+    let up = 0;
+    if (name === "held") {
+        for (let y = 27; y < 29; y++) {
+            foot(y, 8 + step);
+            foot(y, 18 - step);
+        }
+    } else if (name === "walk" && step % 2) {
+        // One foot in the air, and the body a pixel higher
+        up = 1;
+        rows.shift();
+        rows.push(row());
+        foot(27, step === 1 ? 17 : 9);
+        foot(26, step === 1 ? 9 + dir : 17 + dir);
+    } else {
+        foot(27, 9);
+        foot(27, 17);
+    }
+    return { rows: rows, up: up };
+}
 
 // What it wears, from the date. In the southern half of the world the seasons
 // are the other way round, but the feasts are not.
@@ -858,17 +922,20 @@ function extras(pose, mood, at, look, clock) {
 
 // Rows of the same colour, as { x, y, w, c }, for one moment of the drawing.
 const made = {};
-function runs(pose, mood, beat, look, clock) {
+function runs(pose, mood, beat, look, clock, way) {
+    const moves = steps[pose] !== undefined;
+    const dir = moves ? Math.sign(way || 0) : 0;
     const frames = (art[pose] || art.full)[mood] || art.full.ready;
-    const at = frames.length > 2 && beat % 8 === 6 ? 2 : beat % 2;
-    const key = [pose, mood, at, look || "", !!clock].join();
+    const at = moves ? beat % steps[pose] : frames.length > 2 && beat % 8 === 6 ? 2 : beat % 2;
+    const key = [pose, moves ? dir : mood, at, look || "", !!clock].join();
     if (made[key])
         return made[key];
     const out = [];
-    const rows = frames[at].map(row => row.split(""));
-    for (const p of look || clock ? extras(pose, mood, at === 2 ? 0 : at, look, clock) : [])
-        if (rows[p[1]] && rows[p[1]][p[0]] !== undefined)
-            rows[p[1]][p[0]] = p[2];
+    const move = moves ? moved(pose, at, dir) : { rows: frames[at].map(row => row.split("")), up: 0 };
+    const rows = move.rows;
+    for (const p of look || clock ? (moves ? extras("full", "ready", 0, look, clock) : extras(pose, mood, at === 2 ? 0 : at, look, clock)) : [])
+        if (rows[p[1] - move.up] && rows[p[1] - move.up][p[0]] !== undefined)
+            rows[p[1] - move.up][p[0]] = p[2];
     rows.forEach((row, y) => {
         for (let x = 0; x < row.length; x++) {
             const last = out[out.length - 1];

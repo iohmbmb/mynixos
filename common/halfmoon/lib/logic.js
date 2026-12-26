@@ -287,6 +287,9 @@ function kind(name) {
     return "note";
 }
 
+// What "Extract" is offered for.
+function archive(name) { return /\.(zip|7z|rar|tar|tgz|tbz2|txz|tar\.(gz|xz|zst|bz2|lz4|lzma))$/i.test(name); }
+
 // file:// address of a path, with every odd character made safe.
 function address(path) {
     return "file://" + path.split("/").map(p => encodeURIComponent(p)).join("/");

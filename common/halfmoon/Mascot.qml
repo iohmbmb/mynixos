@@ -6,7 +6,9 @@ import "lib/nival.js" as Nival
 Item {
     id: root
 
-    property string pose: "full"           // full, or sit on an answer
+    property string pose: "full"           // full, sit on an edge, or a moving one: walk, stand, held, pet
+    property int way: 0                    // where it looks while it moves: -1, 0 or 1
+    property bool fast: false
     property real size: 58                 // about how wide
     property string mood: Ollama.mood      // ready, think, happy, ask or sleep
 
@@ -32,14 +34,15 @@ Item {
 
     property int beat: 0
     onMoodChanged: beat = 0
+    onPoseChanged: beat = 0
     Timer {
         running: root.visible
-        interval: root.mood === "think" ? 350 : root.mood === "ready" ? 750 : root.mood === "sleep" ? 1000 : 550
+        interval: root.pose === "walk" ? (root.fast ? 100 : 160) : root.pose === "held" ? 160 : root.pose === "pet" ? 400 : root.mood === "think" ? 350 : root.mood === "ready" ? 750 : root.mood === "sleep" ? 1000 : 550
         repeat: true
         onTriggered: root.beat++
     }
     Repeater {
-        model: Nival.runs(root.pose, root.mood, root.beat, root.look, root.clock)
+        model: Nival.runs(root.pose, root.mood, root.beat, root.look, root.clock, root.way)
         Rectangle {
             required property var modelData
             x: modelData.x * root.cell

@@ -4,6 +4,7 @@
 #   copy|move FOLDER FILE...    rename FILE NAME    folder PARENT NAME
 #   trash FILE...    restore NAME...    erase NAME...    empty
 #   destroy FILE...    without the Trash
+#   extract FILE...    compress FOLDER NAME FILE...    (names in FOLDER)
 #   places    free FOLDER    check FOLDER
 data=${XDG_DATA_HOME:-$HOME/.local/share}
 bin=$data/Trash
@@ -102,6 +103,65 @@ case $action in
     for part in files info; do
       [ -d "$bin/$part" ] && { find "$bin/$part" -mindepth 1 -delete || failed=1; }
     done ;;
+  extract)
+    command -v bsdtar > /dev/null || { say "bsdtar is missing. Rebuild first"; exit 1; }
+    for f in "$@"; do
+      name=${f##*/}
+      dir=$(dirname -- "$f")
+      stem=$name
+      case $name in
+        ?*.tar.*) stem=${name%.tar.*} ;;
+        ?*.*) stem=${name%.*} ;;
+      esac
+      work=$(mktemp -d -- "$dir/.halfmoon-XXXXXX") || { say "Nothing can be written in this folder"; continue; }
+      # Without -P it never writes outside this folder, whatever the archive says.
+      # A session of its own, so it cannot wait for a password nobody sees.
+      if said=$(LC_ALL=C.UTF-8 setsid -w bsdtar -xf "$f" -C "$work" < /dev/null 2>&1); then
+        shopt -s dotglob nullglob
+        inside=("$work"/*)
+        shopt -u dotglob nullglob
+        if [ ${#inside[@]} -eq 1 ]; then
+          # One thing inside needs no folder around it.
+          only=${inside[0]}
+          kind=file; [ -d "$only" ] && [ ! -L "$only" ] && kind=folder
+          to=$(spare "$dir" "${only##*/}" $kind; echo x); to=${to%x}
+          mv -n -T -- "$only" "$to" || failed=1
+        elif [ ${#inside[@]} -gt 1 ]; then
+          chmod 755 -- "$work"
+          to=$(spare "$dir" "$stem" folder; echo x); to=${to%x}
+          mv -n -T -- "$work" "$to" || failed=1
+        else
+          say "$name is empty"
+        fi
+      else
+        case $said in
+          *assphrase* | *ncrypt*) say "$name is protected by a password" ;;
+          *"No space"*) say "There is not enough room for $name" ;;
+          *) say "$name could not be opened. It may be damaged" ;;
+        esac
+      fi
+      # What it made itself, wherever it ended.
+      [ -d "$work" ] && { chmod -R u+rwX -- "$work"; rm -rf --one-file-system -- "${work:?}"; }
+    done ;;
+  compress)
+    command -v bsdtar > /dev/null || { say "bsdtar is missing. Rebuild first"; exit 1; }
+    dir=$1 name=$2; shift 2
+    good_name "$name" || exit 1
+    case $name in *.zip) ;; *) name=$name.zip ;; esac
+    list=()
+    for f in "$@"; do
+      # "@name" and "-name" mean something else to it.
+      case $f in [@-]*) f=./$f ;; esac
+      list+=("$f")
+    done
+    work=$(mktemp -d -- "$dir/.halfmoon-XXXXXX") || { say "Nothing can be written in this folder"; exit 1; }
+    if LC_ALL=C.UTF-8 bsdtar --format zip -cf "$work/new.zip" -C "$dir" "${list[@]}" 2> /dev/null; then
+      to=$(spare "$dir" "$name"; echo x); to=${to%x}
+      mv -n -T -- "$work/new.zip" "$to" || failed=1
+    else
+      say "The zip could not be made. Something in it may not be readable"
+    fi
+    rm -rf --one-file-system -- "${work:?}" ;;
   places)
     mkdir -p -m 700 -- "$bin" && mkdir -p -- "$bin/files" "$bin/info"
     conf=${XDG_CONFIG_HOME:-$HOME/.config}/user-dirs.dirs

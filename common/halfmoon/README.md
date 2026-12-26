@@ -176,14 +176,18 @@ The same colours are in `nvim.json` beside it, by name, for a Neovim theme to re
 
 ## The Command Center
 
-One app with a page for each: Focus, Phone, Screens, Sleep, Print and System. Open it with the button at the top right of the control centre, or type its name or that of a page in the launcher. The arrow at the top folds its left side down to icons.
+One app with a page for each: Focus, Den, Phone, Screens, Sleep, Print and System. Open it with the button at the top right of the control centre, or type its name or that of a page in the launcher. The arrow at the top folds its left side down to icons.
 
 - **System** looks for updates without changing anything. *Update now* renews `flake.lock` and rebuilds in a terminal, where you type your password. If that fails, `flake.lock` goes back to what it was. It also shows what changed in each version, goes back to one, and removes old ones: those you tick under *Remove versions*, or all but the last few.
 - **Screens** arranges your monitors. A change goes back by itself after 15 seconds unless you keep it. What you keep belongs to exactly the screens that are connected, and wins over the monitor lines in your Hyprland settings.
 - **Phone** needs `halfmoon.phone = true;` in your NixOS configuration, and the KDE Connect app on the phone. It opens ports 1714 to 1764.
 - **Focus** alternates work and breaks, silent while you work. A routine can start it too.
+- **Den** is where Nival lives. Each focus round that runs to its end counts, and brings furniture you can drag about. Nothing is lost when you skip a day. It is kept on this computer.
+  - *Walks on your desktop*: now and then it comes out from behind the half moon, walks along the tops of your windows, sits down, and goes home. It never goes over the window you are using, and stays home while you focus, in silent mode, on battery and in full screen. *Never* turns this off.
+  - Click it to pet it, drag it to pick it up, right-click it (or press for a moment) for a snowball. Throw that and it brings it back.
+  - From a key: `qs ipc -c halfmoon call shell nival` calls it or sends it home.
 
-From a key: `qs ipc -c halfmoon call shell commandCenter`, or straight to a page with `focusTimer`, `phone`, `screens`, `sleep`, `printer` or `system`.
+From a key: `qs ipc -c halfmoon call shell commandCenter`, or straight to a page with `focusTimer`, `den`, `phone`, `screens`, `sleep`, `printer` or `system`.
 
 ## Printing
 
@@ -232,6 +236,8 @@ It needs a model that can use tools to act, and one that can see for pictures. T
 ## Good to know
 
 - Monitor: just type to search by name, command, user or number. A click on a program shows its processes. End asks it to close, Force does not ask, and what belongs to the system takes your password.
+- Files is the file manager of every app: folders open in it, "Show in folder" goes there, and so do "Choose a file" and "Save as". Log out once after the first rebuild. Firefox needs `widget.use-xdg-desktop-portal.file-picker` set to `1` in `about:config`. If a folder still opens elsewhere, your own list decides: `xdg-mime default halfmoon-files.desktop inode/directory`. To leave all this out: `halfmoon.files = false;`.
+- In Files, Space shows a picture, PDF, text, a frame of a video or the size of a folder without opening it. The arrows go on to the next one. Right-click a folder to pin it to the side, a zip, tar, 7z or rar to extract it, anything else to compress it.
 - Files never overwrites: a second `photo.png` becomes `photo (2).png`. Delete goes to the Trash. "Delete forever" in the right-click menu, or Shift + Delete, skips it and asks first. It refuses your home folder and never goes into another disk mounted inside.
 - Clipboard history is stored on disk by cliphist. Passwords from a password manager are left out, but one you select and copy in a web page is not. "Clear all" empties it. Do not also start `wl-paste --watch cliphist store` yourself: that one could save them.
 - Dragging files moves them. Hold Ctrl before you start to copy. Files from other apps are always copied.

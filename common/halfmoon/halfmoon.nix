@@ -9,6 +9,12 @@ let
   me = config.halfmoon.user;
   home = config.users.users.${me}.home;
   # Home Manager may run one already. Two would fight over the same address.
+  # What other apps call. The shell's own version of qs goes first, so both speak
+  # the same language.
+  chooser = pkgs.writeShellScript "halfmoon-choose" ''
+    export PATH=/run/current-system/sw/bin:/etc/profiles/per-user/$(${pkgs.coreutils}/bin/id -un)/bin:${lib.makeBinPath [ pkgs.quickshell pkgs.coreutils pkgs.zenity ]}:$PATH
+    exec ${pkgs.bash}/bin/bash ${./scripts/choose.sh} "$@"
+  '';
   own = (config.home-manager.users.${me} or { }).services.syncthing.enable or false;
 in
 {
@@ -30,6 +36,12 @@ in
     type = lib.types.bool;
     default = true;
     description = "Print, and find printers on the network and by USB.";
+  };
+
+  options.halfmoon.files = lib.mkOption {
+    type = lib.types.bool;
+    default = true;
+    description = "Use Files as the file manager of every app: to open folders, and to choose and save files.";
   };
 
   options.halfmoon.phone = lib.mkOption {
@@ -89,7 +101,25 @@ in
       bubblewrap # the sandbox the assistant writes files in
       (pkgs.poppler-utils or pkgs.poppler_utils) # reads PDFs you give the assistant
       unzip # and Word files
+      libarchive # zip files in Files
+      ffmpegthumbnailer # pictures of videos there
       jq # searches the lists of packages and options for the assistant
+    ] ++ lib.optionals config.halfmoon.files [
+      (makeDesktopItem {
+        name = "halfmoon-files";
+        desktopName = "Files";
+        comment = "Browse your files";
+        icon = "system-file-manager";
+        exec = "${chooser} open %u";
+        mimeTypes = [ "inode/directory" ];
+        categories = [ "System" "FileManager" ];
+        # The launcher has its own entry.
+        noDisplay = true;
+      })
+      (runCommandCC "halfmoon-filemanager" { nativeBuildInputs = [ pkg-config ]; buildInputs = [ glib ]; } ''
+        mkdir -p $out/bin
+        $CC -O2 -Wall -o $out/bin/halfmoon-filemanager ${./scripts/filemanager.c} $(pkg-config --cflags --libs gio-2.0)
+      '')
     ] ++ lib.optionals touch.enable [
       wvkbd # the on-screen keyboard
       iio-sensor-proxy # which way up it is
@@ -98,6 +128,30 @@ in
         $CC -O2 -Wall -o $out/bin/halfmoon-touch ${./scripts/touch.c} -lm
       '')
     ];
+
+    # A folder opens in Files. Your own choice in ~/.config/mimeapps.list wins.
+    xdg.mime.defaultApplications = lib.mkIf config.halfmoon.files { "inode/directory" = "halfmoon-files.desktop"; };
+    # Apps ask the "portal" to let you choose a file. This one hands it to a script.
+    xdg.portal = lib.mkIf config.halfmoon.files {
+      enable = on;
+      extraPortals = [ pkgs.xdg-desktop-portal-termfilechooser pkgs.xdg-desktop-portal-gtk ];
+      config.hyprland = {
+        default = lib.mkDefault [ "hyprland" "gtk" ];
+        "org.freedesktop.impl.portal.FileChooser" = [ "termfilechooser" ];
+      };
+    };
+    environment.etc."xdg/xdg-desktop-portal-termfilechooser/config" = lib.mkIf config.halfmoon.files {
+      text = ''
+        [filechooser]
+        cmd=${chooser}
+        default_dir=$HOME
+        create_help_file=0
+        open_mode=suggested
+        save_mode=suggested
+      '';
+    };
+    # GTK apps only ask the portal when told to.
+    environment.sessionVariables.GTK_USE_PORTAL = lib.mkIf config.halfmoon.files "1";
 
     assertions = [{
       assertion = !sync.enable || me != null;

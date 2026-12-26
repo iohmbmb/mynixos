@@ -14,6 +14,7 @@ Item {
     property string filter: ""
     property string order: "name"      // name, size or date
     property bool backwards: false
+    property var everything: []        // the same without the search
     property var entries: []           // [{ name, path, folder, size, date }]
     property var picked: ({})          // path -> true
     property int anchor: 0
@@ -26,7 +27,11 @@ Item {
     readonly property var chosen: entries.filter(e => picked[e.path])
     readonly property string title: inTrash ? "Trash" : path === Config.home ? "Home" : path === "/" ? "Computer" : path.split("/").pop()
 
+    property bool foldersOnly: false
+    property var wish: []              // paths to pick as soon as they are there
+
     signal moved()
+    signal granted(int index)
 
     function go(to, quietly) {
         if (to === path)
@@ -167,25 +172,40 @@ Item {
     }
 
     function rebuild() {
-        const all = [];
+        const all = [], every = [];
         const wanted = filter.toLowerCase();
         for (let i = 0; i < source.count; i++) {
             const name = source.get(i, "fileName");
+            every.push({ name: name, folder: source.get(i, "fileIsDir") });
             if (wanted !== "" && !name.toLowerCase().includes(wanted))
                 continue;
             const folder = source.get(i, "fileIsDir");
+            if (foldersOnly && !folder)
+                continue;
             all.push({ name: name, path: (path === "/" ? "" : path) + "/" + name, folder: folder,
                 size: folder ? 0 : source.get(i, "fileSize"), date: source.get(i, "fileModified") });
         }
         const sign = backwards ? -1 : 1;
         all.sort((a, b) => (b.folder - a.folder) || sign * (order === "size" ? b.size - a.size : order === "date" ? b.date - a.date : 0)
             || (order === "name" ? sign : 1) * Logic.natural(a.name, b.name));
+        everything = every;
         entries = all;
         const still = {};
         for (const e of all)
             if (picked[e.path])
                 still[e.path] = true;
         picked = still;
+        const first = all.findIndex(e => wish.includes(e.path));
+        if (first >= 0) {
+            const some = {};
+            for (const e of all)
+                if (wish.includes(e.path))
+                    some[e.path] = true;
+            picked = some;
+            anchor = first;
+            wish = [];
+            granted(first);
+        }
     }
     onFilterChanged: soon.restart()
     onOrderChanged: soon.restart()

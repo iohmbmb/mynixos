@@ -49,6 +49,10 @@ ShellRoot {
         active: Ui.filesWindow
         FilesWindow {}
     }
+    LazyLoader {
+        active: Chooser.request !== null
+        FilesWindow { choice: Chooser.request }
+    }
 
     LazyLoader {
         active: Ui.gesturesWindow
@@ -66,6 +70,10 @@ ShellRoot {
         active: Ui.overview !== "" && !Ui.locked
         Overview {}
     }
+    LazyLoader {
+        active: Pal.out && !Pal.hidden
+        Stroll {}
+    }
     // By its file name, so a Quickshell without this part still starts.
     LazyLoader {
         active: Config.passwordPrompts
@@ -77,7 +85,9 @@ ShellRoot {
     readonly property bool screens: Screens.known
     readonly property bool phone: Phone.on
     readonly property bool focus: Focus.on
+    readonly property bool pal: Pal.walks
     readonly property string paint: Paint.kitty
+    readonly property string chooser: Chooser.last
 
     // qs ipc -c halfmoon call shell toggle launcher
     IpcHandler {
@@ -99,6 +109,8 @@ ShellRoot {
         function commandCenter(): void { Ui.toggleCommand(Ui.command || Ui.lastCommand); }
         function system(): void { Ui.toggleCommand("system"); }
         function screens(): void { Ui.toggleCommand("screens"); }
+        function den(): void { Ui.toggleCommand("den"); }
+        function nival(): void { Pal.out ? Pal.home() : Pal.call(false); }
         function phone(): void { Ui.toggleCommand("phone"); }
         function focusTimer(): void { Ui.toggleCommand("focus"); }
         function keyboard(): void { Touch.perform("keyboard"); }
@@ -109,6 +121,15 @@ ShellRoot {
         function lock(): void { Ui.lockRequested(); }
         // Opens by itself after 30 seconds, whatever happens.
         function practiceLock(): void { Ui.practiceRequested(); }
+    }
+    // Other apps, through scripts/choose.sh.
+    IpcHandler {
+        target: "choose"
+        function ask(id: string, multiple: string, directory: string, save: string, path: string): string {
+            return Chooser.ask(id, multiple === "1", directory === "1", save === "1", path) ? "ok" : "busy";
+        }
+        function alive(id: string): string { return Chooser.request?.id === id ? "yes" : "no"; }
+        function folder(address: string): string { return Chooser.open(address) ? "ok" : "no"; }
     }
     IpcHandler {
         target: "audio"
