@@ -99,6 +99,7 @@ Item {
         }
         MouseArea {
             id: paper
+            Finger { id: finger }
             x: 48
             width: root.wide * 7
             height: 24 * root.hour
@@ -108,7 +109,7 @@ Item {
             property int to: 0
             preventStealing: byMouse
             onPressed: mouse => {
-                byMouse = !Logic.finger(mouse);
+                byMouse = !finger.active;
                 col = root.clamp(0, Math.floor(mouse.x / root.wide), 6);
                 from = root.clamp(0, Math.floor(mouse.y / root.hour * 2) * 30, 1410);
                 to = Math.min(1440, from + 60);
@@ -173,6 +174,7 @@ Item {
                         Label { x: 6; y: 19; width: parent.width - 9; visible: parent.height > 34; font.pixelSize: Theme.px(11); color: Theme.ink; elide: Text.ElideRight; text: Agenda.span(block.from, block.to) }
                         MouseArea {
                             id: hand
+                            Finger { id: touch }
                             anchors.fill: parent
                             enabled: block.event.own
                             property bool byMouse: false
@@ -183,7 +185,7 @@ Item {
                             hoverEnabled: true
                             cursorShape: mouseY > height - 8 ? Qt.SizeVerCursor : Qt.PointingHandCursor
                             onPressed: mouse => {
-                                byMouse = !Logic.finger(mouse);
+                                byMouse = !touch.active;
                                 edge = mouse.y > height - 8;
                                 at = mapToItem(root, mouse.x, mouse.y);
                             }

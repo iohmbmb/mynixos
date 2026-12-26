@@ -25,6 +25,7 @@ MouseArea {
     acceptedButtons: Qt.LeftButton | Qt.RightButton
 
     // A finger scrolls the list instead.
+    Finger { id: finger }
     property bool mouse: false
     preventStealing: mouse
     property bool on: false
@@ -46,7 +47,7 @@ MouseArea {
     }
 
     onPressed: e => {
-        mouse = !Logic.finger(e);
+        mouse = !finger.active;
         from = mouse && several && e.button === Qt.LeftButton ? { x: e.x + x, y: e.y + y } : null;
     }
     onPositionChanged: e => {

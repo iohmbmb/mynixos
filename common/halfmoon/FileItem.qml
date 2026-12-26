@@ -97,6 +97,7 @@ Item {
     // A MouseArea, because double clicks do not reach a TapHandler inside a grid.
     MouseArea {
         id: area
+        Finger { id: finger }
         anchors.fill: parent
         preventStealing: true
         drag.target: root.carried && pressedButtons === Qt.LeftButton ? ghost : null
@@ -104,7 +105,7 @@ Item {
         onPressed: mouse => {
             // Beside the picture and the name, a mouse draws a selection box, see
             // SelectBox.qml.
-            if (mouse.button === Qt.LeftButton && !Logic.finger(mouse) && !root.solid(mouse.x, mouse.y)) {
+            if (mouse.button === Qt.LeftButton && !finger.active && !root.solid(mouse.x, mouse.y)) {
                 mouse.accepted = false;
                 return;
             }
