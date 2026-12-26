@@ -108,7 +108,7 @@ Item {
             property int to: 0
             preventStealing: byMouse
             onPressed: mouse => {
-                byMouse = mouse.source === Qt.MouseEventNotSynthesized;
+                byMouse = !Logic.finger(mouse);
                 col = root.clamp(0, Math.floor(mouse.x / root.wide), 6);
                 from = root.clamp(0, Math.floor(mouse.y / root.hour * 2) * 30, 1410);
                 to = Math.min(1440, from + 60);
@@ -183,7 +183,7 @@ Item {
                             hoverEnabled: true
                             cursorShape: mouseY > height - 8 ? Qt.SizeVerCursor : Qt.PointingHandCursor
                             onPressed: mouse => {
-                                byMouse = mouse.source === Qt.MouseEventNotSynthesized;
+                                byMouse = !Logic.finger(mouse);
                                 edge = mouse.y > height - 8;
                                 at = mapToItem(root, mouse.x, mouse.y);
                             }

@@ -34,6 +34,9 @@ for _ in 1 2 3 4 5 6; do
     *html* | '') printf 'html\n'; clean < "$tmp/page" ;;
     text/* | *json*) printf 'text\n'; clean < "$tmp/page" ;;
     application/pdf*) printf 'text\n'; pdftotext -l 20 -- "$tmp/page" - 2>/dev/null ;;
+    *xml*) # a news feed names its letters in its first line
+      [ -n "$set" ] || set=$(head -c 200 "$tmp/page" | sed -n 's/.*encoding=["'\'']\([A-Za-z0-9_-]*\).*/\1/p' | head -n 1)
+      printf 'text\n'; clean < "$tmp/page" ;;
     *) no "This is not a page of text" ;;
   esac
   exit 0

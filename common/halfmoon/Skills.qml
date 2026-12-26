@@ -15,7 +15,7 @@ import "lib/logic.js" as Logic
 Singleton {
     id: root
 
-    readonly property var windows: ({ calendar: "calendarWindow", monitor: "monitorWindow", mixer: "mixerWindow", network: "networkWindow", files: "filesWindow", gestures: "command:shortcuts", shortcuts: "command:shortcuts", print: "command:print", sleep: "command:sleep", system: "command:system", screens: "command:screens", phone: "command:phone", focus: "denWindow", den: "denWindow", "the den": "denWindow", settings: "command:settings" })
+    readonly property var windows: ({ calendar: "calendarWindow", monitor: "monitorWindow", mixer: "mixerWindow", network: "networkWindow", files: "filesWindow", news: "newsWindow", gestures: "command:shortcuts", shortcuts: "command:shortcuts", print: "command:print", sleep: "command:sleep", system: "command:system", screens: "command:screens", phone: "command:phone", focus: "denWindow", den: "denWindow", "the den": "denWindow", settings: "command:settings" })
     // What a routine may hold. Nothing that writes, reads your files or powers off.
     readonly property var steps: ["open_app", "close_app", "show_workspace", "set_switch", "set_level", "play_sound_on", "control_music", "set_timer", "focus_timer"]
     readonly property var switches: ({

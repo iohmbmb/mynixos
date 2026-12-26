@@ -1243,6 +1243,8 @@ function spaces(names, count, rules, live) {
     return out;
 }
 
+// True if a press came from the touchscreen, which scrolls instead of dragging.
+function finger(e) { return e.source === Qt.MouseEventSynthesizedByQt || e.source === Qt.MouseEventSynthesizedBySystem; }
 // Files a selection box touches. The cells fill rows of "across"; "gap" is how
 // much of a cell's edge does not count.
 function swept(count, across, wide, high, gap, a, b) {

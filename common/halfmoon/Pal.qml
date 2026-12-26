@@ -28,7 +28,7 @@ Singleton {
     function place(name, what) { bars[name] = what; }
 
     function come(what) {
-        if (out || hidden || !there)
+        if (out || hidden || !there || News.here)
             return;
         word = "";
         how = what ?? {};

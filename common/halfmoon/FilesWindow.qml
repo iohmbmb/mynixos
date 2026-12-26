@@ -574,8 +574,8 @@ FloatingWindow {
                     width: sweep.on ? Math.abs(sweep.to.x - sweep.from.x) : 0
                     height: sweep.on ? Math.abs(sweep.to.y - sweep.from.y) : 0
                     radius: 6
-                    color: Qt.alpha(Theme.accent, 0.12)
-                    border.width: 1
+                    color: Qt.alpha(Theme.accent, 0.2)
+                    border.width: 2
                     border.color: Theme.accent
                 }
                 delegate: FileItem {

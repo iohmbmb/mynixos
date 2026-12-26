@@ -199,6 +199,16 @@ Where you focus, and where Nival lives. Open it from its line in the control cen
 - Click it to pet it, drag it to pick it up, right-click it (or press for a moment) for a snowball. Throw that and it brings it back.
 - From a key: `qs ipc -c halfmoon call shell den`, and `shell nival` calls it or sends it home.
 
+## The news
+
+A short paper once a day, in English. Nival brings it, and a newspaper in the bar shows how many stories are left. It opens from there, from the launcher, or with `qs ipc -c halfmoon call shell news`.
+
+- The gear in it holds everything: subjects, how many stories, from what time, which papers, and which model writes. You can add any paper that has a news feed.
+- halfmoon reads the feeds and puts together what is about the same event. The model then writes from those articles only and has no tools while it does. A sentence with a number that is in none of the articles is taken out. It can still be wrong, so the papers are always one click away.
+- Follow a story to have what is new about it first. After a month without news it is let go.
+- On a laptop whose model runs on the processor, it waits for the charger. Without a model you get the papers' own words.
+- Each computer makes its own paper. It is kept in `~/.local/state/quickshell/news.json`.
+
 ## Printing
 
 `halfmoon.nix` turns on CUPS, finds printers on the network (this opens the discovery port, UDP 5353) and by USB. `halfmoon.print = false;` leaves all of it out.

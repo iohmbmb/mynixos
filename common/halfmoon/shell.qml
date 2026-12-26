@@ -54,6 +54,14 @@ ShellRoot {
         DenWindow {}
     }
     LazyLoader {
+        active: Ui.newsWindow
+        NewsWindow {}
+    }
+    LazyLoader {
+        active: News.here
+        NewsBring {}
+    }
+    LazyLoader {
         active: Chooser.request !== null
         FilesWindow { choice: Chooser.request }
     }
@@ -86,6 +94,7 @@ ShellRoot {
     readonly property bool phone: Phone.on
     readonly property bool focus: Focus.on
     readonly property bool pal: Pal.walks
+    readonly property bool news: News.on
     readonly property string holidays: Holidays.key
     readonly property string paint: Paint.kitty
     readonly property string chooser: Chooser.last
@@ -113,6 +122,7 @@ ShellRoot {
         function screens(): void { Ui.toggleCommand("screens"); }
         function settings(): void { Ui.toggleCommand("settings"); }
         function den(): void { Ui.denWindow = !Ui.denWindow; }
+        function news(): void { Ui.newsWindow ? Ui.newsWindow = false : News.open(); }
         function nival(): void { Pal.out ? Pal.home() : Pal.call(false); }
         function phone(): void { Ui.toggleCommand("phone"); }
         function focusTimer(): void { Ui.denWindow = !Ui.denWindow; }

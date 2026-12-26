@@ -45,6 +45,7 @@ Item {
         { name: "Screens", note: "Command Center", icon: "screen", extra: "monitor display resolution scale ecran", run: () => Ui.command = "screens" },
         { name: "Phone", note: "Command Center", icon: "phone", extra: "kde connect android telephone", run: () => Ui.command = "phone" },
         { name: "The den", note: Focus.on ? Focus.brief : "Focus, with " + Pal.name, icon: "focus", extra: "focus pomodoro timer concentration taniere nival mascot walk snowball home", run: () => Ui.denWindow = true },
+        { name: "News", note: News.left > 0 ? News.left + " left to read" : "Your daily paper", icon: "news", extra: "paper newspaper journal actualites info", run: () => News.open() },
         { name: "Print", note: "Command Center", icon: "print", extra: "printer imprimer imprimante", run: () => Ui.command = "print" },
         { name: Persona.name, note: "Your assistant", extra: "assistant ai", icon: "spark", run: () => { Ui.assistantScreen = Ui.screen; Ui.assistant = true; } },
         { name: "All windows", note: "Overview", icon: "grid", extra: "workspaces overview", run: () => Ui.toggleOverview(Ui.screen || Ui.focusedScreen()) },

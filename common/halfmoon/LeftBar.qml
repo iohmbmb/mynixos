@@ -60,4 +60,14 @@ Row {
             onClicked: Ui.toggle("weather", root.screenName)
         }
     }
+    // Today's paper, until you have read it
+    Pill {
+        visible: News.left > 0
+        BarButton {
+            icon: "news"
+            text: String(News.left)
+            active: Ui.newsWindow
+            onClicked: Ui.newsWindow ? Ui.newsWindow = false : News.open()
+        }
+    }
 }

@@ -18,6 +18,7 @@ Singleton {
     property bool networkWindow: false
     property bool filesWindow: false
     property bool denWindow: false
+    property bool newsWindow: false
     // Where Files opens, once: { path, picked }
     property var filesAt: null
     function openFiles(path, picked) {

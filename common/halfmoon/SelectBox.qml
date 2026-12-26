@@ -46,7 +46,7 @@ MouseArea {
     }
 
     onPressed: e => {
-        mouse = e.source === Qt.MouseEventNotSynthesized;
+        mouse = !Logic.finger(e);
         from = mouse && several && e.button === Qt.LeftButton ? { x: e.x + x, y: e.y + y } : null;
     }
     onPositionChanged: e => {
