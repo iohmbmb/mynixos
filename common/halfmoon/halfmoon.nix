@@ -14,6 +14,15 @@ let
     export PATH=/run/current-system/sw/bin:/etc/profiles/per-user/$(${pkgs.coreutils}/bin/id -un)/bin:${lib.makeBinPath [ pkgs.quickshell pkgs.coreutils pkgs.zenity ]}:$PATH
     exec ${pkgs.bash}/bin/bash ${./scripts/choose.sh} "$@"
   '';
+  # Tells that program to call it. Without this it would start Yazi.
+  asks = pkgs.writeText "halfmoon-choose.conf" ''
+    [filechooser]
+    cmd=${chooser}
+    default_dir=$HOME
+    create_help_file=0
+    open_mode=suggested
+    save_mode=suggested
+  '';
   # What scripts/versions.sh may use as root, and nothing else.
   versions = pkgs.writeShellScript "halfmoon-versions" ''
     export PATH=${lib.makeBinPath [ config.nix.package pkgs.coreutils pkgs.systemd ]}
@@ -165,15 +174,14 @@ in
         "org.freedesktop.impl.portal.FileChooser" = [ "termfilechooser" ];
       };
     };
-    environment.etc."xdg/xdg-desktop-portal-termfilechooser/config" = lib.mkIf config.halfmoon.files {
-      text = ''
-        [filechooser]
-        cmd=${chooser}
-        default_dir=$HOME
-        create_help_file=0
-        open_mode=suggested
-        save_mode=suggested
-      '';
+    # Named outright, or an older ~/.config/xdg-desktop-portal-termfilechooser would
+    # go first. The empty line takes the place of the package's own command.
+    systemd.user.services.xdg-desktop-portal-termfilechooser = lib.mkIf config.halfmoon.files {
+      enableDefaultPath = false;
+      serviceConfig.ExecStart = [
+        ""
+        "${pkgs.xdg-desktop-portal-termfilechooser}/libexec/xdg-desktop-portal-termfilechooser -c ${asks}"
+      ];
     };
     # GTK apps only ask the portal when told to.
     environment.sessionVariables.GTK_USE_PORTAL = lib.mkIf config.halfmoon.files "1";
