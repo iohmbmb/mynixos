@@ -5,7 +5,6 @@
 
     mod = {_var = "SUPER";};
     term = {_var = "kitty";};
-    menu = {_var = "rofi -show drun";};
 
     bind = [
             {
