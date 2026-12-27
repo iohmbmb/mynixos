@@ -197,11 +197,20 @@ From a key: `qs ipc -c halfmoon call shell commandCenter`, or straight to a page
 
 ## The den
 
-Where you focus, and where Nival lives. Open it from its line in the control centre, whose round button starts at once, or with the launcher. Work and breaks alternate, silent while you work, and a routine can start it too. Each round that runs to its end counts, and brings furniture you can drag about. Nothing is lost when you skip a day. It is kept on this computer.
+Where you focus, and where Nival lives. The control centre has a window into it: click that to go in, or its round button to start at once. The launcher opens it too. Work and breaks alternate, silent while you work, and a routine can start it too. Each round that runs to its end counts, and brings furniture you can drag about. Nothing is lost when you skip a day. It is kept on this computer.
 
 - *Walks on your desktop*, under its name: now and then it comes out from behind the half moon, walks along the tops of your windows, sits down, and goes home. It never goes over the window you are using, and stays home while you focus, in silent mode, on battery and in full screen. *Never* turns this off.
 - Click it to pet it, drag it to pick it up, right-click it (or press for a moment) for a snowball. Throw that and it brings it back.
 - From a key: `qs ipc -c halfmoon call shell den`, and `shell nival` calls it or sends it home.
+
+## The mixer
+
+Everything that makes sound, in one graph. Low notes are on the left, high ones on the right. The filled shape is all you hear, and each app is a line of its own: click it below to light it up, and to choose where it plays.
+
+- The curve with the dots is the **tone**. Drag a dot to raise or lower those notes, double-click it for 0, or take one of the four at the top. It works on the output in use and stays after a restart. When you raise some notes, the rest gets quieter instead, so nothing distorts.
+- With a tone set, a small PipeWire filter runs (`lib/tone.conf`). With *Flat* there is none. It needs WirePlumber 0.5 or later, which NixOS has had since 24.05.
+- The shape shows the sound before your speakers' volume, or you would see nothing at a low one.
+- The curves are only listened to while the mixer is open, and nothing is recorded. The microphone of a Bluetooth headset is left alone, as listening to it would make the headset sound like a phone.
 
 ## The news
 

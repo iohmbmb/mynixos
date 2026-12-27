@@ -138,6 +138,12 @@ in
       libarchive # zip files in Files
       ffmpegthumbnailer # pictures of videos there
       jq # searches the lists of packages and options for the assistant
+      util-linux # stops the tone filter if the shell ever crashes
+      # The moving curves of the mixer.
+      (runCommandCC "halfmoon-hear" { } ''
+        mkdir -p $out/bin
+        $CC -O2 -Wall -o $out/bin/halfmoon-hear ${./scripts/hear.c} -lm
+      '')
     ] ++ lib.optionals config.halfmoon.files [
       (makeDesktopItem {
         name = "halfmoon-files";

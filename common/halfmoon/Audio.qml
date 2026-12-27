@@ -8,11 +8,13 @@ Singleton {
 
     readonly property var output: Pipewire.defaultAudioSink
     readonly property var input: Pipewire.defaultAudioSource
-    readonly property var outputs: Pipewire.nodes.values.filter(n => n.audio && n.isSink && !n.isStream)
-    readonly property var apps: Pipewire.nodes.values.filter(n => n.audio && n.isSink && n.isStream)
+    readonly property var outputs: Pipewire.nodes.values.filter(n => n.audio && n.isSink && !n.isStream && !root.own(n))
+    readonly property var apps: Pipewire.nodes.values.filter(n => n.audio && n.isSink && n.isStream && !root.own(n))
     readonly property var inputs: Pipewire.nodes.values.filter(n => n.audio && !n.isSink && !n.isStream)
+    // The tone filter and the ears of the mixer are no apps of yours.
+    function own(node) { return /^halfmoon-/.test(node.name); }
     // Apps that listen to a microphone. The mixer's own level meters are left out.
-    readonly property var listeners: Pipewire.nodes.values.filter(n => n.audio && !n.isSink && n.isStream && !/quickshell|peak/i.test(n.name))
+    readonly property var listeners: Pipewire.nodes.values.filter(n => n.audio && !n.isSink && n.isStream && !root.own(n) && !/quickshell|peak/i.test(n.name))
 
     readonly property real sound: output?.audio?.volume ?? 0
     readonly property bool soundMuted: output?.audio?.muted ?? false
@@ -67,9 +69,15 @@ Singleton {
     // Which device an app is connected to right now.
     function deviceOf(app) {
         const links = Pipewire.linkGroups.values;
-        return app.isSink ? links.find(l => l.source === app && l.target?.isSink && !l.target.isStream)?.target ?? null
-            : links.find(l => l.target === app && !l.source?.isStream)?.source ?? null;
+        // With a tone set, apps go through that filter to the output in use.
+        if (app.isSink) {
+            const to = links.find(l => l.source === app && l.target?.isSink && !l.target.isStream)?.target ?? null;
+            return to && own(to) ? output : to;
+        }
+        return links.find(l => l.target === app && !l.source?.isStream)?.source ?? null;
     }
+    // Listening to a Bluetooth microphone would drop the headset to call quality.
+    function mayHear(node) { return node?.isSink || !/bluez/i.test((node?.name ?? "") + " " + (node?.isStream ? deviceOf(node)?.name ?? "" : "")); }
     // Sends one app to a device. Without a device, it follows the default again.
     function send(app, device) {
         const base = ["pw-metadata", "-n", "default"];

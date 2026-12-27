@@ -9,6 +9,11 @@ pkgs.mkShell {
     wl-clipboard
     cliphist
     pipewire # moves apps between devices
+    # The moving curves of the mixer.
+    (runCommandCC "halfmoon-hear" { } ''
+      mkdir -p $out/bin
+      $CC -O2 -Wall -o $out/bin/halfmoon-hear ${./scripts/hear.c} -lm
+    '')
     hyprsunset
     wf-recorder
     grim

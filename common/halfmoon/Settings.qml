@@ -53,6 +53,7 @@ Singleton {
     property alias weekView: file.weekView
     property alias news: file.news
     property alias appSize: file.appSize
+    property alias tone: file.tone
     property alias routines: file.routines
     property alias screens: file.screens
     property alias pins: file.pins
@@ -115,6 +116,7 @@ Singleton {
             property var config: ({})          // what the Settings page changed in config.json, see Config.qml
             property var appSize: []           // of a new kitty window, see AppSize.qml
             property var news: ({})            // your daily paper, see News.qml
+            property var tone: []              // seven knobs in decibels, see Tone.qml
             property bool weekView: false      // the calendar shows a week with its hours
             property bool lean: true           // on a processor, only offer the skills a question hints at
             property bool wasSlow: false       // the model ran on the processor last time
