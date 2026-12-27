@@ -289,7 +289,6 @@ in
                 unityhub 
                 godot-custom
                 aseprite
-                ytmdesktop
                 blender
                 unstable.obsidian
                 bruno
@@ -337,7 +336,6 @@ in
             tree
             gnumake
             cmake
-            btop
             unzip
             zip
             p7zip
@@ -374,7 +372,6 @@ in
             file
             ripgrep
             brightnessctl
-            wlsunset
             woeusb
             bat
             git
