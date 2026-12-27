@@ -197,7 +197,7 @@ From a key: `qs ipc -c halfmoon call shell commandCenter`, or straight to a page
 
 ## The den
 
-Where you focus, and where Nival lives. The control centre has a window into it: click that to go in, or its round button to start at once. The launcher opens it too. Work and breaks alternate, silent while you work, and a routine can start it too. Each round that runs to its end counts, and brings furniture you can drag about. Nothing is lost when you skip a day. It is kept on this computer.
+Where you focus, and where Nival lives. The control centre shows a hill: drag along it to choose how long a round lasts (5 to 60 minutes), press the round button to start, and Nival walks to that spot while you work. Click the hill to go into the den. The launcher opens it too. Work and breaks alternate, silent while you work, and a routine can start it too. Each round that runs to its end counts, and brings furniture you can drag about. Nothing is lost when you skip a day. It is kept on this computer.
 
 - *Walks on your desktop*, under its name: now and then it comes out from behind the half moon, walks along the tops of your windows, sits down, and goes home. It never goes over the window you are using, and stays home while you focus, in silent mode, on battery and in full screen. *Never* turns this off.
 - Click it to pet it, drag it to pick it up, right-click it (or press for a moment) for a snowball. Throw that and it brings it back.
