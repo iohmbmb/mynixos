@@ -94,6 +94,8 @@ Singleton {
         fetcher.queue = [];
         writing.stop();
     }
+    // Every article about a story, so that none of them returns as news tomorrow.
+    function urls(s) { return s.urls ?? s.papers.map(p => p.url); }
     function make() {
         if (phase !== "" || used.length === 0)
             return;
@@ -106,7 +108,7 @@ Singleton {
         broken = {};
         const all = used.slice();
         // Not what an earlier paper told, unless this one takes the place of today's.
-        const before = file.day === today() ? file.used.filter(u => !stories.some(s => s.papers.some(p => p.url === u))) : file.used;
+        const before = file.day === today() ? file.used.filter(u => !stories.some(s => urls(s).includes(u))) : file.used;
         const next = () => {
             if (ticket !== t)
                 return;
@@ -159,6 +161,7 @@ Singleton {
                     s.texts = texts;
                     const papers = {};
                     s.papers = g.articles.filter(a => !papers[a.paper] && (papers[a.paper] = true)).slice(0, 6).map(a => ({ name: a.paper, url: a.url }));
+                    s.urls = g.articles.map(a => a.url);
                     out.push(s);
                     done_ = out.length;
                     next();
@@ -206,7 +209,7 @@ Singleton {
         const kept = {};
         for (const s of out)
             kept[s.thread] = s;
-        file.used = out.reduce((all, s) => all.concat(s.papers.map(p => p.url)), []).concat(file.used).slice(0, 200);
+        file.used = out.reduce((all, s) => all.concat(urls(s)), []).concat(file.used).slice(0, 400);
         // What you follow moves along, and is let go after a month of silence.
         file.following = following.map(f => kept[f.id] ? { id: f.id, title: f.title, words: Paper.words(f.title + " " + kept[f.id].title + " " + kept[f.id].now), now: kept[f.id].now, day: day } : f)
             .filter(f => Date.parse(day) - Date.parse(f.day) < 31 * 86400000);
@@ -353,11 +356,24 @@ Singleton {
     Timer { id: later; property var run: () => {}; interval: 5000; onTriggered: run() }
     Timer { id: writing; property var end: () => {}; interval: 600000; onTriggered: end() }
 
+    // One save for all that changes together. After a save the file is read back, and
+    // with one for each change that brought the old stories back under a new day.
+    Timer { id: save; interval: 300; onTriggered: view.writeAdapter() }
+    // Such a paper is still there after an update: this has today's made again.
+    function heal() {
+        const real = String(stories[0]?.id ?? "").slice(0, 10);
+        if (real === "" || real === file.day)
+            return;
+        file.used = stories.reduce((all, s) => all.concat(urls(s)), []);
+        file.day = real;
+    }
+    Component.onCompleted: heal()
     FileView {
+        id: view
         path: Quickshell.statePath("news.json")
         printErrors: false
         blockLoading: true
-        onAdapterUpdated: writeAdapter()
+        onAdapterUpdated: save.restart()
         JsonAdapter {
             id: file
             property string day: ""
