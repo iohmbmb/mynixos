@@ -247,18 +247,6 @@
                     css.enable = true;
                     typescript.enable = true;
                     markdown.enable = true;
-                    csharp = {
-                        enable = true;
-                        format = {
-                            enable = true;
-                            type = ["csharpier"];
-                        };
-                        lsp = {
-                            enable = true;
-                            servers = ["roslyn-ls"];
-                        };
-                        treesitter.enable = true;
-                    };
                 };
                 extraPlugins = {
                     vscode-nvim = {
