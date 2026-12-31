@@ -285,6 +285,7 @@ in
                 godot-custom
                 aseprite
                 blender
+                pixieditor
                 unstable.obsidian
                 bruno
                 tmux
