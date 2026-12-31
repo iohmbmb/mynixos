@@ -289,7 +289,6 @@ in
                 unstable.obsidian
                 bruno
                 tmux
-                krita
                 mullvad-vpn
                 unstable.ticktick
                 qbittorrent
