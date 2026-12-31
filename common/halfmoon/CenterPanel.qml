@@ -44,7 +44,7 @@ Column {
     Row {
         spacing: 8
         Tile { width: 91; icon: "mute"; text: "Silent"; active: Settings.silent; onClicked: Settings.silent = !Settings.silent }
-        Tile { width: 91; icon: "moon"; text: "Night light"; active: Settings.nightLight; onClicked: Settings.nightLight = !Settings.nightLight }
+        Tile { width: 91; icon: "moon"; text: "Warm light"; active: Warm.on; onClicked: Warm.turn(!Warm.on) }
         Tile { width: 91; icon: "cup"; text: "Stay awake"; active: Tools.awake; onClicked: Tools.awake = !Tools.awake }
         Tile { width: 91; icon: "rec"; text: Tools.recording ? "Stop" : "Record"; active: Tools.recording; onClicked: Tools.toggleRecording() }
     }

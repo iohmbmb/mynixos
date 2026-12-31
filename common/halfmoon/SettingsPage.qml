@@ -17,8 +17,8 @@ Item {
             Config.row("textScale", "Text size", "", "pick", { choices: [[0.9, "Small"], [1, "Medium"], [1.1, "Usual"], [1.2, "Large"]] }),
             { title: "Font", kind: "font", key: "font" },
             { title: "Font for numbers", kind: "font", key: "mono" },
-            { title: "Night light", note: "Warmer colours for the evening", kind: "switch", get: () => Settings.nightLight, set: v => Settings.nightLight = v },
-            { title: "How warm", kind: "level", show: () => Settings.nightLight, get: () => Settings.warmth, set: v => Settings.warmth = v },
+            { title: "Warm light", note: "Warmer colours for the evening. The sun in the bar sets the hours", kind: "switch", get: () => Warm.on, set: v => Warm.turn(v) },
+            { title: "How warm", kind: "level", show: () => Warm.on, get: () => Settings.warmth, set: v => Settings.warmth = v },
             Config.row("hotEdge", "Bottom edge opens the launcher", "Touch the bottom of the screen with the mouse", "switch")
         ] },
         { name: "System", rows: [

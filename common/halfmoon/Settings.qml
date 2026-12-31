@@ -14,6 +14,11 @@ Singleton {
     property alias silent: file.silent
     property alias nightLight: file.nightLight
     property alias warmth: file.warmth
+    property alias warmPlan: file.warmPlan
+    property alias warmFrom: file.warmFrom
+    property alias warmTo: file.warmTo
+    property alias warmOver: file.warmOver
+    property alias warmHeld: file.warmHeld
     property alias events: file.events
     property alias device: file.device
     property alias syncWith: file.syncWith
@@ -83,7 +88,12 @@ Singleton {
             property string palette: "Graphite"
             property bool docked: false
             property bool silent: false
-            property bool nightLight: false
+            property bool nightLight: false     // the warm light, when switched by hand
+            property string warmPlan: "hand"    // or sun, or hours, see Warm.qml
+            property int warmFrom: 1200         // minutes of the day
+            property int warmTo: 420
+            property int warmOver: 30
+            property var warmHeld: ({})         // { on, until }: switched against the plan
             property real warmth: 0.4
             property var syncWith: []          // [{ id, name }]: who shares the calendar, see Shared.qml
             property string device: ""         // names this computer's file, see Shared.qml

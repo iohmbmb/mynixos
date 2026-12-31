@@ -203,6 +203,12 @@ Where you focus, and where Nival lives. The control centre shows a hill: drag al
 - Click it to pet it, drag it to pick it up, right-click it (or press for a moment) for a snowball. Throw that and it brings it back.
 - From a key: `qs ipc -c halfmoon call shell den`, and `shell nival` calls it or sends it home.
 
+## The warm light
+
+Click the sun in the bar. It can go *by hand*, *with the sun* (from sunset to sunrise in the town of your weather) or at *set hours*: drag the dots for the times and the top for how warm it gets. The switch works at any moment, and holds until the plan changes by itself.
+
+halfmoon runs `hyprsunset` for this, so do not start that yourself, and remove the profiles from `~/.config/hypr/hyprsunset.conf` if you have any: they would change the colours at their own times.
+
 ## The mixer
 
 Everything that makes sound, in one graph. Low notes are on the left, high ones on the right. The filled shape is all you hear, and each app is a line of its own: click it below to light it up, and to choose where it plays.
@@ -237,7 +243,7 @@ services.printing.drivers = [ pkgs.gutenprint pkgs.hplip ];
 
 It needs a model that can use tools to act, and one that can see for pictures. The list of models says which "Does things" and which "Sees pictures".
 
-- **It can:** switch night light, silent, stay awake, mute, Wi-Fi and Bluetooth; set volume, microphone and brightness; choose the sound device; control music; open and close apps; show workspaces; read and add to your calendar; check the computer; lock, log out, restart and shut down.
+- **It can:** switch the warm light, silent, stay awake, mute, Wi-Fi and Bluetooth; set volume, microphone and brightness; choose the sound device; control music; open and close apps; show workspaces; read and add to your calendar; check the computer; lock, log out, restart and shut down.
 - **Click its name** at the top to give it another one, and to choose how it talks: a manner, how long the answers are, and your own words. This changes how it sounds, never what it may do.
 - **Click the model's name** to change it. "Get ready when the panel opens" loads the model at once so the first answer comes sooner. Turn it off and nothing loads until you ask something.
 - **Cloud models** are optional, under Cloud in the same list: Mistral, Claude, OpenAI, Gemini, OpenRouter, Ollama Cloud, or any address that speaks the OpenAI language.

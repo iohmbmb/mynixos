@@ -17,16 +17,68 @@ Column {
         }
     }
     Item { width: 1; height: 2 }
-    ToggleRow {
+
+    Item {
         width: parent.width
-        text: "Night light"
-        on: Settings.nightLight
-        onFlipped: Settings.nightLight = !Settings.nightLight
+        height: 44
+        Heading { text: "Warm light" }
+        Label {
+            y: 24
+            text: Warm.words
+            font.pixelSize: Theme.px(13)
+            color: Theme.dim
+        }
+        Toggle {
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            on: Warm.on
+            onFlipped: Warm.turn(!Warm.on)
+        }
+    }
+    WarmCurve {
+        visible: Warm.plan !== "hand"
+        width: parent.width
     }
     LevelRow {
+        visible: Warm.plan === "hand"
         width: parent.width
         text: "Warmth"
         value: Settings.warmth
         onMoved: v => Settings.warmth = v
+    }
+    Row {
+        spacing: 6
+        Repeater {
+            model: [["hand", "By hand"], ["sun", "With the sun"], ["hours", "Set hours"]]
+            TextButton {
+                required property var modelData
+                height: 34
+                size: 13
+                active: Warm.plan === modelData[0]
+                text: modelData[1]
+                onClicked: Warm.follow(modelData[0])
+            }
+        }
+    }
+    Item {
+        visible: Warm.plan !== "hand"
+        width: parent.width
+        height: 34
+        Label { height: parent.height; text: "Changes over"; font.pixelSize: Theme.px(13); color: Theme.dim }
+        Row {
+            anchors.right: parent.right
+            spacing: 6
+            Repeater {
+                model: [[0, "At once"], [30, "30 min"], [90, "1 h 30"]]
+                TextButton {
+                    required property var modelData
+                    height: 34
+                    size: 13
+                    active: Warm.over === modelData[0]
+                    text: modelData[1]
+                    onClicked: Settings.warmOver = modelData[0]
+                }
+            }
+        }
     }
 }

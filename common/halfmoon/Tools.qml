@@ -17,23 +17,6 @@ Singleton {
         command: ["systemd-inhibit", "--what=idle", "--who=halfmoon", "--why=Stay awake", "sleep", "infinity"]
     }
 
-    // Night light. The slider goes from 6000 K down to 2500 K.
-    readonly property int kelvin: Math.round(6000 - 3500 * Settings.warmth)
-    // hyprsunset takes its warmth at start, so a change restarts it.
-    property bool rewarm: false
-    onKelvinChanged: if (Settings.nightLight) warm.restart()
-    Timer {
-        id: warm
-        interval: 300
-        onTriggered: if (sunset.running) root.rewarm = true
-    }
-    Process {
-        id: sunset
-        running: Settings.nightLight && !root.rewarm
-        command: ["hyprsunset", "-t", String(root.kelvin)]
-        onExited: root.rewarm = false
-    }
-
     function toggleRecording() {
         if (recorder.running) {
             recorder.signal(2); // finishes the file properly

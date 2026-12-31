@@ -57,7 +57,7 @@ Singleton {
             if (n > 0 && Skills.app(app) && !steps.some(s => s.args.name === app && s.args.workspace === n))
                 steps.push({ skill: "open_app", args: { name: app, workspace: n } });
         }
-        if (Settings.nightLight)
+        if (Warm.on)
             steps.push({ skill: "set_switch", args: { what: "night_light", on: true } });
         if (Settings.silent)
             steps.push({ skill: "set_switch", args: { what: "silent", on: true } });

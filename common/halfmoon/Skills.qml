@@ -19,7 +19,7 @@ Singleton {
     // What a routine may hold. Nothing that writes, reads your files or powers off.
     readonly property var steps: ["open_app", "close_app", "show_workspace", "set_switch", "set_level", "play_sound_on", "control_music", "set_timer", "focus_timer"]
     readonly property var switches: ({
-        night_light: "night light", silent: "silent mode", stay_awake: "stay awake", mute: "mute",
+        night_light: "warm light", silent: "silent mode", stay_awake: "stay awake", mute: "mute",
         microphone_mute: "microphone mute", wifi: "Wi-Fi", bluetooth: "Bluetooth"
     })
 
@@ -116,7 +116,7 @@ Singleton {
             says: a => "Turn " + (root.yes(a.on) ? "on " : "off ") + (root.switches[a.what] ?? a.what),
             run: a => {
                 const on = root.yes(a.on);
-                if (a.what === "night_light") Settings.nightLight = on;
+                if (a.what === "night_light") Warm.turn(on);
                 else if (a.what === "silent") Settings.silent = on;
                 else if (a.what === "stay_awake") Tools.awake = on;
                 else if (a.what === "mute") { if (Audio.soundMuted !== on) Audio.toggleSound(); }
@@ -456,7 +456,7 @@ Singleton {
                 if (UPower.displayDevice?.isLaptopBattery)
                     out.push("Battery " + pc(UPower.displayDevice.percentage) + (UPower.onBattery ? ", not plugged in" : ", plugged in"));
                 out.push("Sound " + (Audio.soundMuted ? "muted" : pc(Audio.sound)) + " on " + Audio.label(Audio.output) + ". Devices: " + Audio.outputs.map(o => Audio.label(o)).join(", "));
-                out.push("Network " + Net.kind + ". Night light " + (Settings.nightLight ? "on" : "off") + ", silent " + (Settings.silent ? "on" : "off") + ", stay awake " + (Tools.awake ? "on" : "off"));
+                out.push("Network " + Net.kind + ". Warm light " + (Warm.on ? "on" : "off") + ", silent " + (Settings.silent ? "on" : "off") + ", stay awake " + (Tools.awake ? "on" : "off"));
                 return out.join("\n");
             }
         },
@@ -479,7 +479,7 @@ Singleton {
     readonly property var guide: [
         { icon: "search", title: "Search the web", note: "Looks things up, reads the pages and gives you the links.", tries: ["What is new in Hyprland?", "Find a recipe for crêpes"] },
         { icon: "apps", title: "Apps and windows", note: "Opens and closes them, and moves between workspaces.", tries: ["Open Firefox on workspace 3", "Close Firefox", "Go to workspace 2"] },
-        { icon: "moon", title: "Switches", note: "Night light, silent, stay awake, mute, microphone, Wi-Fi and Bluetooth.", tries: ["Turn on night light", "Mute the microphone"] },
+        { icon: "moon", title: "Switches", note: "Warm light, silent, stay awake, mute, microphone, Wi-Fi and Bluetooth.", tries: ["Turn on the warm light", "Mute the microphone"] },
         { icon: "sound", title: "Sound, light and music", note: "Levels, brightness, where the sound plays, play and pause.", tries: ["Volume to 30%", "Pause the music", "Play the sound on my headset"] },
         { icon: "cal", title: "Calendar", note: "Reads your days and adds events.", tries: ["Am I free tomorrow?", "Add dentist on Friday at 15:00"] },
         { icon: "chip", title: "Your computer", note: "Heat, memory, battery and graphics card.", tries: ["How is my computer doing?"] },
