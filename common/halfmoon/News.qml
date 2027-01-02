@@ -90,9 +90,23 @@ Singleton {
     property var broken: ({})          // name -> why a paper gave nothing
     function stop() {
         ticket = null;
+        if (phase === "write") {
+            // A story still being written is dropped.
+            if (writing.running)
+                writing.end();
+            rest();
+        }
         phase = "";
         fetcher.queue = [];
         writing.stop();
+    }
+    // The paper is done, so the model leaves the memory at once. Not while you use
+    // the assistant: then it leaves by itself, a while after your last question.
+    property string wrote: ""
+    function rest() {
+        if (wrote !== "" && !Ollama.busy && !Ui.assistant)
+            Ollama.unload(wrote);
+        wrote = "";
     }
     // Every article about a story, so that none of them returns as news tomorrow.
     function urls(s) { return s.urls ?? s.papers.map(p => p.url); }
@@ -308,6 +322,8 @@ Singleton {
             done(null);
             return;
         }
+        if (t && writer === "")
+            wrote = Ollama.own;
         if (writer === "")
             send(t, Ollama.base + "/api/chat", "", Object.assign({ model: Ollama.own, messages: messages, stream: false, keep_alive: "5m",
                 options: { num_ctx: Math.max(8192, Config.context), temperature: 0.2, num_predict: 1200 } }, story ? { format: Paper.shape } : {},

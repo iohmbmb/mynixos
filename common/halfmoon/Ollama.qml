@@ -162,9 +162,10 @@ Singleton {
         else
             Settings.cloud = "";
     }
-    function unload() {
-        if (loaded)
-            call("POST", "/api/generate", { model: loaded.name, keep_alive: 0 }, () => refresh());
+    function unload(name) {
+        const which = name ?? loaded?.name ?? "";
+        if (which !== "")
+            call("POST", "/api/generate", { model: which, keep_alive: 0 }, () => refresh());
     }
     function load() {
         if (own !== "")

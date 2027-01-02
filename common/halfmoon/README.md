@@ -228,6 +228,7 @@ A short paper once a day, in English. Nival brings it, and a newspaper in the ba
 - Follow a story to have what is new about it first. After a month without news it is let go.
 - On a laptop whose model runs on the processor, it waits for the charger. Without a model you get the papers' own words.
 - Each computer makes its own paper. It is kept in `~/.local/state/quickshell/news.json`.
+- When the paper is done, or you stop it, halfmoon takes your model out of the memory at once. Only if the assistant is open or answering does it stay, and then it leaves by itself a while after your last question.
 
 ## Printing
 
